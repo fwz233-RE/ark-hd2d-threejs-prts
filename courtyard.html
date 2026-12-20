@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101820'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='none' stroke='%235ef2e8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%235ef2e8'/%3E%3C/svg%3E" />
+  <title>Ark HD-2D · 四人庭院观赏</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div id="scene-root"></div>
+  <div id="labels"></div>
+  <div class="hud">
+    <div class="hud-title">ARKNIGHTS · HD-2D</div>
+    <div class="hud-subtitle">四人庭院观赏 · <a href="./" style="color:#65f4ec;text-decoration:none;">返回要塞围城 →</a></div>
+    <div id="asset-status" class="asset-status">正在加载角色帧动画…</div>
+  </div>
+  <div id="character-roster" class="character-roster" aria-label="干员队伍"></div>
+  <div class="control-hint">WASD / 方向键移动 · Shift 加速 · 1–4 切换干员 · 空格暂停</div>
+  <div class="animation-controls" aria-label="角色动作">
+    <button data-action="idle" class="active">待机</button>
+    <button data-action="attack">攻击</button>
+    <button data-action="skill1">技能 1</button>
+    <button data-action="skill2">技能 2</button>
+    <button data-action="skill3">技能 3</button>
+    <button id="pause-button">暂停</button>
+    <span id="motion-status">待机</span>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

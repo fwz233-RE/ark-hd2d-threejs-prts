@@ -81,6 +81,14 @@ function pruneDistAssets() {
 
 export default defineConfig({
   base: './',
-  server: { watch: { ignored: ['**/public/assets/**'] } },
+  server: { watch: { ignored: ['**/public/assets/**', '**/要塞围城_unpacked/**'] } },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(process.cwd(), 'index.html'),
+        courtyard: resolve(process.cwd(), 'courtyard.html'),
+      },
+    },
+  },
   plugins: [pruneDistAssets()],
 });

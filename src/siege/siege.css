@@ -1,0 +1,867 @@
+/* ==========================================================================
+   ARKNIGHTS (MRFZ) FIRST-PRINCIPLES GAME HUD — HD-2D FORTRESS SIEGE
+   82%+ unobstructed battlefield · Tactile icon-first slots · Zero backdrop-filter
+   ========================================================================== */
+
+:root {
+  --ak-bg: #12151a;
+  --ak-panel: rgba(16, 19, 24, 0.9);
+  --ak-panel-solid: #171b22;
+  --ak-border: rgba(255, 255, 255, 0.16);
+  --ak-border-strong: rgba(255, 255, 255, 0.36);
+  --ak-blue: #0098dc;
+  --ak-blue-bright: #34c8ff;
+  --ak-yellow: #f5c71a;
+  --ak-red: #e03a42;
+  --ak-green: #2ed18b;
+  --ak-text: #f3f5f8;
+  --ak-muted: #9aa5b5;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ak-bg);
+  color: var(--ak-text);
+  font-family: "Bahnschrift", "DIN Alternate", "Inter", "Microsoft YaHei", "PingFang SC", sans-serif;
+  user-select: none;
+  touch-action: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#siege-canvas-root,
+#siege-canvas-root canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#siege-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#siege-ui button,
+.modal-card,
+.dialog-box,
+.op-inspect,
+.hud-bar,
+.dock-wrap,
+.skill-cluster,
+.cmd-cluster {
+  pointer-events: auto;
+}
+
+.ak-ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.card-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+/* Base Sharp Tactical Button */
+button {
+  position: relative;
+  border: 1px solid var(--ak-border);
+  border-radius: 1px;
+  background: var(--ak-panel);
+  color: var(--ak-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 6px 11px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  transition: background 100ms ease, border-color 100ms ease, color 100ms ease, transform 70ms ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ak-blue-bright);
+  background: #232a35;
+  color: #ffffff;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+button.primary {
+  border-color: var(--ak-blue-bright);
+  background: var(--ak-blue);
+  color: #ffffff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #14aef2;
+}
+
+button.danger {
+  border-color: #ff626a;
+  background: rgba(176, 36, 42, 0.94);
+  color: #ffffff;
+}
+
+button.amber {
+  border-color: var(--ak-yellow);
+  background: #2c2514;
+  color: var(--ak-yellow);
+}
+
+/* ==================== 1. TOP CENTER TELEMETRY + QUIET TOP-RIGHT SYSTEM ==================== */
+.top-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.top-left-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  background: rgba(16, 19, 24, 0.88);
+  border: 1px solid var(--ak-border);
+  border-left: 3px solid var(--ak-blue);
+  pointer-events: auto;
+}
+
+.stage-code {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  background: #ffffff;
+  color: #111317;
+}
+
+.stage-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #e9edf3;
+  white-space: nowrap;
+}
+
+.hud-bar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  background: rgba(14, 17, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 2px solid var(--ak-blue);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  padding: 3px 16px;
+  gap: 0;
+  z-index: 11;
+}
+
+.stat-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 11px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+
+.stat-cell:last-child {
+  border-right: none;
+}
+
+.stat-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ak-muted);
+}
+
+.stat-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.stat-gold .stat-val { color: var(--ak-yellow); }
+.stat-hp .stat-val { color: #ff646a; }
+.stat-pop .stat-val { color: var(--ak-blue-bright); }
+.stat-wave.live .stat-lbl { color: var(--ak-yellow); }
+
+.sys-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.sys-btn {
+  height: 30px;
+  min-width: 32px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(16, 19, 24, 0.88);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sys-btn.active {
+  background: var(--ak-blue);
+  border-color: var(--ak-blue-bright);
+  color: #ffffff;
+}
+
+.sys-btn.term-btn {
+  border-top: 2px solid var(--ak-yellow);
+}
+
+/* ==================== 2. BOSS BAR / NEXT-WAVE INTEL / TOAST ==================== */
+.boss-banner {
+  position: fixed;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100vw - 24px));
+  padding: 5px 12px 7px;
+  background: rgba(18, 11, 14, 0.94);
+  border: 1px solid rgba(255, 68, 76, 0.58);
+  border-left: 4px solid #ff3344;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.boss-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.boss-tag {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  padding: 1px 5px;
+  background: #d92638;
+  color: #ffffff;
+}
+
+.boss-name { font-size: 13px; font-weight: 900; color: #ffffff; }
+.boss-stats { font-size: 10px; color: #ffb8bd; font-weight: 700; margin-left: auto; }
+.boss-bar { height: 6px; width: 100%; background: rgba(255, 255, 255, 0.12); }
+.boss-bar-fill { height: 100%; background: linear-gradient(90deg, #ff3344 0%, #ff7a48 100%); }
+
+.wave-intel {
+  position: fixed;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 3px 12px;
+  background: rgba(15, 18, 23, 0.88);
+  border: 1px solid rgba(255, 76, 76, 0.42);
+  border-left: 3px solid #ff4242;
+  font-size: 11px;
+  color: #e6ecf4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.wave-intel-tag { font-size: 9px; font-weight: 900; color: #ff6464; flex: 0 0 auto; }
+.wave-intel-boss { color: #ff7070; font-weight: 800; }
+
+.toast {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border: 1px solid var(--ak-border-strong);
+  border-left: 4px solid var(--ak-yellow);
+  background: rgba(14, 17, 22, 0.94);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+  z-index: 20;
+  white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+}
+
+.toast.show { opacity: 1; }
+.toast.star-5 { border-left-color: #f5c71a; color: #ffe784; }
+.toast.star-6 { border-left-color: #ff7d26; border-color: rgba(255, 140, 52, 0.72); color: #ffd49e; }
+
+/* ==================== 3. BOTTOM-LEFT TACTICAL ORDERS & OPERATOR CARD ==================== */
+.cmd-cluster {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 10;
+}
+
+.cmd-row {
+  display: flex;
+  gap: 4px;
+}
+
+.cmd-sq {
+  width: 48px;
+  height: 46px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: rgba(16, 19, 24, 0.92);
+  border: 1px solid var(--ak-border);
+  font-size: 10px;
+  font-weight: 800;
+  color: #dce3ed;
+}
+
+.cmd-sq.sortie { border-bottom: 2px solid var(--ak-red); }
+.cmd-sq.retreat { border-bottom: 2px solid var(--ak-green); }
+.cmd-sq.gate { border-bottom: 2px solid var(--ak-yellow); }
+.cmd-sq.repair { border-bottom: 2px solid var(--ak-blue-bright); }
+.cmd-sq.keep-up { border-bottom: 2px solid var(--ak-yellow); width: 100px; flex-direction: row; gap: 5px; height: 32px; }
+
+.op-inspect {
+  position: fixed;
+  left: 12px;
+  bottom: 112px;
+  width: 276px;
+  padding: 9px 11px;
+  background: rgba(14, 17, 22, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-left: 4px solid var(--ak-blue-bright);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 15;
+}
+
+.op-inspect.star-5 { border-left-color: #f5c71a; }
+.op-inspect.star-6 { border-left-color: #ff7d26; }
+.op-inspect-top { display: flex; align-items: center; gap: 9px; }
+.op-inspect-head { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.op-inspect-name-row { display: flex; align-items: center; gap: 6px; }
+.op-inspect-name { font-size: 14px; font-weight: 900; color: #ffffff; }
+.op-inspect-title { font-size: 10px; color: var(--ak-muted); }
+.op-inspect-hpbar { height: 5px; width: 100%; background: rgba(255, 255, 255, 0.12); }
+.op-inspect-hpfill { height: 100%; background: var(--ak-green); }
+.op-inspect-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10px; color: #cfd8e3; font-weight: 700; }
+.op-inspect-talent { padding: 5px 7px; background: rgba(255, 255, 255, 0.04); border-left: 2px solid var(--ak-yellow); font-size: 10px; line-height: 1.4; color: #e2e8f0; }
+.op-inspect-talent strong { color: #ffe27a; }
+.op-inspect-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.op-inspect-actions button { padding: 4px 9px; font-size: 11px; }
+
+/* ==================== 4. BOTTOM-RIGHT ARKNIGHTS SKILL & WAVE CLUSTER ==================== */
+.skill-cluster {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 10;
+}
+
+.wave-cta {
+  padding: 9px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ak-blue);
+  border: 1px solid #6ae0ff;
+  border-left: 4px solid var(--ak-yellow);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  box-shadow: 0 6px 20px rgba(0, 152, 220, 0.42);
+}
+
+.wave-cta:hover:not(:disabled) {
+  background: #14aff5;
+}
+
+.skill-row-tiles {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+.sk-tile {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: rgba(16, 19, 25, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 3px solid var(--ak-blue);
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.sk-tile::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cd-pct, 0%);
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+
+.sk-tile .ak-ico,
+.sk-tile .sk-lbl,
+.sk-tile .sk-cd {
+  position: relative;
+  z-index: 1;
+}
+
+.sk-tile .ak-ico { width: 18px; height: 18px; }
+.sk-tile .sk-lbl { font-size: 10px; line-height: 1; }
+.sk-tile .sk-cd {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--ak-yellow);
+}
+
+.sk-tile.fire { border-top-color: var(--ak-yellow); }
+.sk-tile.slash { border-top-color: var(--ak-red); }
+.sk-tile.cure { border-top-color: var(--ak-green); }
+.sk-tile.ice { border-top-color: var(--ak-blue-bright); }
+.sk-tile.meteor { border-top-color: #ff6e30; }
+.sk-tile.ready { border-color: rgba(255, 255, 255, 0.45); }
+
+/* ==================== 5. BOTTOM-CENTER COMPACT ARKNIGHTS DEPLOYMENT BAR ==================== */
+.dock-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 360px));
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.hint-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  background: rgba(12, 16, 22, 0.94);
+  border: 1px solid rgba(52, 200, 255, 0.45);
+  border-bottom: none;
+  font-size: 11px;
+  color: #e4ebf5;
+}
+
+.hint-strip strong { color: var(--ak-yellow); }
+.hint-cancel {
+  padding: 2px 8px;
+  font-size: 10px;
+  background: rgba(180, 38, 44, 0.92);
+  border-color: #ff646a;
+  color: #ffffff;
+}
+
+.dock-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dock-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.dock-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  background: rgba(16, 19, 24, 0.88);
+  border: 1px solid var(--ak-border);
+  border-bottom: none;
+  color: var(--ak-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+button.dock-tab.active,
+button.dock-tab.active:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #111317;
+  padding-top: 7px;
+}
+
+.star-pills {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-bottom: 2px;
+}
+
+.star-pill {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(20, 24, 31, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #c2ccd8;
+}
+
+button.star-pill.active,
+button.star-pill.active:hover {
+  background: var(--ak-blue);
+  border-color: var(--ak-blue-bright);
+  color: #ffffff;
+}
+.star-pill.st-3 { border-bottom: 2px solid #58bfff; }
+.star-pill.st-4 { border-bottom: 2px solid #b48cff; }
+.star-pill.st-5 { border-bottom: 2px solid #f5c71a; }
+.star-pill.st-6 { border-bottom: 2px solid #ff7d26; }
+button.star-pill.st-5.active { background: #6e5810; border-color: #f5c71a; color: #ffe784; }
+button.star-pill.st-6.active { background: #7a340c; border-color: #ff7d26; color: #ffd49e; }
+
+.dock-tray {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 7px 7px;
+  background: rgba(13, 16, 21, 0.94);
+  border-top: 2px solid var(--ak-blue);
+  border-left: 1px solid var(--ak-border);
+  border-right: 1px solid var(--ak-border);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 152, 220, 0.55) transparent;
+}
+
+.dock-tray::-webkit-scrollbar { height: 4px; }
+.dock-tray::-webkit-scrollbar-thumb { background: rgba(0, 152, 220, 0.55); }
+
+/* Iconic Square-ish Arknights Visual Deployment Slot (Zero Text Walls!) */
+.slot-card {
+  position: relative;
+  width: 78px;
+  height: 82px;
+  flex: 0 0 auto;
+  padding: 4px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #252a34 0%, #171b22 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 3px solid #6c7788;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+
+.slot-card.cat-wall { border-bottom-color: #9ba6b6; }
+.slot-card.cat-trap { border-bottom-color: var(--ak-yellow); }
+.slot-card.cat-tower { border-bottom-color: var(--ak-blue-bright); }
+.slot-card.cat-support { border-bottom-color: var(--ak-green); }
+.slot-card.cat-danger { border-bottom-color: var(--ak-red); }
+.slot-card.cat-ranged { border-bottom-color: var(--ak-blue-bright); }
+.slot-card.cat-melee { border-bottom-color: var(--ak-yellow); }
+.slot-card.cat-caster { border-bottom-color: #a97dff; }
+
+.slot-card.active {
+  background: linear-gradient(180deg, #104d6e 0%, #0d2a3d 100%);
+  border-color: var(--ak-blue-bright);
+  box-shadow: inset 0 2px 0 var(--ak-yellow);
+}
+
+.slot-cost {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  padding: 0 4px;
+  background: rgba(10, 12, 16, 0.88);
+  color: var(--ak-yellow);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.slot-count {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 0 3px;
+  background: rgba(10, 12, 16, 0.82);
+  color: #a8d8ff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.slot-count.empty { color: #ff6b6b; }
+
+.slot-visual {
+  width: 46px;
+  height: 46px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dce6f2;
+}
+
+.slot-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+/* Fixed, Crisp, Properly Centered PRTS Operator Sprite Portrait! */
+.op-thumb {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  background-color: rgba(8, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+
+.op-thumb-sprite {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  transform: scaleY(-1);
+  transform-origin: 50% 50%;
+}
+
+.op-stars { font-size: 10px; font-weight: 900; line-height: 1; }
+
+/* ==================== 6. ARKNIGHTS AVG STORY BAR (CLEAN, ZERO OVERLAP) ==================== */
+.dialog-box {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(740px, calc(100vw - 24px));
+  padding: 13px 20px 15px;
+  background: rgba(13, 16, 21, 0.96);
+  border-top: 2px solid var(--ak-blue);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 4px solid var(--ak-yellow);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+  z-index: 22;
+  cursor: pointer;
+}
+
+.dialog-box.in-wave {
+  bottom: auto;
+  top: 52px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 8px 14px 10px;
+}
+
+.dialog-box.in-wave .dialog-head {
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.dialog-box.in-wave .dialog-text {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dialog-speaker-wrap { display: flex; align-items: center; gap: 8px; }
+.dialog-diamond { width: 8px; height: 8px; background: var(--ak-blue-bright); transform: rotate(45deg); }
+.dialog-speaker { font-weight: 900; color: #ffffff; font-size: 15px; letter-spacing: 0.05em; }
+.dialog-channel { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--ak-muted); }
+.dialog-skip { padding: 3px 10px; font-size: 11px; font-weight: 800; background: rgba(255, 255, 255, 0.09); }
+.dialog-text { font-size: 14px; line-height: 1.6; color: #eef2f7; }
+
+/* ==================== 7. PRTS OPERATION TERMINAL MODAL ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 11, 15, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.modal-card {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: min(90vh, 740px);
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #171a20;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+.terminal-stripe {
+  height: 6px;
+  width: 100%;
+  background: repeating-linear-gradient(-45deg, var(--ak-yellow) 0px, var(--ak-yellow) 10px, #141619 10px, #141619 20px);
+}
+
+.modal-inner { padding: 16px 20px 18px; }
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); flex-wrap: wrap; }
+.terminal-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.18em; color: var(--ak-blue-bright); margin-bottom: 3px; }
+.modal-title { font-size: 20px; font-weight: 900; letter-spacing: 0.05em; color: #ffffff; }
+.terminal-nav { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.meta-gold-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: #0f1115; border: 1px solid rgba(245, 199, 26, 0.45); border-left: 3px solid var(--ak-yellow); color: var(--ak-yellow); font-size: 12px; font-weight: 800; }
+
+.campaign-grid,
+.upgrade-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 9px; }
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  text-align: left;
+  background: linear-gradient(135deg, #21252d 0%, #191c22 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid #656e7a;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+.level-card:not(:disabled) { border-left-color: var(--ak-yellow); }
+.level-card.cleared { border-left-color: var(--ak-blue-bright); }
+.level-card.active { background: linear-gradient(135deg, #0e4a6b 0%, #152533 100%); border-color: var(--ak-blue-bright); border-left-color: #ffffff; }
+.level-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.level-code-block { font-size: 16px; font-weight: 900; letter-spacing: 0.06em; color: #ffffff; }
+.level-status { font-size: 10px; font-weight: 800; padding: 2px 6px; background: rgba(255, 255, 255, 0.08); color: var(--ak-muted); }
+.level-status.clear { background: var(--ak-blue); color: #ffffff; }
+.level-status.open { background: var(--ak-yellow); color: #111317; }
+.level-name { font-weight: 800; font-size: 13px; color: #ffffff; }
+.tool-meta { font-size: 10px; color: var(--ak-muted); line-height: 1.35; }
+.level-foot { display: flex; justify-content: space-between; padding-top: 5px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 10px; color: #b4c0cf; }
+.terminal-footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.upgrade-card { padding: 11px 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-left: 3px solid var(--ak-blue); background: #20242c; display: flex; flex-direction: column; gap: 7px; }
+.upgrade-bar { height: 4px; width: 100%; background: rgba(255, 255, 255, 0.1); }
+.upgrade-bar-fill { height: 100%; background: var(--ak-blue-bright); }
+
+.result-card { max-width: 500px; }
+.result-banner { padding: 16px 20px; background: linear-gradient(90deg, #0098dc 0%, #0d4b6e 100%); color: #ffffff; }
+.result-banner.fail { background: linear-gradient(90deg, #b82525 0%, #4d1313 100%); }
+.result-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; opacity: 0.88; }
+.result-headline { font-size: 26px; font-weight: 900; letter-spacing: 0.08em; margin-top: 2px; }
+
+/* ==================== 8. MOBILE PORTRAIT (390px) FIRST-PRINCIPLES ERGONOMICS ==================== */
+@media (max-width: 960px) {
+  .top-left-stage .stage-name { display: none; }
+  .dock-wrap { width: calc(100vw - 12px); left: 6px; transform: none; }
+  .cmd-cluster { left: 6px; bottom: 132px; }
+  .skill-cluster { right: 6px; bottom: 132px; }
+  .op-inspect { left: 6px; bottom: 132px; width: min(260px, calc(100vw - 140px)); }
+}
+
+@media (max-width: 640px) {
+  .top-hud { padding: 6px; }
+  .hud-bar { top: 42px; padding: 2px 8px; max-width: calc(100vw - 12px); }
+  .stat-cell { padding: 2px 7px; gap: 3px; }
+  .stat-val { font-size: 13px; }
+  .boss-banner,
+  .wave-intel { top: 76px; max-width: calc(100vw - 12px); font-size: 10px; }
+  .toast { top: 108px; font-size: 11px; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; }
+
+  .cmd-cluster { bottom: 130px; }
+  .cmd-sq { width: 42px; height: 40px; font-size: 9px; }
+  .cmd-sq.keep-up { width: 88px; height: 28px; font-size: 9px; }
+  .skill-cluster { bottom: 130px; }
+  .wave-cta { padding: 7px 12px; font-size: 12px; }
+  .sk-tile { width: 46px; height: 46px; }
+  .sk-tile .ak-ico { width: 15px; height: 15px; }
+
+  .dock-tab { padding: 4px 9px; font-size: 11px; }
+  .star-pill { padding: 2px 6px; font-size: 9px; }
+  .slot-card { width: 68px; height: 74px; }
+  .slot-visual,
+  .op-thumb { width: 40px; height: 40px; flex-basis: 40px; }
+  .slot-name { font-size: 10px; }
+
+  .dialog-box { bottom: 10px; width: calc(100vw - 12px); padding: 10px 14px 12px; }
+  .dialog-text { font-size: 12px; }
+  .modal-inner { padding: 12px 14px 14px; }
+}

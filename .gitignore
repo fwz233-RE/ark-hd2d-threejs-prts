@@ -10,3 +10,6 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+tools/.prts-cache/
+*.apk
+*_unpacked/
