@@ -1,4 +1,4 @@
-import { HalfFloatType, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
+import { SRGBColorSpace, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 // Flatten an interrupted blend before releasing its atlas pages. Two alternating
@@ -6,13 +6,12 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 export class PoseSnapshot {
   constructor() {
     this.targets = [0, 1].map(() => new WebGLRenderTarget(512, 512, {
-      type: HalfFloatType, depthBuffer: false,
+      colorSpace: SRGBColorSpace, depthBuffer: false,
     }));
     this.material = new ShaderMaterial({
       depthTest: false, depthWrite: false, toneMapped: false,
       uniforms: {
         currentMap: { value: null }, previousMap: { value: null }, blend: { value: 1 },
-        previousPremultiplied: { value: 0 },
         currentRect: { value: null }, previousRect: { value: null },
         currentSize: { value: null }, previousSize: { value: null },
         currentCenter: { value: null }, previousCenter: { value: null },
@@ -77,5 +76,11 @@ export class PoseSnapshot {
       renderer.autoClear = oldAutoClear;
     }
     return { texture: target.texture, size: uniforms.drawSize.value.clone(), center: uniforms.drawCenter.value.clone() };
+  }
+
+  dispose() {
+    for (const target of this.targets) target.dispose();
+    this.quad.dispose();
+    this.material.dispose();
   }
 }

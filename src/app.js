@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { AlphaBokehPass } from './AlphaBokehPass.js';
+import { HD2DRenderer } from './HD2DRenderer.js';
 import { Character } from './Character.js';
 import { createStage } from './stage.js';
 
@@ -27,7 +25,11 @@ const lookTarget = initialPosition.clone().add(targetOffset);
 camera.position.copy(destination);
 camera.lookAt(lookTarget);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// The canvas only receives the final composite and premultiplied billboards:
+// no MSAA, depth or stencil attachments are needed on the default framebuffer.
+const renderer = new THREE.WebGLRenderer({
+  antialias: false, depth: false, stencil: false, alpha: false, powerPreference: 'high-performance',
+});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -36,8 +38,8 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+// ACES (exposure 1.05) runs inside the courtyard and sprite shaders; see HD2DRenderer.
+renderer.toneMapping = THREE.NoToneMapping;
 document.getElementById('scene-root').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight('#dce8ff', '#79655d', 1.7));
 const sunlight = new THREE.DirectionalLight('#ffe0b9', 2.8);
@@ -49,14 +51,16 @@ sunlight.shadow.normalBias = 0.03;
 sunlight.shadow.bias = -0.0001;
 scene.add(sunlight);
 const stage = createStage(scene);
-const composer = new EffectComposer(renderer);
-const dof = new AlphaBokehPass(scene, camera, {
-  focus: 10.5,
-  renderScale: 0.5,
+const hd2d = new HD2DRenderer(renderer, scene, camera, {
+  focus: 10.5, blurScale: 0.4, background: scene.background.clone(),
 });
-dof.setViewport(innerWidth, innerHeight);
-composer.addPass(dof);
-composer.addPass(new OutputPass());
+const drawingSize = new THREE.Vector2();
+function resizeFrame() {
+  renderer.getDrawingBufferSize(drawingSize);
+  hd2d.setSize(drawingSize.x, drawingSize.y);
+  hd2d.setViewport(innerWidth, innerHeight);
+}
+resizeFrame();
 
 const shadowCanvas = document.createElement('canvas');
 shadowCanvas.width = shadowCanvas.height = 128;
@@ -78,13 +82,15 @@ const targetPosition = new THREE.Vector3();
 const cameraAnchor = initialPosition.clone();
 const focusProbe = new THREE.Vector3(0, stage.userData.focusHeight ?? 0.12, 0.6);
 const focusSpace = new THREE.Vector3();
-const labelRay = new THREE.Raycaster();
 const labelTarget = new THREE.Vector3();
 const labelDirection = new THREE.Vector3();
+const segmentOccluded = stage.userData.segmentOccluded;
+const lastRayCameraPosition = new THREE.Vector3(Infinity, Infinity, Infinity);
+const lastRayPlayerPosition = new THREE.Vector3(Infinity, Infinity, Infinity);
 let labelOcclusionTime = 0;
+let forceLabelOcclusion = true;
 const clock = new THREE.Clock();
 let player;
-let selectedIndex = 0;
 let paused = false;
 let ready = false;
 let lastState = '';
@@ -104,10 +110,10 @@ function selectCharacter(index) {
     player.setActive(false);
     player.resetIdle();
   }
-  selectedIndex = index;
   player = characters[index];
   player.setActive(true);
   player.resetIdle();
+  forceLabelOcclusion = true;
   rosterButtons.forEach((button, i) => {
     button.classList.toggle('active', i === index);
     button.setAttribute('aria-pressed', String(i === index));
@@ -129,7 +135,7 @@ async function initialize() {
     const role = { id: manifest.id, name: manifest.name, manifest };
     const character = new Character({ role, position: positions[index], scene, labelsRoot, shadowTexture, renderer, onError: reportError });
     characters.push(character);
-    dof.addCharacter(character);
+    hd2d.addCharacter(character);
     const button = document.createElement('button');
     button.className = 'character-button';
     button.dataset.character = String(index);
@@ -146,6 +152,7 @@ async function initialize() {
     rosterButtons.push(button);
   });
   await Promise.all(characters.map(character => character.init()));
+  characters.forEach(character => character.warmLibrary());
   ready = true;
   rosterButtons.forEach(button => { button.disabled = false; });
   selectCharacter(0);
@@ -203,8 +210,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  composer.setSize(innerWidth, innerHeight);
-  dof.setViewport(innerWidth, innerHeight);
+  resizeFrame();
 });
 
 renderer.setAnimationLoop(() => {
@@ -238,20 +244,29 @@ renderer.setAnimationLoop(() => {
   camera.lookAt(lookTarget);
   camera.updateMatrixWorld();
   focusSpace.copy(cameraAnchor).add(focusProbe).applyMatrix4(camera.matrixWorldInverse);
-  dof.setFocus(-focusSpace.z);
+  hd2d.setFocus(-focusSpace.z);
   characters.forEach(character => character.update(delta, camera, paused));
   labelOcclusionTime += delta;
-  if (labelOcclusionTime >= 0.12) {
+  if (labelOcclusionTime >= 0.12 && characters.length) {
     labelOcclusionTime = 0;
-    for (const character of characters) {
-      labelTarget.copy(character.group.position);
-      labelTarget.y += (character.role.manifest.targetHeight ?? 1.65) * 0.65;
-      labelDirection.subVectors(labelTarget, camera.position);
-      const distance = labelDirection.length();
-      labelRay.set(camera.position, labelDirection.normalize());
-      labelRay.far = Math.max(0, distance - 0.1);
-      const occluded = labelRay.intersectObject(stage, true).length > 0;
-      character.label.style.visibility = occluded ? 'hidden' : '';
+    const playerPos = player ? player.group.position : initialPosition;
+    const moved = forceLabelOcclusion
+      || camera.position.distanceToSquared(lastRayCameraPosition) > 1e-6
+      || playerPos.distanceToSquared(lastRayPlayerPosition) > 1e-6;
+    if (moved) {
+      forceLabelOcclusion = false;
+      lastRayCameraPosition.copy(camera.position);
+      lastRayPlayerPosition.copy(playerPos);
+      for (const character of characters) {
+        labelTarget.copy(character.group.position);
+        labelTarget.y += (character.role.manifest.targetHeight ?? 1.65) * 0.65;
+        labelDirection.subVectors(labelTarget, camera.position);
+        const distance = labelDirection.length();
+        labelTarget.addScaledVector(labelDirection, -0.1 / Math.max(distance, 0.1));
+        const occluded = segmentOccluded(camera.position, labelTarget);
+        const visibility = occluded ? 'hidden' : '';
+        if (character.label.style.visibility !== visibility) character.label.style.visibility = visibility;
+      }
     }
   }
   if (player) {
@@ -265,5 +280,5 @@ renderer.setAnimationLoop(() => {
       status.title = player.actionNote || '';
     }
   }
-  composer.render();
+  hd2d.render();
 });

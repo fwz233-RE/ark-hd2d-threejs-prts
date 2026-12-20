@@ -55,11 +55,26 @@ export function createStage(scene) {
   function canvasTexture(draw, size = 512, color = true) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
-    draw(canvas.getContext('2d'), size);
+    const ctx = canvas.getContext('2d');
+    draw(ctx, size);
+    if (!color) {
+      // Height maps only feed bumpMap.r; upload 1-byte R8 instead of 4-byte RGBA8.
+      const rgba = ctx.getImageData(0, 0, size, size).data;
+      const red = new Uint8Array(size * size);
+      for (let i = 0, j = 0; i < red.length; i++, j += 4) red[i] = rgba[j];
+      const texture = new THREE.DataTexture(red, size, size, THREE.RedFormat);
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = 2;
+      texture.needsUpdate = true;
+      return texture;
+    }
     const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    texture.colorSpace = THREE.SRGBColorSpace;
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = 4;
+    texture.anisotropy = 2;
     return texture;
   }
   const noise = (x, y, seed = 0) => {
@@ -162,7 +177,11 @@ export function createStage(scene) {
   box(stone, 0, 0.045, 0, 14.6, 0.09, 17.2);
   const carpet = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 17), inlay);
   carpet.rotation.x = -Math.PI / 2; carpet.position.y = 0.12;
-  carpet.receiveShadow = true; stage.add(carpet);
+  carpet.receiveShadow = true;
+  // Draw before the underlying stone/brick slabs so Early-Z skips 700k hidden pixels.
+  carpet.renderOrder = -2;
+  carpet.matrixAutoUpdate = false; carpet.updateMatrix();
+  stage.add(carpet);
   // Segmented, bevelled limestone coping reveals dark joints and a recessed inner reveal.
   for (const x of [-7.4, 7.4]) {
     box(wood, x, 0.075, 0, 0.38, 0.15, 17.6);
@@ -305,12 +324,50 @@ export function createStage(scene) {
   instance(pot, ceramic, 9.7, 0.32, -5.8, 1, 1, 1);
   box(soil, 9.7, 0.63, -5.8, 0.55, 0.02, 0.55);
   foliage(9.7, 0.63, -5.8, 9);
+  const occluders = [];
   for (const [geometry, byMaterial] of batches) for (const [mat, matrices] of byMaterial) {
     const mesh = new THREE.InstancedMesh(geometry, mat, matrices.length);
     matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
     mesh.castShadow = mat !== paving && mat !== screen; mesh.receiveShadow = true;
+    mesh.renderOrder = mat === paving ? 0 : mat === stone ? -1 : -3;
     mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); stage.add(mesh);
+    mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
+    mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    stage.add(mesh);
+    if (geometry !== leaf && mat !== paving) occluders.push(mesh);
   }
+  stage.userData.occluders = occluders;
+  // Every occluder instance is an axis-aligned box (or a pot): label visibility
+  // uses slab tests against precomputed world AABBs instead of triangle raycasts.
+  const boxes = [];
+  const box3 = new THREE.Box3();
+  const matrix = new THREE.Matrix4();
+  for (const mesh of occluders) {
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      box3.copy(mesh.geometry.boundingBox).applyMatrix4(matrix);
+      boxes.push(box3.min.x, box3.min.y, box3.min.z, box3.max.x, box3.max.y, box3.max.z);
+    }
+  }
+  const aabbs = new Float32Array(boxes);
+  stage.userData.segmentOccluded = (origin, target) => {
+    const ox = origin.x, oy = origin.y, oz = origin.z;
+    const dx = target.x - ox, dy = target.y - oy, dz = target.z - oz;
+    const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
+    for (let i = 0; i < aabbs.length; i += 6) {
+      let t0x = (aabbs[i] - ox) * ix, t1x = (aabbs[i + 3] - ox) * ix;
+      if (t0x > t1x) [t0x, t1x] = [t1x, t0x];
+      let t0y = (aabbs[i + 1] - oy) * iy, t1y = (aabbs[i + 4] - oy) * iy;
+      if (t0y > t1y) [t0y, t1y] = [t1y, t0y];
+      let t0z = (aabbs[i + 2] - oz) * iz, t1z = (aabbs[i + 5] - oz) * iz;
+      if (t0z > t1z) [t0z, t1z] = [t1z, t0z];
+      const near = Math.max(t0x, t0y, t0z), far = Math.min(t1x, t1y, t1z);
+      if (near <= far && far >= 0 && near <= 1) return true;
+    }
+    return false;
+  };
+  stage.matrixAutoUpdate = false;
+  stage.updateMatrixWorld(true);
   return stage;
 }

@@ -53,8 +53,15 @@
           "startFrame": 0,
           "frames": 37,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "front-Attack-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0586,
+        0.1641,
+        0.957,
+        0.8398
       ]
     },
     "front/Default": {
@@ -276,8 +283,15 @@
           "startFrame": 0,
           "frames": 6,
           "columns": 6,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_1_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0844,
+        0.0719,
+        0.9094,
+        0.9688
       ]
     },
     "front/Skill_1_End": {
@@ -330,8 +344,15 @@
           "startFrame": 0,
           "frames": 6,
           "columns": 6,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_1_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0688,
+        0.0719,
+        0.925,
+        0.9688
       ]
     },
     "front/Skill_1_Idle": {
@@ -445,8 +466,15 @@
           "startFrame": 0,
           "frames": 37,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "front-Skill_1_Loop-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0586,
+        0.0547,
+        0.9609,
+        0.957
       ]
     },
     "front/Skill_2_Begin": {
@@ -499,8 +527,15 @@
           "startFrame": 0,
           "frames": 17,
           "columns": 8,
-          "rows": 3
+          "rows": 3,
+          "webp": "front-Skill_2_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0508,
+        0.2578,
+        0.957,
+        0.7617
       ]
     },
     "front/Skill_2_Disappear": {
@@ -553,8 +588,15 @@
           "startFrame": 0,
           "frames": 5,
           "columns": 5,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_2_Disappear-0.webp"
         }
+      ],
+      "alphaBox": [
+        0,
+        0,
+        1,
+        1
       ]
     },
     "front/Skill_3_Begin": {
@@ -607,8 +649,15 @@
           "startFrame": 0,
           "frames": 13,
           "columns": 8,
-          "rows": 2
+          "rows": 2,
+          "webp": "front-Skill_3_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0313,
+        0.1602,
+        0.957,
+        0.8711
       ]
     },
     "front/Skill_3_End": {
@@ -661,8 +710,15 @@
           "startFrame": 0,
           "frames": 8,
           "columns": 8,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_3_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.043,
+        0.0508,
+        0.9609,
+        0.9648
       ]
     },
     "front/Skill_3_Idle": {
@@ -776,8 +832,15 @@
           "startFrame": 0,
           "frames": 37,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "front-Skill_3_Loop-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0586,
+        0.0664,
+        0.9414,
+        0.9688
       ]
     },
     "front/Start": {
@@ -1030,15 +1093,23 @@
           "startFrame": 0,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "build-Move-0.webp"
         },
         {
           "image": "build-Move-64.png",
           "startFrame": 64,
           "frames": 26,
           "columns": 8,
-          "rows": 4
+          "rows": 4,
+          "webp": "build-Move-64.webp"
         }
+      ],
+      "alphaBox": [
+        0.0508,
+        0.0352,
+        0.9453,
+        0.9727
       ]
     },
     "build/Relax": {
@@ -1081,15 +1152,23 @@
           "startFrame": 0,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "build-Relax-0.webp"
         },
         {
           "image": "build-Relax-64.png",
           "startFrame": 64,
           "frames": 56,
           "columns": 8,
-          "rows": 7
+          "rows": 7,
+          "webp": "build-Relax-64.webp"
         }
+      ],
+      "alphaBox": [
+        0.0391,
+        0.0273,
+        0.9609,
+        0.9727
       ]
     },
     "build/Sit": {

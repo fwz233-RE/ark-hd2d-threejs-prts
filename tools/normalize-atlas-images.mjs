@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { fileURLToPath } from 'node:url';
 

@@ -71,8 +71,15 @@
           "startFrame": 0,
           "frames": 4,
           "columns": 4,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Attack_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0313,
+        0.1406,
+        0.9625,
+        0.8719
       ]
     },
     "front/Attack_Down_Begin": {
@@ -359,8 +366,15 @@
           "startFrame": 0,
           "frames": 10,
           "columns": 8,
-          "rows": 2
+          "rows": 2,
+          "webp": "front-Attack_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.1406,
+        0.9648,
+        0.8672
       ]
     },
     "front/Attack_Loop": {
@@ -431,8 +445,15 @@
           "startFrame": 0,
           "frames": 40,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "front-Attack_Loop-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.1445,
+        0.9727,
+        0.8789
       ]
     },
     "front/Default": {
@@ -719,8 +740,15 @@
           "startFrame": 0,
           "frames": 7,
           "columns": 7,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_1_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0288,
+        0.1399,
+        0.9683,
+        0.8805
       ]
     },
     "front/Skill_1_Close": {
@@ -863,8 +891,15 @@
           "startFrame": 0,
           "frames": 30,
           "columns": 8,
-          "rows": 4
+          "rows": 4,
+          "webp": "front-Skill_1_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.0977,
+        0.957,
+        0.9219
       ]
     },
     "front/Skill_1_Idle": {
@@ -1007,8 +1042,15 @@
           "startFrame": 0,
           "frames": 40,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "front-Skill_1_Loop-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.1211,
+        0.9727,
+        0.9023
       ]
     },
     "front/Skill_2_Begin": {
@@ -1079,8 +1121,15 @@
           "startFrame": 0,
           "frames": 16,
           "columns": 8,
-          "rows": 2
+          "rows": 2,
+          "webp": "front-Skill_2_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.0859,
+        0.9688,
+        0.9023
       ]
     },
     "front/Skill_2_End": {
@@ -1151,8 +1200,15 @@
           "startFrame": 0,
           "frames": 46,
           "columns": 8,
-          "rows": 6
+          "rows": 6,
+          "webp": "front-Skill_2_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.0938,
+        0.9609,
+        0.9102
       ]
     },
     "front/Skill_2_Idle": {
@@ -1295,8 +1351,15 @@
           "startFrame": 0,
           "frames": 24,
           "columns": 8,
-          "rows": 3
+          "rows": 3,
+          "webp": "front-Skill_2_Loop-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.1133,
+        0.9727,
+        0.8789
       ]
     },
     "front/Skill_3_Begin": {
@@ -1367,8 +1430,15 @@
           "startFrame": 0,
           "frames": 7,
           "columns": 7,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_3_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0308,
+        0.1331,
+        0.96,
+        0.8874
       ]
     },
     "front/Skill_3_End": {
@@ -1439,8 +1509,15 @@
           "startFrame": 0,
           "frames": 30,
           "columns": 8,
-          "rows": 4
+          "rows": 4,
+          "webp": "front-Skill_3_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.1523,
+        0.9688,
+        0.8672
       ]
     },
     "front/Skill_3_Idle": {
@@ -1583,8 +1660,15 @@
           "startFrame": 0,
           "frames": 40,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "front-Skill_3_Loop-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.1719,
+        0.9727,
+        0.8555
       ]
     },
     "front/Skill_3_Skill": {
@@ -2579,8 +2663,15 @@
           "startFrame": 0,
           "frames": 40,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "build-Move-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.1289,
+        0.0273,
+        0.8711,
+        0.9727
       ]
     },
     "build/Relax": {
@@ -2623,22 +2714,31 @@
           "startFrame": 0,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "build-Relax-0.webp"
         },
         {
           "image": "build-Relax-64.png",
           "startFrame": 64,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "build-Relax-64.webp"
         },
         {
           "image": "build-Relax-128.png",
           "startFrame": 128,
           "frames": 22,
           "columns": 8,
-          "rows": 3
+          "rows": 3,
+          "webp": "build-Relax-128.webp"
         }
+      ],
+      "alphaBox": [
+        0.125,
+        0.0273,
+        0.875,
+        0.9609
       ]
     },
     "build/Sit": {

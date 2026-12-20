@@ -50,8 +50,15 @@
           "startFrame": 0,
           "frames": 48,
           "columns": 8,
-          "rows": 6
+          "rows": 6,
+          "webp": "front-Attack-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.0547,
+        0.9688,
+        0.9375
       ]
     },
     "front/Default": {
@@ -275,8 +282,15 @@
           "startFrame": 0,
           "frames": 48,
           "columns": 8,
-          "rows": 6
+          "rows": 6,
+          "webp": "front-Skill_1-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0313,
+        0.1016,
+        0.9727,
+        0.8984
       ]
     },
     "front/Skill_2_Attack": {
@@ -326,8 +340,15 @@
           "startFrame": 0,
           "frames": 48,
           "columns": 8,
-          "rows": 6
+          "rows": 6,
+          "webp": "front-Skill_2_Attack-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0273,
+        0.0352,
+        0.9453,
+        0.9648
       ]
     },
     "front/Skill_2_Begin": {
@@ -377,8 +398,15 @@
           "startFrame": 0,
           "frames": 7,
           "columns": 7,
-          "rows": 1
+          "rows": 1,
+          "webp": "front-Skill_2_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.082,
+        0.0273,
+        0.9194,
+        0.9659
       ]
     },
     "front/Skill_2_End": {
@@ -428,8 +456,15 @@
           "startFrame": 0,
           "frames": 10,
           "columns": 8,
-          "rows": 2
+          "rows": 2,
+          "webp": "front-Skill_2_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0781,
+        0.0273,
+        0.918,
+        0.9688
       ]
     },
     "front/Skill_2_Idle": {
@@ -479,8 +514,15 @@
           "startFrame": 0,
           "frames": 30,
           "columns": 8,
-          "rows": 4
+          "rows": 4,
+          "webp": "front-Skill_2_Idle-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0781,
+        0.0273,
+        0.9219,
+        0.9688
       ]
     },
     "front/Skill_3_Begin": {
@@ -530,8 +572,15 @@
           "startFrame": 0,
           "frames": 10,
           "columns": 8,
-          "rows": 2
+          "rows": 2,
+          "webp": "front-Skill_3_Begin-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0547,
+        0.0234,
+        0.9453,
+        0.9688
       ]
     },
     "front/Skill_3_End": {
@@ -581,8 +630,15 @@
           "startFrame": 0,
           "frames": 50,
           "columns": 8,
-          "rows": 7
+          "rows": 7,
+          "webp": "front-Skill_3_End-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0313,
+        0.0859,
+        0.9688,
+        0.9102
       ]
     },
     "front/Skill_3_Loop": {
@@ -632,22 +688,31 @@
           "startFrame": 0,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "front-Skill_3_Loop-0.webp"
         },
         {
           "image": "front-Skill_3_Loop-64.png",
           "startFrame": 64,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "front-Skill_3_Loop-64.webp"
         },
         {
           "image": "front-Skill_3_Loop-128.png",
           "startFrame": 128,
           "frames": 52,
           "columns": 8,
-          "rows": 7
+          "rows": 7,
+          "webp": "front-Skill_3_Loop-128.webp"
         }
+      ],
+      "alphaBox": [
+        0.0352,
+        0.0273,
+        0.9688,
+        0.9688
       ]
     },
     "front/Start": {
@@ -836,8 +901,15 @@
           "startFrame": 0,
           "frames": 40,
           "columns": 8,
-          "rows": 5
+          "rows": 5,
+          "webp": "build-Move-0.webp"
         }
+      ],
+      "alphaBox": [
+        0.0781,
+        0.0273,
+        0.918,
+        0.9727
       ]
     },
     "build/Relax": {
@@ -880,15 +952,23 @@
           "startFrame": 0,
           "frames": 64,
           "columns": 8,
-          "rows": 8
+          "rows": 8,
+          "webp": "build-Relax-0.webp"
         },
         {
           "image": "build-Relax-64.png",
           "startFrame": 64,
           "frames": 56,
           "columns": 8,
-          "rows": 7
+          "rows": 7,
+          "webp": "build-Relax-64.webp"
         }
+      ],
+      "alphaBox": [
+        0.0703,
+        0.0273,
+        0.9297,
+        0.9727
       ]
     },
     "build/Sit": {

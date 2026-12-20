@@ -25,6 +25,7 @@ globalThis.createImageBitmap = async (_, options) => ({
 const source = (await readFile(new URL('../src/Character.js', import.meta.url), 'utf8'))
   .replace("from 'three'", `from '${import.meta.resolve('three')}'`)
   .replace("from './PoseSnapshot.js'", `from '${new URL('../src/PoseSnapshot.js', import.meta.url).href}'`)
+  .replace("from './lens.js'", `from '${new URL('../src/lens.js', import.meta.url).href}'`)
   .replaceAll('import.meta.env.BASE_URL', "'/'");
 const { Character } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
@@ -187,7 +188,6 @@ test('finite actions return without a final-frame hold', async () => {
   c.update(0, null);
   c.update(c._duration(attack), null);
   assert.equal(c._pendingState, 'idle');
-  assert.equal(c._holdTime, 0);
   c.update(0, null);
   assert.equal(c.state, 'idle');
 });

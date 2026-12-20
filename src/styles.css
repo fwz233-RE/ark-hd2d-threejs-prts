@@ -25,6 +25,7 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  contain: layout style paint;
 }
 
 .hud {
@@ -37,6 +38,7 @@ body {
   background: rgba(15, 20, 26, 0.55);
   backdrop-filter: blur(8px);
   letter-spacing: 0.04em;
+  contain: layout style paint;
 }
 
 .hud-title {
@@ -95,6 +97,7 @@ button:hover {
   border-radius: 6px;
   background: rgba(15, 20, 26, 0.62);
   backdrop-filter: blur(8px);
+  contain: layout style paint;
 }
 
 .character-button {
@@ -236,7 +239,10 @@ button:hover {
 
 .world-label {
   position: absolute;
+  top: 0;
+  left: 0;
   transform: translate(-50%, -100%);
+  will-change: transform;
   padding: 5px 9px;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 4px;
