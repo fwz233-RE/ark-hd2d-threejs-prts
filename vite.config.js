@@ -40,7 +40,6 @@ function pruneDistAssets() {
     },
     async closeBundle() {
       const distRoot = resolve(root, outDir);
-      await rm(join(distRoot, 'vendor'), { recursive: true, force: true });
       const assetsDir = join(distRoot, 'assets');
       for (const entry of await readdir(assetsDir, { withFileTypes: true })) {
         if (entry.isDirectory() && entry.name.endsWith('-source')) {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CAMPAIGN_LEVELS, OPERATOR_ROSTER } from '../src/siege/data.js';
 import { defaultSave, SiegeSimulation } from '../src/siege/simulation.js';
@@ -166,12 +166,15 @@ test('operator attacks reset animTime for full Spine playback and emit class VFX
   assert(sim.projectiles.some(p => Number.isFinite(p.vx) && Math.hypot(p.vx, p.vy) > 0), 'projectiles must carry velocity vectors');
 });
 
-test('every operator in OPERATOR_ROSTER is baked into siege catalog with attack clip and talent', () => {
+test('every operator in OPERATOR_ROSTER is packed into real-time Spine catalog with attack clip and talent', () => {
   const catalog = JSON.parse(readFileSync('public/assets/siege/catalog.json', 'utf8'));
+  assert.equal(catalog.format, 'spine38');
+  assert(existsSync(`public/assets/siege/${catalog.portraits.image}`), 'missing portraits.webp');
   for (const op of OPERATOR_ROSTER) {
-    const entry = catalog[op.opId];
-    assert(entry, `missing baked catalog entry for ${op.opId} (${op.name})`);
+    const entry = catalog.units[op.opId];
+    assert(entry, `missing Spine catalog entry for ${op.opId} (${op.name})`);
     assert(entry.clips?.idle && entry.clips?.move && entry.clips?.attack, `incomplete clips for ${op.opId}`);
+    assert(entry.portrait >= 0, `missing portrait index for ${op.opId}`);
     assert(op.talent?.name && op.talent?.desc, `missing talent metadata for ${op.opId} (${op.name})`);
   }
 });
@@ -312,15 +315,14 @@ test('ranged splash impacts track live target position and structures cannot bui
   const blocked = sim.buildStructure('wall_wood', gx, gy);
   assert.equal(blocked.ok, false, 'must reject placing wall directly onto an occupied ground tile');
 
-  // Verify all baked siege sheets are HD (>=224px), smooth (>=15-24 FPS), and within 4096x4096 GPU bounds.
+  // Verify every packed Spine unit has valid skel/atlas/webp assets on disk.
   const catalog = JSON.parse(readFileSync('public/assets/siege/catalog.json', 'utf8'));
-  for (const [id, entry] of Object.entries(catalog)) {
-    assert(entry.cellSize >= 224, `${id} should be baked at >=224px cellSize (got ${entry.cellSize})`);
-    assert(entry.width <= 4096 && entry.height <= 4096, `${id} sheet exceeds 4096x4096 (${entry.width}x${entry.height})`);
-    for (const key of ['idle', 'move', 'attack']) {
-      const clip = entry.clips[key];
-      const efps = clip.frames / Math.max(0.05, clip.duration);
-      assert(efps >= 14.5, `${id}.${key} FPS too low (${clip.frames}f/${clip.duration}s = ${efps.toFixed(1)} FPS)`);
+  for (const [id, entry] of Object.entries(catalog.units)) {
+    for (const part of [entry.front, entry.build].filter(Boolean)) {
+      assert(existsSync(`public/assets/siege/${part.skel}`), `missing ${part.skel} for ${id}`);
+      assert(existsSync(`public/assets/siege/${part.atlas}`), `missing ${part.atlas} for ${id}`);
+      assert(existsSync(`public/assets/siege/${part.image}`), `missing ${part.image} for ${id}`);
+      assert(part.bodyHeight > 20, `invalid bodyHeight for ${id}`);
     }
   }
 });

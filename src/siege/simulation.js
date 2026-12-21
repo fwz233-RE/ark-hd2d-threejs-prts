@@ -1819,6 +1819,7 @@ export class SiegeSimulation {
       u.facing = adx >= 0 ? 1 : -1;
       if (u.attackCd <= 0) {
         u.attackCd = u.def.cd;
+        u.attackCount = (u.attackCount || 0) + 1;
         u.animTime = 0;
         u.attackAnimDuration = Math.min(u.def.cd * 0.92, 0.82);
         u.attackAnimTimer = u.attackAnimDuration;
@@ -1904,6 +1905,7 @@ export class SiegeSimulation {
         if (blocker && blocker.alive && blocker.camp === 1) {
           if (u.attackCd <= 0) {
             u.attackCd = u.def.cd;
+            u.attackCount = (u.attackCount || 0) + 1;
             u.animTime = 0;
             u.attackAnimDuration = Math.min(u.def.cd * 0.9, 0.72);
             u.attackAnimTimer = u.attackAnimDuration;

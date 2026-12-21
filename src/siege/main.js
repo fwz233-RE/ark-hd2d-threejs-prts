@@ -155,12 +155,8 @@ const SHORT_NAMES = {
   shop_armor: '装甲坊', shop_speed: '动力坊', shop_fort: '加固所',
 };
 
-const ASSET_BASE = import.meta.env.BASE_URL;
-
 function opThumbStyle(spriteId) {
-  const meta = view.spriteBank.getMeta(spriteId);
-  if (!meta) return '';
-  return `background-image:url(${ASSET_BASE}assets/siege/${meta.image});background-size:${meta.columns * 100}% ${meta.rows * 100}%;background-position:0% 100%;`;
+  return view.spriteBank.portraitStyle(spriteId);
 }
 
 // Build & render the Arknights tactical HUD / PRTS Terminal cleanly.
@@ -238,7 +234,6 @@ function renderUI(force = false) {
     const canAfford = sim.gold >= cost && sim.getPopUsed() + u.pop <= sim.getPopCap();
     const previewOp = availPool[0] || totalPool[0] || null;
     const previewSprite = previewOp ? previewOp.opId : u.spriteId;
-    if (previewSprite) view.spriteBank.requestLoad(previewSprite);
 
     const cat = u.damageType === 'arts' ? 'cat-caster' : u.canClimbWall ? 'cat-ranged' : 'cat-melee';
     const shortRole = { kroos: '弓手', fang: '先锋', melan: '近卫', beagle: '重装', grani: '骑警', prove: '重弩', amiya: '术师' }[id] || u.name;
@@ -971,19 +966,20 @@ view.renderer.setAnimationLoop(() => {
   const kz = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
   if (kx || kz) view.panBy(kx * panSpeed, kz * panSpeed);
 
-  if (sim && !paused && !modal && !loadingOperation) {
-    const stepDt = rawDt * speedMult;
+  const running = Boolean(sim && !paused && !modal && !loadingOperation);
+  const simDt = running ? rawDt * speedMult : 0;
+  if (running) {
     // Fixed sub-steps at 2x speed keep collision & projectiles rock-solid.
     if (speedMult > 1) {
-      sim.update(stepDt * 0.5);
-      sim.update(stepDt * 0.5);
+      sim.update(simDt * 0.5);
+      sim.update(simDt * 0.5);
     } else {
-      sim.update(stepDt);
+      sim.update(simDt);
     }
   }
   if (sim) {
     // Only show CAD wireframe zone guides while actively placing a building or trap!
-    view.render(sim, rawDt, Boolean(selectedTool));
+    view.render(sim, rawDt, Boolean(selectedTool), simDt);
     uiAccum += rawDt;
     if (uiAccum >= 0.2) {
       uiAccum = 0;

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "bake:webp": "node tools/bake-webp.mjs",
     "siege:fetch": "node tools/fetch-prts-siege.mjs",
-    "siege:bake": "node tools/bake-siege-sprites.mjs",
+    "siege:bake": "node tools/pack-siege-spine.mjs",
     "test": "node --test tools/character.test.mjs tools/siege.test.mjs"
   },
   "devDependencies": {

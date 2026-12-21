@@ -4,7 +4,7 @@ import {
   BIOMES, BUILD_MAX_X, BUILD_MIN_X, GRID_H, GRID_W, PITCH_MAX_X, PITCH_MIN_X, STAR_TIERS, STRUCTURES,
 } from './data.js';
 import { buildBiomeDiorama, makePitchPuddleTexture } from './SiegeEnvironment.js';
-import { SiegeSpriteBank } from './SiegeSprites.js';
+import { SiegeSpineBank } from './SiegeSpine.js';
 
 const WALL_TOP_Y = 1.38;
 const MAX_PARTICLES = 260;
@@ -667,7 +667,7 @@ export class SiegeRenderer {
     this.hd2d = new HD2DRenderer(this.renderer, this.scene, this.camera, {
       focus: 22, depthRange: 80, blurScale: 0.4, background: new THREE.Color('#2b3038'),
     });
-    this.spriteBank = new SiegeSpriteBank(this.renderer, this.hd2d.depthUniform, this.hd2d.sizeUniform);
+    this.spriteBank = new SiegeSpineBank(this.renderer, this.hd2d.depthUniform, this.hd2d.sizeUniform);
     this.shadowTexture = makeShadowTexture();
     this.hazardTexture = makeHazardStripTexture();
     this.routeArrowTexture = makeRouteArrowTexture();
@@ -984,7 +984,7 @@ export class SiegeRenderer {
     this.structMeshes.clear();
     for (const vis of this.unitVisuals.values()) {
       this.unitGroup.remove(vis.group);
-      vis.mat.dispose();
+      vis.spine.dispose();
       vis.selRing.material.dispose();
       vis.rarityRing?.material.dispose();
       vis.hpBg.geometry.dispose();
@@ -1486,15 +1486,14 @@ export class SiegeRenderer {
     return Boolean(g && g.userData.level !== sim.keep.level);
   }
 
-  _syncUnits(sim, dt) {
+  _syncUnits(sim, dt, simDt = dt) {
     const active = new Set();
     const q = this.camera.quaternion;
 
     for (const u of sim.units) {
       const meta = this.spriteBank.getMeta(u.spriteId);
-      const tex = this.spriteBank.textures.get(u.spriteId);
       if (!meta) continue;
-      if (!tex) {
+      if (!this.spriteBank.species.has(u.spriteId)) {
         this.spriteBank.requestLoad(u.spriteId);
         continue;
       }
@@ -1503,13 +1502,9 @@ export class SiegeRenderer {
       let vis = this.unitVisuals.get(u.uid);
       if (!vis) {
         const group = new THREE.Group();
-        const mat = this.spriteBank.createMaterial(u.spriteId);
-        const plane = new THREE.Mesh(this.spriteBank.planeGeometry, mat);
-        plane.layers.set(1);
-        const worldSide = (u.def.worldHeight || 1.55) / Math.max(0.25, meta.bodyFrac);
-        plane.scale.set(worldSide, worldSide, 1);
-        const footY = (0.5 - meta.footFrac) * worldSide;
-        plane.position.set(0, footY, 0);
+        const spine = this.spriteBank.createInstance(u.spriteId, u.def.worldHeight || 1.55);
+        const plane = spine.mesh;
+        const mat = spine.material;
 
         const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
         shadow.position.set(0, 0.03, 0);
@@ -1556,7 +1551,7 @@ export class SiegeRenderer {
 
         group.add(plane, shadow, selRing, hpBg);
         this.unitGroup.add(group);
-        vis = { group, plane, mat, shadow, selRing, rarityRing, hpBg, hpFill, hpW, worldSide, footY };
+        vis = { group, spine, plane, mat, shadow, selRing, rarityRing, hpBg, hpFill, hpW };
         this.unitVisuals.set(u.uid, vis);
       }
 
@@ -1595,7 +1590,7 @@ export class SiegeRenderer {
           if (p < 0.22) { scaleMulX = 1.05; scaleMulY = 0.97; }
         }
       } else if (u.alive && u.state === 'move') {
-        offY += Math.abs(Math.sin(u.animTime * 11)) * 0.055;
+        offY += Math.abs(Math.sin(u.animTime * 11)) * 0.045;
       }
 
       if (u.hitRecoil > 0) {
@@ -1608,15 +1603,14 @@ export class SiegeRenderer {
       vis.group.position.set(u.x + offX, baseY, u.y + offZ);
       vis.plane.quaternion.copy(q);
       vis.plane.scale.set(
-        vis.worldSide * scaleMulX * (u.facing >= 0 ? 1 : -1),
-        vis.worldSide * scaleMulY,
+        scaleMulX * (u.facing >= 0 ? 1 : -1),
+        scaleMulY,
         1,
       );
-      vis.plane.position.y = vis.footY + offY;
+      vis.plane.position.y = offY;
 
-      // Play FULL 12-14 frame baked PRTS Spine attack clip synchronized to attackAnimDuration!
-      const clipDurOverride = u.state === 'attack' ? (u.attackAnimDuration || 0.65) : null;
-      this.spriteBank.frameRect(meta, u.state, u.animTime, vis.mat.uniforms.uRect.value, clipDurOverride);
+      // Real-time 60+ FPS Spine 3.8 skeletal interpolation!
+      vis.spine.update(simDt, u.state, u.attackAnimDuration || 0.65, u.attackCount || 0, u.frozenTimer > 0);
       vis.mat.uniforms.uFlash.value = u.hitFlash > 0 ? 0.78 : 0;
       vis.mat.uniforms.uAlpha.value = u.alive ? 1.0 : Math.max(0, u.dying / 0.9);
       if (u.frozenTimer > 0) vis.mat.uniforms.uTint.value.setRGB(0.55, 0.90, 1.30);
@@ -1643,14 +1637,14 @@ export class SiegeRenderer {
         vis.hpFill.scale.x = Math.max(0.001, ratio);
         vis.hpFill.position.x = -(1 - ratio) * (vis.hpW - 0.04) * 0.5;
       }
-      // Back-to-front depth sort for Layer 1 premultiplied billboards.
+      // Back-to-front depth sort for Layer 1 premultiplied Spine meshes.
       vis.plane.renderOrder = Math.round((u.y + offZ) * 100);
     }
 
     for (const [uid, vis] of this.unitVisuals) {
       if (!active.has(uid)) {
         this.unitGroup.remove(vis.group);
-        vis.mat.dispose();
+        vis.spine.dispose();
         vis.selRing.material.dispose();
         vis.rarityRing?.material.dispose();
         vis.hpBg.geometry.dispose();
@@ -2047,14 +2041,14 @@ export class SiegeRenderer {
     }
   }
 
-  render(sim, dt, showZones = true) {
+  render(sim, dt, showZones = true, simDt = dt) {
     this.simTime += dt;
     this.fireTimeUniform.value = this.simTime;
     this.buildZoneOutline.visible = showZones;
     this.pitchZoneOutline.visible = showZones;
     this.updateCamera();
     this._syncStructures(sim, dt);
-    this._syncUnits(sim, dt);
+    this._syncUnits(sim, dt, simDt);
     this._syncProjectilesAndFX(sim, dt);
     this._syncRouteWarnings(sim, dt);
     this._updateParticles(dt);
