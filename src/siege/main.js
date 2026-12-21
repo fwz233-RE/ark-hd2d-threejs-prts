@@ -71,6 +71,7 @@ async function startOperation(levelIndex, showBriefing = true) {
       ...Object.values(ALLIED_UNITS).map(u => u.spriteId),
       ...level.waves.flatMap(w => w.groups.map(g => ENEMY_UNITS[g.type]?.spriteId)).filter(Boolean),
     ];
+    view.spriteBank.pruneUnused(spriteIds);
     await view.spriteBank.ensureLoaded(spriteIds);
   } catch (err) {
     console.error(err);

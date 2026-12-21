@@ -112,11 +112,11 @@ window.bakeUnit = async function(job) {
     const dieAnim = pickAnim(fAnims, ['Die', 'Die_1', 'Dead']);
 
     const states = [
-      { key: 'idle', model: front, anim: idleAnim, maxFrames: 12, loop: true },
-      { key: 'move', model: moveModel, anim: moveAnim, maxFrames: 12, loop: true },
-      { key: 'attack', model: front, anim: attackAnim, maxFrames: 14, loop: false },
+      { key: 'idle', model: front, anim: idleAnim, fps: 24, maxFrames: 144, loop: true },
+      { key: 'move', model: moveModel, anim: moveAnim, fps: 24, maxFrames: 96, loop: true },
+      { key: 'attack', model: front, anim: attackAnim, fps: 24, maxFrames: 48, loop: false },
     ];
-    if (dieAnim) states.push({ key: 'die', model: front, anim: dieAnim, maxFrames: 10, loop: false });
+    if (dieAnim) states.push({ key: 'die', model: front, anim: dieAnim, fps: 20, maxFrames: 20, loop: false });
 
     const prepSkeleton = (m) => {
       const sk = new spine.Skeleton(m.data);
@@ -146,7 +146,7 @@ window.bakeUnit = async function(job) {
     for (const st of states) {
       const a = st.model.data.findAnimation(st.anim);
       const dur = Math.max(0.05, a.duration);
-      const fps = 12;
+      const fps = st.fps || 24;
       const count = Math.max(1, Math.min(st.maxFrames, Math.ceil(dur * fps - 1e-4)));
       const inst = getInst(st.model);
       const times = [];
@@ -186,10 +186,15 @@ window.bakeUnit = async function(job) {
     const footMargin = worldSide * 0.10;
     const cy = groundY - footMargin + worldSide * 0.5;
 
-    const cellSize = job.cellSize;
     const totalFrames = schedule.reduce((s, x) => s + x.count, 0);
-    const columns = Math.min(cellSize > 256 ? 7 : 8, totalFrames);
-    const rows = Math.ceil(totalFrames / columns);
+    let cellSize = job.cellSize;
+    let columns = Math.min(Math.floor(4096 / cellSize), Math.max(1, Math.ceil(Math.sqrt(totalFrames * 1.15))));
+    let rows = Math.ceil(totalFrames / columns);
+    while (columns * cellSize > 4096 || rows * cellSize > 4096) {
+      cellSize -= 16;
+      columns = Math.min(Math.floor(4096 / cellSize), Math.max(1, Math.ceil(Math.sqrt(totalFrames * 1.15))));
+      rows = Math.ceil(totalFrames / columns);
+    }
     const sheetW = columns * cellSize;
     const sheetH = rows * cellSize;
     const sheet = new OffscreenCanvas(sheetW, sheetH);
@@ -243,7 +248,7 @@ window.bakeUnit = async function(job) {
     fctx.translate(0, sheetH);
     fctx.scale(1, -1);
     fctx.drawImage(sheet, 0, 0);
-    const webp = await flipped.convertToBlob({ type: 'image/webp', quality: 0.96 });
+    const webp = await flipped.convertToBlob({ type: 'image/webp', quality: 0.90 });
     const bytes = new Uint8Array(await webp.arrayBuffer());
     let str = '';
     for (let i = 0; i < bytes.length; i += 0x8000) str += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -299,7 +304,7 @@ async function buildJobs() {
     const bStem = h.build.split('/').pop();
     const base = `/assets/${h.sourceDir.split('/').pop()}/`;
     jobs.push({
-      id: h.id, name: h.name, cellSize: 288,
+      id: h.id, name: h.name, cellSize: 256,
       front: { root: `${base}${fDir}`, skeleton: `${fStem}.skel`, atlas: `${fStem}.atlas` },
       build: { root: `${base}${bDir}`, skeleton: `${bStem}.skel`, atlas: `${bStem}.atlas` },
     });
@@ -307,7 +312,7 @@ async function buildJobs() {
   for (const op of OPERATORS) {
     const src = JSON.parse(await readFile(join(CACHE_DIR, op.id, 'source.json'), 'utf8'));
     jobs.push({
-      id: op.id, name: op.name, cellSize: 256,
+      id: op.id, name: op.name, cellSize: 224,
       front: { root: `/cache/${op.id}/front/`, skeleton: src.models.front.skeleton, atlas: src.models.front.atlas },
       build: src.models.build ? { root: `/cache/${op.id}/build/`, skeleton: src.models.build.skeleton, atlas: src.models.build.atlas } : null,
     });
@@ -316,7 +321,7 @@ async function buildJobs() {
     const src = JSON.parse(await readFile(join(CACHE_DIR, en.id, 'source.json'), 'utf8'));
     const isBoss = en.id.startsWith('enemy_15');
     jobs.push({
-      id: en.id, name: en.name, cellSize: isBoss ? 288 : 256,
+      id: en.id, name: en.name, cellSize: isBoss ? 256 : 224,
       front: { root: `/cache/${en.id}/`, skeleton: src.skeleton, atlas: src.atlas },
       build: null,
     });

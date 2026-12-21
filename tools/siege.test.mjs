@@ -312,10 +312,15 @@ test('ranged splash impacts track live target position and structures cannot bui
   const blocked = sim.buildStructure('wall_wood', gx, gy);
   assert.equal(blocked.ok, false, 'must reject placing wall directly onto an occupied ground tile');
 
-  // Verify all baked siege sheets are HD (>=256px) and stay within 2048x2048 GPU bounds.
+  // Verify all baked siege sheets are HD (>=224px), smooth (>=15-24 FPS), and within 4096x4096 GPU bounds.
   const catalog = JSON.parse(readFileSync('public/assets/siege/catalog.json', 'utf8'));
   for (const [id, entry] of Object.entries(catalog)) {
-    assert(entry.cellSize >= 256, `${id} should be baked at >=256px cellSize (got ${entry.cellSize})`);
-    assert(entry.width <= 2048 && entry.height <= 2048, `${id} sheet exceeds 2048x2048 (${entry.width}x${entry.height})`);
+    assert(entry.cellSize >= 224, `${id} should be baked at >=224px cellSize (got ${entry.cellSize})`);
+    assert(entry.width <= 4096 && entry.height <= 4096, `${id} sheet exceeds 4096x4096 (${entry.width}x${entry.height})`);
+    for (const key of ['idle', 'move', 'attack']) {
+      const clip = entry.clips[key];
+      const efps = clip.frames / Math.max(0.05, clip.duration);
+      assert(efps >= 14.5, `${id}.${key} FPS too low (${clip.frames}f/${clip.duration}s = ${efps.toFixed(1)} FPS)`);
+    }
   }
 });

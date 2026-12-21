@@ -122,6 +122,16 @@ export class SiegeSpriteBank {
     this._loadTexture(spriteId).catch(() => {});
   }
 
+  pruneUnused(keepIds) {
+    const keep = new Set(keepIds);
+    for (const [id, tex] of this.textures) {
+      if (!keep.has(id)) {
+        tex.dispose();
+        this.textures.delete(id);
+      }
+    }
+  }
+
   frameRect(meta, state, animTime, outRect, durationOverride = null) {
     const clip = meta.clips[state] || meta.clips.idle;
     const duration = Math.max(0.05, durationOverride || clip.duration);
