@@ -622,7 +622,7 @@ export class SiegeRenderer {
     this.renderer = new THREE.WebGLRenderer({
       antialias: false, depth: false, stencil: false, alpha: false, powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.15));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.renderer.setSize(container.clientWidth || innerWidth, container.clientHeight || innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -665,7 +665,7 @@ export class SiegeRenderer {
     this.scene.add(this.worldGroup, this.structGroup, this.overlayGroup, this.unitGroup, this.fxGroup);
 
     this.hd2d = new HD2DRenderer(this.renderer, this.scene, this.camera, {
-      focus: 22, blurScale: 0.4, background: new THREE.Color('#2b3038'),
+      focus: 22, depthRange: 80, blurScale: 0.4, background: new THREE.Color('#2b3038'),
     });
     this.spriteBank = new SiegeSpriteBank(this.renderer, this.hd2d.depthUniform, this.hd2d.sizeUniform);
     this.shadowTexture = makeShadowTexture();
@@ -690,6 +690,9 @@ export class SiegeRenderer {
     this.projectileMeshes = [];
     this.effectVisuals = [];
     this.ambientFlames = [];
+    this.dioramaMats = [];
+    this.biomeTextures = [];
+    this.mats = null;
     this.weatherPoints = null;
     this.weatherData = null;
     this.lastGridVersion = -1;
@@ -966,6 +969,7 @@ export class SiegeRenderer {
     // Clear previous biome world meshes, structures, units, particles & ambient flames cleanly!
     while (this.worldGroup.children.length) {
       const c = this.worldGroup.children.pop();
+      if (c.isInstancedMesh) c.dispose();
       if (c.userData?.ownGeo) c.geometry?.dispose?.();
       if (c.userData?.ownMat) {
         c.material?.map?.dispose?.();
@@ -973,7 +977,10 @@ export class SiegeRenderer {
         c.material?.dispose?.();
       }
     }
-    for (const mesh of this.structMeshes.values()) this.structGroup.remove(mesh);
+    for (const mesh of this.structMeshes.values()) {
+      this.structGroup.remove(mesh);
+      this._disposeStructureMesh(mesh);
+    }
     this.structMeshes.clear();
     for (const vis of this.unitVisuals.values()) {
       this.unitGroup.remove(vis.group);
@@ -987,11 +994,31 @@ export class SiegeRenderer {
     }
     this.unitVisuals.clear();
     this.particles.length = 0;
-    for (const fl of this.ambientFlames) this.fxGroup.remove(fl.group);
+    for (const fl of this.ambientFlames) {
+      this.fxGroup.remove(fl.group);
+      fl.glow?.material?.dispose?.();
+    }
     this.ambientFlames = [];
 
+    // Dispose previous biome materials & textures before creating the new set.
+    if (this.mats) {
+      const disposed = new Set();
+      for (const m of Object.values(this.mats)) {
+        if (m && !disposed.has(m)) {
+          disposed.add(m);
+          m.dispose();
+        }
+      }
+      this.mats = null;
+    }
+    for (const m of this.dioramaMats) m.dispose();
+    this.dioramaMats = [];
+    for (const t of this.biomeTextures) t.dispose();
+    this.biomeTextures = [];
+
     // Build full asymmetric multi-depth HD-2D diorama (2048px unique ground + sky + parallax skyline + landmarks)!
-    const { pal, copingMat, sandbagMat, crateMat } = buildBiomeDiorama(this, biomeKey);
+    const { pal, copingMat, sandbagMat, crateMat, ownedMats } = buildBiomeDiorama(this, biomeKey);
+    this.dioramaMats = ownedMats || [];
 
     // Pre-build reusable biome structure materials (warm architectural Rhodes Island tones + battle-damaged states!).
     const woodTex = makeRhodesWallTexture(this.biome.wallWood, pal.brass, false);
@@ -1000,6 +1027,7 @@ export class SiegeRenderer {
     const stoneDmgTex = makeRhodesWallTexture(this.biome.wallStone, '#4a4e54', true);
     const hullTex = makeRhodesHullTexture('#48505c', pal.brass, false);
     const hullDmgTex = makeRhodesHullTexture('#343235', '#7a3022', true);
+    this.biomeTextures = [woodTex, woodDmgTex, stoneTex, stoneDmgTex, hullTex, hullDmgTex];
 
     this.mats = {
       wood: this._worldMat('#ffffff', { map: woodTex, roughness: 0.84 }),
@@ -1289,6 +1317,16 @@ export class SiegeRenderer {
     return g;
   }
 
+  _disposeStructureMesh(g) {
+    if (!g?.userData) return;
+    g.userData.emberGlow?.material?.dispose?.();
+    g.userData.runeRing?.material?.dispose?.();
+    g.userData.hpBg?.geometry?.dispose?.();
+    g.userData.hpBg?.material?.dispose?.();
+    g.userData.hpFill?.geometry?.dispose?.();
+    g.userData.hpFill?.material?.dispose?.();
+  }
+
   _syncStructures(sim, dt) {
     if (this.lastGridVersion !== sim.grid.version || this._keepLevelChanged(sim)) {
       this.lastGridVersion = sim.grid.version;
@@ -1298,7 +1336,10 @@ export class SiegeRenderer {
         activeIds.add(s.uid);
         let mesh = this.structMeshes.get(s.uid);
         if (!mesh || (s.def.isKeep && mesh.userData.level !== s.level)) {
-          if (mesh) this.structGroup.remove(mesh);
+          if (mesh) {
+            this.structGroup.remove(mesh);
+            this._disposeStructureMesh(mesh);
+          }
           mesh = this._buildStructureMesh(s);
           this.structMeshes.set(s.uid, mesh);
           this.structGroup.add(mesh);
@@ -1307,6 +1348,7 @@ export class SiegeRenderer {
       for (const [uid, mesh] of this.structMeshes) {
         if (!activeIds.has(uid)) {
           this.structGroup.remove(mesh);
+          this._disposeStructureMesh(mesh);
           this.structMeshes.delete(uid);
         }
       }

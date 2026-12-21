@@ -463,7 +463,12 @@ export function makeSignboardTexture(text, bgHex, fgHex, borderHex, vertical = f
 // ============================================================================
 export function buildBiomeDiorama(host, biomeKey) {
   const { worldGroup, fxGroup, boxGeo, bevelGeo, cylGeo, coneGeo, octGeo, leafGeo, quadGeo, kioskScreenTex } = host;
-  const worldMat = (col, extra = {}) => host._worldMat(col, extra);
+  const ownedMats = [];
+  const worldMat = (col, extra = {}) => {
+    const m = host._worldMat(col, extra);
+    ownedMats.push(m);
+    return m;
+  };
 
   const isCourtyard = biomeKey === 'courtyard';
   const isFrost = biomeKey === 'frost';
@@ -536,6 +541,7 @@ export function buildBiomeDiorama(host, biomeKey) {
   // 2. Atmospheric Horizon Sky Backdrop (behind far skyline -> ZERO black void!)
   const skyTex = makeSkyBackdropTexture(biomeKey);
   const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, fog: false, depthWrite: false });
+  host.hd2d.prepareWorldMaterial(skyMat);
   const skyPlane = new THREE.Mesh(new THREE.PlaneGeometry(110, 34), skyMat);
   skyPlane.position.set(GRID_W * 0.5, 11.5, -24);
   skyPlane.userData = { ownGeo: true, ownMat: true };
@@ -849,6 +855,7 @@ export function buildBiomeDiorama(host, biomeKey) {
     }
     const cableGeo = new THREE.BufferGeometry().setFromPoints(cablePts);
     const cableMat = new THREE.LineBasicMaterial({ color: 0x1b1e24, transparent: true, opacity: 0.72 });
+    host.hd2d.prepareWorldMaterial(cableMat);
     const cables = new THREE.LineSegments(cableGeo, cableMat);
     cables.userData = { ownGeo: true, ownMat: true };
     worldGroup.add(cables);
@@ -948,5 +955,5 @@ export function buildBiomeDiorama(host, biomeKey) {
     host._addAmbientFlame(9.2, 0.78, 1.04, 0.58);
   }
 
-  return { pal, copingMat, sandbagMat, crateMat };
+  return { pal, copingMat, sandbagMat, crateMat, ownedMats };
 }

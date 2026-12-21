@@ -293,6 +293,23 @@ export class SiegeSimulation {
     return { ok: true, level: next.level };
   }
 
+  canBuildAt(typeId, gx, gy) {
+    const def = STRUCTURES[typeId];
+    if (!def) return { ok: false, reason: '未知建筑' };
+    if (def.unlockLevel && def.unlockLevel > Math.max(this.level.id, this.save.unlockedLevel)) {
+      return { ok: false, reason: `第 ${def.unlockLevel} 关解锁` };
+    }
+    const check = this.grid.canPlace(typeId, gx, gy);
+    if (!check.ok) return check;
+    if (!def.isTrap) {
+      const x0 = gx + 0.12, x1 = gx + def.gw - 0.12;
+      const y0 = gy + 0.12, y1 = gy + def.gh - 0.12;
+      const occupied = this.units.some(u => u.alive && !u.onWall && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
+      if (occupied) return { ok: false, reason: '该格有单位站立，无法建造' };
+    }
+    return { ok: true };
+  }
+
   buildStructure(typeId, gx, gy) {
     const def = STRUCTURES[typeId];
     if (!def) return { ok: false, reason: '未知建筑' };
@@ -300,7 +317,7 @@ export class SiegeSimulation {
       return { ok: false, reason: `第 ${def.unlockLevel} 关解锁` };
     }
     if (this.gold < def.price) return { ok: false, reason: `龙门币不足（需要 ${def.price}）` };
-    const check = this.grid.canPlace(typeId, gx, gy);
+    const check = this.canBuildAt(typeId, gx, gy);
     if (!check.ok) return check;
     this.gold -= def.price;
     const fortMult = 1 + (this.save.upgrades.fortLv || 0) * 0.12;
@@ -1155,8 +1172,17 @@ export class SiegeSimulation {
           for (const init of this.level.initialUnits) {
             if (!ALLIED_UNITS[init.id]?.hero) continue;
             const exists = this.units.find(u => u.alive && u.camp === 1 && u.type === init.id);
-            if (!exists) this.spawnAllied(init.id, init.x, init.y, Boolean(init.onWall));
-            else exists.hp = Math.min(exists.maxHp, exists.hp + Math.round(exists.maxHp * 0.45));
+            if (!exists) {
+              let rx = init.x, ry = init.y;
+              const wantWall = Boolean(init.onWall && this.grid.isWallTop(Math.floor(rx), Math.floor(ry)));
+              if (!wantWall && !this.grid.isAlliedGroundPassable(Math.floor(rx), Math.floor(ry))) {
+                const safe = this.grid.findNearestPassable(Math.floor(rx), Math.floor(ry), 'ally_ground', 6, x => x >= BUILD_MIN_X);
+                if (safe) { rx = safe.x + 0.5; ry = safe.y + 0.5; }
+              }
+              this.spawnAllied(init.id, rx, ry, wantWall);
+            } else {
+              exists.hp = Math.min(exists.maxHp, exists.hp + Math.round(exists.maxHp * 0.45));
+            }
           }
           this.onEvent('wave_clear', { wave: this.waveIndex, bonus: waveBonus });
         }
@@ -1573,7 +1599,7 @@ export class SiegeSimulation {
             for (const st of targetsToFire) {
               const stx = st ? st.x : tx;
               const sty = st ? st.y : ty;
-              this.projectiles.push({
+              const proj = {
                 kind: projKind, camp: 1, color: accent, vfxStyle,
                 sx: u.x, sy: u.y, sz: muzZ,
                 x: u.x, y: u.y, z: muzZ,
@@ -1581,29 +1607,32 @@ export class SiegeSimulation {
                 tx: stx, ty: sty, tz: 0.72, target: st, t: 0,
                 duration: Math.max(0.14, Math.hypot(stx - u.x, sty - u.y) / (projKind === 'bullet' ? 28 : 22)),
                 arc: effDmgType === 'arts' ? 0.55 : projKind === 'bullet' ? 0.18 : 0.85,
-                onHit: () => {
-                  if (!st && targetStruct?.alive) {
-                    this._damageStructure(targetStruct, dmg);
-                  } else if (splashR > 0) {
-                    this.effects.push({
-                      kind: (isFireAtk || talent?.kind === 'volcano' || talent?.kind === 'aoe_blast') ? 'fire_burst' : 'arts_ring',
-                      x: stx, y: sty, r: splashR, t: 0, duration: 0.48, color: accent,
-                    });
-                    for (const e of this.units) {
-                      if (e.alive && e.camp === 2 && Math.hypot(e.x - stx, e.y - sty) <= splashR) {
-                        this._damageUnit(e, dmg, effDmgType, effArmorPen, u.def.bypassArrowResist || effArmorPen >= 0.6, isFireAtk || talent?.kind === 'volcano', u.x, u.y, false, { attacker: u, isCrit });
-                        applyExtraEffects(e);
-                      }
-                    }
-                  } else if (st?.alive) {
-                    this._damageUnit(st, dmg, effDmgType, effArmorPen, u.def.bypassArrowResist || effArmorPen >= 0.6, isFireAtk, u.x, u.y, false, { attacker: u, isCrit });
-                    applyExtraEffects(st);
-                    if (effDmgType === 'arts') {
-                      this.effects.push({ kind: isFireAtk ? 'fire_burst' : 'arts_ring', x: stx, y: sty, r: 1.05, t: 0, duration: 0.36, color: accent });
+              };
+              proj.onHit = () => {
+                const hx = proj.tx;
+                const hy = proj.ty;
+                if (!st && targetStruct?.alive) {
+                  this._damageStructure(targetStruct, dmg);
+                } else if (splashR > 0) {
+                  this.effects.push({
+                    kind: (isFireAtk || talent?.kind === 'volcano' || talent?.kind === 'aoe_blast') ? 'fire_burst' : 'arts_ring',
+                    x: hx, y: hy, r: splashR, t: 0, duration: 0.48, color: accent,
+                  });
+                  for (const e of this.units) {
+                    if (e.alive && e.camp === 2 && Math.hypot(e.x - hx, e.y - hy) <= splashR) {
+                      this._damageUnit(e, dmg, effDmgType, effArmorPen, u.def.bypassArrowResist || effArmorPen >= 0.6, isFireAtk || talent?.kind === 'volcano', u.x, u.y, false, { attacker: u, isCrit });
+                      applyExtraEffects(e);
                     }
                   }
-                },
-              });
+                } else if (st?.alive) {
+                  this._damageUnit(st, dmg, effDmgType, effArmorPen, u.def.bypassArrowResist || effArmorPen >= 0.6, isFireAtk, u.x, u.y, false, { attacker: u, isCrit });
+                  applyExtraEffects(st);
+                  if (effDmgType === 'arts') {
+                    this.effects.push({ kind: isFireAtk ? 'fire_burst' : 'arts_ring', x: hx, y: hy, r: 1.05, t: 0, duration: 0.36, color: accent });
+                  }
+                }
+              };
+              this.projectiles.push(proj);
             }
           }
         } else {

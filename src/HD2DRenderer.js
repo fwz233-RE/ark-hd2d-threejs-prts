@@ -12,10 +12,11 @@ import { ACES_GLSL, EXPOSURE, VOGEL } from './lens.js';
 //   3. Full-res bilateral composite straight to the canvas.
 // Billboards then draw directly on the canvas in one sorted pass; each sprite blurs
 // itself in its own fragment shader, so there are no per-character render targets.
-const DEPTH_RANGE = 40;
+const DEFAULT_DEPTH_RANGE = 40;
 
 const lensGLSL = /* glsl */`
   uniform float focus;
+  uniform float depthRange;
   uniform float nearClear;
   uniform float farClear;
   uniform float nearRange;
@@ -23,7 +24,7 @@ const lensGLSL = /* glsl */`
   uniform float nearBlur;
   uniform float farBlur;
   uniform vec2 viewport;
-  float decodeDepth(float a) { return a * a * ${DEPTH_RANGE.toFixed(1)}; }
+  float decodeDepth(float a) { return a * a * depthRange; }
   float radiusAt(float depth) {
     float n = smoothstep(nearClear, nearClear + nearRange, focus - depth);
     float f = smoothstep(farClear, farClear + farRange, depth - focus);
@@ -170,6 +171,7 @@ export class HD2DRenderer {
     });
     this.lens = {
       focus: { value: params.focus ?? 12 },
+      depthRange: { value: params.depthRange ?? DEFAULT_DEPTH_RANGE },
       nearClear: { value: 1.8 }, farClear: { value: 2.4 },
       nearRange: { value: 4 }, farRange: { value: 9 },
       nearBlur: { value: 2.5 }, farBlur: { value: 6 },
@@ -203,17 +205,18 @@ export class HD2DRenderer {
     const previous = material.onBeforeCompile;
     material.onBeforeCompile = (shader, renderer) => {
       previous?.call(material, shader, renderer);
-      shader.fragmentShader = `${material.transparent ? '#define HD2D_TRANSPARENT\n' : ''}${ACES_GLSL}\n${shader.fragmentShader}`
+      shader.uniforms.uHd2dDepthRange = this.lens.depthRange;
+      shader.fragmentShader = `${material.transparent ? '#define HD2D_TRANSPARENT\n' : ''}uniform float uHd2dDepthRange;\n${ACES_GLSL}\n${shader.fragmentShader}`
         .replace('#include <shadowmap_pars_fragment>', fastPCFChunk)
         .replace('#include <fog_fragment>', `#include <fog_fragment>
             gl_FragColor.rgb = hd2dACES(gl_FragColor.rgb);
           #if defined( USE_FOG ) && !defined( HD2D_TRANSPARENT )
-            gl_FragColor.a = sqrt(clamp(vFogDepth / ${DEPTH_RANGE.toFixed(1)}, 0.0, 1.0));
+            gl_FragColor.a = sqrt(clamp(vFogDepth / uHd2dDepthRange, 0.0, 1.0));
           #endif
         `);
     };
     const key = material.customProgramCacheKey;
-    material.customProgramCacheKey = () => `${key.call(material)}|hd2d-world-v2`;
+    material.customProgramCacheKey = () => `${key.call(material)}|hd2d-world-v3`;
     if (material.transparent) {
       // Blend colour only; keep the opaque surface's encoded depth in alpha.
       Object.assign(material, {

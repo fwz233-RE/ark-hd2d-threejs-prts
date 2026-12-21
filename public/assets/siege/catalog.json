@@ -3,13 +3,13 @@
     "id": "char_2025_shu",
     "name": "黍",
     "image": "char_2025_shu.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 160,
-    "width": 1280,
-    "height": 960,
-    "bodyFrac": 0.675,
-    "footFrac": 0.2,
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.6736,
+    "footFrac": 0.2014,
     "clips": {
       "idle": {
         "start": 0,
@@ -45,13 +45,13 @@
     "id": "char_245_cello",
     "name": "塑心",
     "image": "char_245_cello.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 160,
-    "width": 1280,
-    "height": 960,
-    "bodyFrac": 0.7688,
-    "footFrac": 0.1,
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.7708,
+    "footFrac": 0.1007,
     "clips": {
       "idle": {
         "start": 0,
@@ -87,13 +87,13 @@
     "id": "char_1041_angel2",
     "name": "新约能天使",
     "image": "char_1041_angel2.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 160,
-    "width": 1280,
-    "height": 960,
-    "bodyFrac": 0.6375,
-    "footFrac": 0.1187,
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.6354,
+    "footFrac": 0.1215,
     "clips": {
       "idle": {
         "start": 0,
@@ -125,101 +125,17 @@
       }
     }
   },
-  "char_123_fang": {
-    "id": "char_123_fang",
-    "name": "芬",
-    "image": "char_123_fang.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6944,
-    "footFrac": 0.125,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.067,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_208_melan": {
-    "id": "char_208_melan",
-    "name": "玫兰莎",
-    "image": "char_208_melan.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7639,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack_Loop"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_1050_chen3": {
     "id": "char_1050_chen3",
     "name": "赤刃明霄陈",
     "image": "char_1050_chen3.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 160,
-    "width": 1280,
-    "height": 960,
-    "bodyFrac": 0.575,
-    "footFrac": 0.1437,
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.5764,
+    "footFrac": 0.1424,
     "clips": {
       "idle": {
         "start": 0,
@@ -251,59 +167,17 @@
       }
     }
   },
-  "char_122_beagle": {
-    "id": "char_122_beagle",
-    "name": "米格鲁",
-    "image": "char_122_beagle.webp",
+  "char_503_rang": {
+    "id": "char_503_rang",
+    "name": "巡林者",
+    "image": "char_503_rang.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6042,
-    "footFrac": 0.125,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_220_grani": {
-    "id": "char_220_grani",
-    "name": "格拉尼",
-    "image": "char_220_grani.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5417,
-    "footFrac": 0.1528,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5273,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -316,48 +190,6 @@
         "start": 12,
         "frames": 12,
         "duration": 1.067,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 10,
-        "duration": 0.833,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 34,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_145_prove": {
-    "id": "char_145_prove",
-    "name": "普罗旺斯",
-    "image": "char_145_prove.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7708,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 2,
         "loop": true,
         "anim": "Move"
       },
@@ -383,11 +215,11 @@
     "image": "char_124_kroos.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7778,
-    "footFrac": 0.0972,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7734,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -419,17 +251,17 @@
       }
     }
   },
-  "enemy_1007_slime": {
-    "id": "enemy_1007_slime",
-    "name": "源石虫",
-    "image": "enemy_1007_slime.webp",
+  "char_211_adnach": {
+    "id": "char_211_adnach",
+    "name": "安德切尔",
+    "image": "char_211_adnach.webp",
     "columns": 8,
-    "rows": 5,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 720,
-    "bodyFrac": 0.5347,
-    "footFrac": 0.1042,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7578,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -441,805 +273,7 @@
       "move": {
         "start": 12,
         "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Move_Loop"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 10,
-        "duration": 0.767,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 34,
-        "frames": 6,
-        "duration": 0.5,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_002_amiya": {
-    "id": "char_002_amiya",
-    "name": "阿米娅",
-    "image": "char_002_amiya.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7569,
-    "footFrac": 0.1111,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
         "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.133,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.767,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1000_gopro": {
-    "id": "enemy_1000_gopro",
-    "name": "猎狗",
-    "image": "enemy_1000_gopro.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4583,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 10,
-        "duration": 0.8,
-        "loop": true,
-        "anim": "Move_Loop"
-      },
-      "attack": {
-        "start": 22,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 34,
-        "frames": 8,
-        "duration": 0.667,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1027_mob": {
-    "id": "enemy_1027_mob",
-    "name": "暴徒",
-    "image": "enemy_1027_mob.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6806,
-    "footFrac": 0.0972,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 0.933,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 0.967,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1002_nsabr": {
-    "id": "enemy_1002_nsabr",
-    "name": "整合运动士兵",
-    "image": "enemy_1002_nsabr.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5764,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move_Loop"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1003_ncbow": {
-    "id": "enemy_1003_ncbow",
-    "name": "整合运动弩手",
-    "image": "enemy_1003_ncbow.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7292,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move_Loop"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1006_shield": {
-    "id": "enemy_1006_shield",
-    "name": "重装防御者",
-    "image": "enemy_1006_shield.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6875,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.2,
-        "loop": true,
-        "anim": "Move_Loop"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 0.9,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1021_bslime": {
-    "id": "enemy_1021_bslime",
-    "name": "高能源石虫",
-    "image": "enemy_1021_bslime.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.3681,
-    "footFrac": 0.0972,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 2.5,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1045_hammer": {
-    "id": "enemy_1045_hammer",
-    "name": "粉碎攻坚手",
-    "image": "enemy_1045_hammer.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5208,
-    "footFrac": 0.1111,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.067,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.9,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1080_sotidp": {
-    "id": "enemy_1080_sotidp",
-    "name": "游击队传令兵",
-    "image": "enemy_1080_sotidp.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6528,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1.2,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1072_dlancer": {
-    "id": "enemy_1072_dlancer",
-    "name": "萨卡兹穿刺手",
-    "image": "enemy_1072_dlancer.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.375,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1.2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 10,
-        "duration": 0.8,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 22,
-        "frames": 14,
-        "duration": 1.2,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1082_soticn": {
-    "id": "enemy_1082_soticn",
-    "name": "游击队迫击炮兵",
-    "image": "enemy_1082_soticn.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7708,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle_1"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.2,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1081_sotisd": {
-    "id": "enemy_1081_sotisd",
-    "name": "游击队盾卫",
-    "image": "enemy_1081_sotisd.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6944,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.2,
-        "loop": true,
-        "anim": "Move_Loop"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.7,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 0.9,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1502_crowns": {
-    "id": "enemy_1502_crowns",
-    "name": "弑君者",
-    "image": "enemy_1502_crowns.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 176,
-    "width": 1408,
-    "height": 1056,
-    "bodyFrac": 0.7386,
-    "footFrac": 0.1023,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1500_skulsr": {
-    "id": "enemy_1500_skulsr",
-    "name": "碎骨",
-    "image": "enemy_1500_skulsr.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 176,
-    "width": 1408,
-    "height": 1056,
-    "bodyFrac": 0.5909,
-    "footFrac": 0.1136,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.5,
-        "loop": true,
-        "anim": "Move_01"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1508_faust": {
-    "id": "enemy_1508_faust",
-    "name": "浮士德",
-    "image": "enemy_1508_faust.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 176,
-    "width": 1408,
-    "height": 1056,
-    "bodyFrac": 0.5398,
-    "footFrac": 0.1136,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2.933,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 2.933,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 3,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1505_frstar": {
-    "id": "enemy_1505_frstar",
-    "name": "霜星",
-    "image": "enemy_1505_frstar.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 176,
-    "width": 1408,
-    "height": 1056,
-    "bodyFrac": 0.7614,
-    "footFrac": 0.1136,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 3,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 3,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.6,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 2.4,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1506_patrt": {
-    "id": "enemy_1506_patrt",
-    "name": "爱国者",
-    "image": "enemy_1506_patrt.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 176,
-    "width": 1408,
-    "height": 1056,
-    "bodyFrac": 0.4148,
-    "footFrac": 0.1023,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1.667,
-        "loop": true,
-        "anim": "Idle_1"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.9,
-        "loop": true,
-        "anim": "Move_1"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.5,
-        "loop": false,
-        "anim": "Attack_1"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 5.333,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "enemy_1515_bsnake": {
-    "id": "enemy_1515_bsnake",
-    "name": "不死的黑蛇",
-    "image": "enemy_1515_bsnake.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 176,
-    "width": 1408,
-    "height": 1056,
-    "bodyFrac": 0.4716,
-    "footFrac": 0.1023,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 9.6,
-        "loop": true,
-        "anim": "Idle_A"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 3.6,
-        "loop": true,
-        "anim": "Move_A"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 2.333,
-        "loop": false,
-        "anim": "Attack_A"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 2.667,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_503_rang": {
-    "id": "char_503_rang",
-    "name": "巡林者",
-    "image": "char_503_rang.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5347,
-    "footFrac": 0.0972,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.067,
         "loop": true,
         "anim": "Move"
       },
@@ -1265,11 +299,11 @@
     "image": "char_126_shotst.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.75,
-    "footFrac": 0.1181,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7461,
+    "footFrac": 0.1211,
     "clips": {
       "idle": {
         "start": 0,
@@ -1282,48 +316,6 @@
         "start": 12,
         "frames": 12,
         "duration": 2,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_211_adnach": {
-    "id": "char_211_adnach",
-    "name": "安德切尔",
-    "image": "char_211_adnach.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7639,
-    "footFrac": 0.0972,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
         "loop": true,
         "anim": "Move"
       },
@@ -1349,11 +341,11 @@
     "image": "char_190_clour.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7708,
-    "footFrac": 0.0972,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7656,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -1391,11 +383,11 @@
     "image": "char_129_bluep.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7569,
-    "footFrac": 0.1181,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7539,
+    "footFrac": 0.1211,
     "clips": {
       "idle": {
         "start": 0,
@@ -1433,11 +425,11 @@
     "image": "char_204_platnm.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6806,
-    "footFrac": 0.1944,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6797,
+    "footFrac": 0.1953,
     "clips": {
       "idle": {
         "start": 0,
@@ -1475,11 +467,11 @@
     "image": "char_367_swllow.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7361,
-    "footFrac": 0.1389,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7305,
+    "footFrac": 0.1406,
     "clips": {
       "idle": {
         "start": 0,
@@ -1517,11 +509,11 @@
     "image": "char_332_archet.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6944,
-    "footFrac": 0.1181,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6914,
+    "footFrac": 0.1172,
     "clips": {
       "idle": {
         "start": 0,
@@ -1559,11 +551,11 @@
     "image": "char_366_acdrop.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7639,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7656,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -1595,17 +587,101 @@
       }
     }
   },
+  "char_145_prove": {
+    "id": "char_145_prove",
+    "name": "普罗旺斯",
+    "image": "char_145_prove.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7734,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "char_4055_bgsnow": {
+    "id": "char_4055_bgsnow",
+    "name": "鸿雪",
+    "image": "char_4055_bgsnow.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7617,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.6,
+        "loop": false,
+        "anim": "Attack_Loop"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_219_meteo": {
     "id": "char_219_meteo",
     "name": "陨星",
     "image": "char_219_meteo.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7708,
-    "footFrac": 0.0972,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7617,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -1643,11 +719,11 @@
     "image": "char_158_milu.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7639,
-    "footFrac": 0.1111,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7617,
+    "footFrac": 0.1094,
     "clips": {
       "idle": {
         "start": 0,
@@ -1679,59 +755,17 @@
       }
     }
   },
-  "char_4055_bgsnow": {
-    "id": "char_4055_bgsnow",
-    "name": "鸿雪",
-    "image": "char_4055_bgsnow.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7569,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.6,
-        "loop": false,
-        "anim": "Attack_Loop"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_340_shwaz": {
     "id": "char_340_shwaz",
     "name": "黑",
     "image": "char_340_shwaz.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4514,
-    "footFrac": 0.1319,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.4453,
+    "footFrac": 0.1367,
     "clips": {
       "idle": {
         "start": 0,
@@ -1763,59 +797,17 @@
       }
     }
   },
-  "char_240_wyvern": {
-    "id": "char_240_wyvern",
-    "name": "香草",
-    "image": "char_240_wyvern.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5486,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.067,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_197_poca": {
     "id": "char_197_poca",
     "name": "早露",
     "image": "char_197_poca.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6319,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6328,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -1847,17 +839,59 @@
       }
     }
   },
+  "char_123_fang": {
+    "id": "char_123_fang",
+    "name": "芬",
+    "image": "char_123_fang.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6953,
+    "footFrac": 0.125,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.067,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_192_falco": {
     "id": "char_192_falco",
     "name": "翎羽",
     "image": "char_192_falco.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4861,
-    "footFrac": 0.1111,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.4922,
+    "footFrac": 0.1094,
     "clips": {
       "idle": {
         "start": 0,
@@ -1889,17 +923,59 @@
       }
     }
   },
+  "char_240_wyvern": {
+    "id": "char_240_wyvern",
+    "name": "香草",
+    "image": "char_240_wyvern.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5508,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.067,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_149_scave": {
     "id": "char_149_scave",
     "name": "清道夫",
     "image": "char_149_scave.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6736,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6797,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -1937,11 +1013,11 @@
     "image": "char_198_blackd.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5417,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.543,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -1979,11 +1055,11 @@
     "image": "char_102_texas.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6458,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6523,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2021,11 +1097,11 @@
     "image": "char_115_headbr.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6042,
-    "footFrac": 0.1111,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6055,
+    "footFrac": 0.1094,
     "clips": {
       "idle": {
         "start": 0,
@@ -2063,11 +1139,11 @@
     "image": "char_112_siege.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6944,
-    "footFrac": 0.1111,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6953,
+    "footFrac": 0.1094,
     "clips": {
       "idle": {
         "start": 0,
@@ -2099,17 +1175,59 @@
       }
     }
   },
+  "char_208_melan": {
+    "id": "char_208_melan",
+    "name": "玫兰莎",
+    "image": "char_208_melan.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7656,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack_Loop"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_130_doberm": {
     "id": "char_130_doberm",
     "name": "杜宾",
     "image": "char_130_doberm.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.3681,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.3711,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2141,59 +1259,17 @@
       }
     }
   },
-  "char_193_frostl": {
-    "id": "char_193_frostl",
-    "name": "霜叶",
-    "image": "char_193_frostl.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5278,
-    "footFrac": 0.1111,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.333,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_283_midn": {
     "id": "char_283_midn",
     "name": "月见夜",
     "image": "char_283_midn.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5764,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5781,
+    "footFrac": 0.1055,
     "clips": {
       "idle": {
         "start": 0,
@@ -2225,17 +1301,17 @@
       }
     }
   },
-  "char_140_whitew": {
-    "id": "char_140_whitew",
-    "name": "拉普兰德",
-    "image": "char_140_whitew.webp",
+  "char_193_frostl": {
+    "id": "char_193_frostl",
+    "name": "霜叶",
+    "image": "char_193_frostl.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6458,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5273,
+    "footFrac": 0.1133,
     "clips": {
       "idle": {
         "start": 0,
@@ -2247,7 +1323,7 @@
       "move": {
         "start": 12,
         "frames": 12,
-        "duration": 0.933,
+        "duration": 1,
         "loop": true,
         "anim": "Move"
       },
@@ -2273,11 +1349,11 @@
     "image": "char_143_ghost.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5278,
-    "footFrac": 0.1389,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5313,
+    "footFrac": 0.1367,
     "clips": {
       "idle": {
         "start": 0,
@@ -2309,17 +1385,59 @@
       }
     }
   },
+  "char_140_whitew": {
+    "id": "char_140_whitew",
+    "name": "拉普兰德",
+    "image": "char_140_whitew.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6484,
+    "footFrac": 0.1055,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 0.933,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.333,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_172_svrash": {
     "id": "char_172_svrash",
     "name": "银灰",
     "image": "char_172_svrash.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5347,
-    "footFrac": 0.1181,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5313,
+    "footFrac": 0.1211,
     "clips": {
       "idle": {
         "start": 0,
@@ -2357,11 +1475,11 @@
     "image": "char_350_surtr.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4583,
-    "footFrac": 0.1736,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.457,
+    "footFrac": 0.1758,
     "clips": {
       "idle": {
         "start": 0,
@@ -2393,17 +1511,59 @@
       }
     }
   },
+  "char_122_beagle": {
+    "id": "char_122_beagle",
+    "name": "米格鲁",
+    "image": "char_122_beagle.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6094,
+    "footFrac": 0.1211,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_209_ardign": {
     "id": "char_209_ardign",
     "name": "卡缇",
     "image": "char_209_ardign.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7569,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7617,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2441,11 +1601,11 @@
     "image": "char_150_snakek.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6181,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6211,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2483,11 +1643,11 @@
     "image": "char_196_sunbr.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7778,
-    "footFrac": 0.0972,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7734,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2525,10 +1685,10 @@
     "image": "char_148_nearl.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7431,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7461,
     "footFrac": 0.125,
     "clips": {
       "idle": {
@@ -2561,59 +1721,17 @@
       }
     }
   },
-  "char_107_liskam": {
-    "id": "char_107_liskam",
-    "name": "雷蛇",
-    "image": "char_107_liskam.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5208,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.067,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 14,
-        "duration": 1.2,
-        "loop": false,
-        "anim": "Attack_Loop"
-      },
-      "die": {
-        "start": 38,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_136_hsguma": {
     "id": "char_136_hsguma",
     "name": "星熊",
     "image": "char_136_hsguma.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4375,
-    "footFrac": 0.1944,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.4453,
+    "footFrac": 0.1914,
     "clips": {
       "idle": {
         "start": 0,
@@ -2645,17 +1763,143 @@
       }
     }
   },
+  "char_107_liskam": {
+    "id": "char_107_liskam",
+    "name": "雷蛇",
+    "image": "char_107_liskam.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5234,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.067,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.2,
+        "loop": false,
+        "anim": "Attack_Loop"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "char_290_vigna": {
+    "id": "char_290_vigna",
+    "name": "红豆",
+    "image": "char_290_vigna.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5195,
+    "footFrac": 0.1133,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "char_220_grani": {
+    "id": "char_220_grani",
+    "name": "格拉尼",
+    "image": "char_220_grani.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5391,
+    "footFrac": 0.1563,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.067,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 10,
+        "duration": 0.833,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 34,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_202_demkni": {
     "id": "char_202_demkni",
     "name": "塞雷娅",
     "image": "char_202_demkni.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7361,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7383,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2687,101 +1931,17 @@
       }
     }
   },
-  "char_290_vigna": {
-    "id": "char_290_vigna",
-    "name": "红豆",
-    "image": "char_290_vigna.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5208,
-    "footFrac": 0.1111,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_496_wildmn": {
-    "id": "char_496_wildmn",
-    "name": "野鬃",
-    "image": "char_496_wildmn.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4097,
-    "footFrac": 0.0972,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 12,
-        "duration": 1,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 36,
-        "frames": 10,
-        "duration": 1.267,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_261_sddrag": {
     "id": "char_261_sddrag",
     "name": "苇草",
     "image": "char_261_sddrag.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5625,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5664,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2819,11 +1979,11 @@
     "image": "char_222_bpipe.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.5486,
-    "footFrac": 0.1111,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5508,
+    "footFrac": 0.1133,
     "clips": {
       "idle": {
         "start": 0,
@@ -2855,17 +2015,59 @@
       }
     }
   },
+  "char_496_wildmn": {
+    "id": "char_496_wildmn",
+    "name": "野鬃",
+    "image": "char_496_wildmn.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.4063,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1.267,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_121_lava": {
     "id": "char_121_lava",
     "name": "炎熔",
     "image": "char_121_lava.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7292,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7344,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -2897,101 +2099,17 @@
       }
     }
   },
-  "char_210_stward": {
-    "id": "char_210_stward",
-    "name": "史都华德",
-    "image": "char_210_stward.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7778,
-    "footFrac": 0.0972,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 11,
-        "duration": 0.867,
-        "loop": false,
-        "anim": "Attack"
-      },
-      "die": {
-        "start": 35,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
-  "char_141_nights": {
-    "id": "char_141_nights",
-    "name": "夜烟",
-    "image": "char_141_nights.webp",
-    "columns": 8,
-    "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7569,
-    "footFrac": 0.1042,
-    "clips": {
-      "idle": {
-        "start": 0,
-        "frames": 12,
-        "duration": 2,
-        "loop": true,
-        "anim": "Idle"
-      },
-      "move": {
-        "start": 12,
-        "frames": 12,
-        "duration": 1.067,
-        "loop": true,
-        "anim": "Move"
-      },
-      "attack": {
-        "start": 24,
-        "frames": 10,
-        "duration": 0.833,
-        "loop": false,
-        "anim": "Attack_Loop"
-      },
-      "die": {
-        "start": 34,
-        "frames": 10,
-        "duration": 1,
-        "loop": false,
-        "anim": "Die"
-      }
-    }
-  },
   "char_420_flamtl": {
     "id": "char_420_flamtl",
     "name": "焰尾",
     "image": "char_420_flamtl.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.4514,
-    "footFrac": 0.1181,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.4531,
+    "footFrac": 0.1172,
     "clips": {
       "idle": {
         "start": 0,
@@ -3023,41 +2141,83 @@
       }
     }
   },
-  "char_166_skfire": {
-    "id": "char_166_skfire",
-    "name": "天火",
-    "image": "char_166_skfire.webp",
+  "char_141_nights": {
+    "id": "char_141_nights",
+    "name": "夜烟",
+    "image": "char_141_nights.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7014,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7617,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
         "frames": 12,
-        "duration": 1,
+        "duration": 2,
         "loop": true,
         "anim": "Idle"
       },
       "move": {
         "start": 12,
         "frames": 12,
-        "duration": 1.133,
+        "duration": 1.067,
         "loop": true,
         "anim": "Move"
       },
       "attack": {
         "start": 24,
-        "frames": 14,
-        "duration": 2.667,
+        "frames": 10,
+        "duration": 0.833,
+        "loop": false,
+        "anim": "Attack_Loop"
+      },
+      "die": {
+        "start": 34,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "char_210_stward": {
+    "id": "char_210_stward",
+    "name": "史都华德",
+    "image": "char_210_stward.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7734,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 11,
+        "duration": 0.867,
         "loop": false,
         "anim": "Attack"
       },
       "die": {
-        "start": 38,
+        "start": 35,
         "frames": 10,
         "duration": 1,
         "loop": false,
@@ -3071,11 +2231,11 @@
     "image": "char_109_fmout.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7708,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7734,
+    "footFrac": 0.1016,
     "clips": {
       "idle": {
         "start": 0,
@@ -3107,17 +2267,143 @@
       }
     }
   },
+  "char_002_amiya": {
+    "id": "char_002_amiya",
+    "name": "阿米娅",
+    "image": "char_002_amiya.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7617,
+    "footFrac": 0.1094,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.133,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.767,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "char_166_skfire": {
+    "id": "char_166_skfire",
+    "name": "天火",
+    "image": "char_166_skfire.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.707,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.133,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 2.667,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "char_134_ifrit": {
+    "id": "char_134_ifrit",
+    "name": "伊芙利特",
+    "image": "char_134_ifrit.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7734,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 3,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.3,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
   "char_180_amgoat": {
     "id": "char_180_amgoat",
     "name": "艾雅法拉",
     "image": "char_180_amgoat.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.6319,
-    "footFrac": 0.125,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6367,
+    "footFrac": 0.1211,
     "clips": {
       "idle": {
         "start": 0,
@@ -3149,17 +2435,647 @@
       }
     }
   },
-  "char_134_ifrit": {
-    "id": "char_134_ifrit",
-    "name": "伊芙利特",
-    "image": "char_134_ifrit.webp",
+  "enemy_1007_slime": {
+    "id": "enemy_1007_slime",
+    "name": "源石虫",
+    "image": "enemy_1007_slime.webp",
+    "columns": 8,
+    "rows": 5,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1280,
+    "bodyFrac": 0.5352,
+    "footFrac": 0.1055,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Move_Loop"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 10,
+        "duration": 0.767,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 34,
+        "frames": 6,
+        "duration": 0.5,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1000_gopro": {
+    "id": "enemy_1000_gopro",
+    "name": "猎狗",
+    "image": "enemy_1000_gopro.webp",
     "columns": 8,
     "rows": 6,
-    "cellSize": 144,
-    "width": 1152,
-    "height": 864,
-    "bodyFrac": 0.7708,
-    "footFrac": 0.1042,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.4648,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 10,
+        "duration": 0.8,
+        "loop": true,
+        "anim": "Move_Loop"
+      },
+      "attack": {
+        "start": 22,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 34,
+        "frames": 8,
+        "duration": 0.667,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1002_nsabr": {
+    "id": "enemy_1002_nsabr",
+    "name": "整合运动士兵",
+    "image": "enemy_1002_nsabr.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5781,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move_Loop"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1027_mob": {
+    "id": "enemy_1027_mob",
+    "name": "暴徒",
+    "image": "enemy_1027_mob.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6797,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 0.933,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 0.967,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1003_ncbow": {
+    "id": "enemy_1003_ncbow",
+    "name": "整合运动弩手",
+    "image": "enemy_1003_ncbow.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7305,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move_Loop"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1021_bslime": {
+    "id": "enemy_1021_bslime",
+    "name": "高能源石虫",
+    "image": "enemy_1021_bslime.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.3633,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 2.5,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1006_shield": {
+    "id": "enemy_1006_shield",
+    "name": "重装防御者",
+    "image": "enemy_1006_shield.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6875,
+    "footFrac": 0.1055,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.2,
+        "loop": true,
+        "anim": "Move_Loop"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 0.9,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1045_hammer": {
+    "id": "enemy_1045_hammer",
+    "name": "粉碎攻坚手",
+    "image": "enemy_1045_hammer.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.5195,
+    "footFrac": 0.1133,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.067,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.9,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1082_soticn": {
+    "id": "enemy_1082_soticn",
+    "name": "游击队迫击炮兵",
+    "image": "enemy_1082_soticn.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.7695,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle_1"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.2,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1080_sotidp": {
+    "id": "enemy_1080_sotidp",
+    "name": "游击队传令兵",
+    "image": "enemy_1080_sotidp.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6563,
+    "footFrac": 0.1016,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1.2,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1072_dlancer": {
+    "id": "enemy_1072_dlancer",
+    "name": "萨卡兹穿刺手",
+    "image": "enemy_1072_dlancer.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.375,
+    "footFrac": 0.1055,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1.2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 10,
+        "duration": 0.8,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 22,
+        "frames": 14,
+        "duration": 1.2,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1081_sotisd": {
+    "id": "enemy_1081_sotisd",
+    "name": "游击队盾卫",
+    "image": "enemy_1081_sotisd.webp",
+    "columns": 8,
+    "rows": 6,
+    "cellSize": 256,
+    "width": 2048,
+    "height": 1536,
+    "bodyFrac": 0.6914,
+    "footFrac": 0.1055,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.2,
+        "loop": true,
+        "anim": "Move_Loop"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.7,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 0.9,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1502_crowns": {
+    "id": "enemy_1502_crowns",
+    "name": "弑君者",
+    "image": "enemy_1502_crowns.webp",
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.7431,
+    "footFrac": 0.1007,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 12,
+        "duration": 1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 36,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1500_skulsr": {
+    "id": "enemy_1500_skulsr",
+    "name": "碎骨",
+    "image": "enemy_1500_skulsr.webp",
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.5868,
+    "footFrac": 0.1146,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.5,
+        "loop": true,
+        "anim": "Move_01"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.1,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1508_faust": {
+    "id": "enemy_1508_faust",
+    "name": "浮士德",
+    "image": "enemy_1508_faust.webp",
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.5451,
+    "footFrac": 0.1111,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 2.933,
+        "loop": true,
+        "anim": "Idle"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 2.933,
+        "loop": true,
+        "anim": "Move"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 3,
+        "loop": false,
+        "anim": "Attack"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 1,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1505_frstar": {
+    "id": "enemy_1505_frstar",
+    "name": "霜星",
+    "image": "enemy_1505_frstar.webp",
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.7604,
+    "footFrac": 0.1146,
     "clips": {
       "idle": {
         "start": 0,
@@ -3171,21 +3087,105 @@
       "move": {
         "start": 12,
         "frames": 12,
-        "duration": 2,
+        "duration": 3,
         "loop": true,
         "anim": "Move"
       },
       "attack": {
         "start": 24,
         "frames": 14,
-        "duration": 1.3,
+        "duration": 1.6,
         "loop": false,
         "anim": "Attack"
       },
       "die": {
         "start": 38,
         "frames": 10,
-        "duration": 1,
+        "duration": 2.4,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1506_patrt": {
+    "id": "enemy_1506_patrt",
+    "name": "爱国者",
+    "image": "enemy_1506_patrt.webp",
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.4132,
+    "footFrac": 0.1042,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 1.667,
+        "loop": true,
+        "anim": "Idle_1"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 1.9,
+        "loop": true,
+        "anim": "Move_1"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 1.5,
+        "loop": false,
+        "anim": "Attack_1"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 5.333,
+        "loop": false,
+        "anim": "Die"
+      }
+    }
+  },
+  "enemy_1515_bsnake": {
+    "id": "enemy_1515_bsnake",
+    "name": "不死的黑蛇",
+    "image": "enemy_1515_bsnake.webp",
+    "columns": 7,
+    "rows": 7,
+    "cellSize": 288,
+    "width": 2016,
+    "height": 2016,
+    "bodyFrac": 0.4757,
+    "footFrac": 0.1007,
+    "clips": {
+      "idle": {
+        "start": 0,
+        "frames": 12,
+        "duration": 9.6,
+        "loop": true,
+        "anim": "Idle_A"
+      },
+      "move": {
+        "start": 12,
+        "frames": 12,
+        "duration": 3.6,
+        "loop": true,
+        "anim": "Move_A"
+      },
+      "attack": {
+        "start": 24,
+        "frames": 14,
+        "duration": 2.333,
+        "loop": false,
+        "anim": "Attack_A"
+      },
+      "die": {
+        "start": 38,
+        "frames": 10,
+        "duration": 2.667,
         "loop": false,
         "anim": "Die"
       }

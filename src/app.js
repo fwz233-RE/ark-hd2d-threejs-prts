@@ -30,7 +30,7 @@ camera.lookAt(lookTarget);
 const renderer = new THREE.WebGLRenderer({
   antialias: false, depth: false, stencil: false, alpha: false, powerPreference: 'high-performance',
 });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;

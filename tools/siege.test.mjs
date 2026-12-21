@@ -286,3 +286,36 @@ test('gate pathfinding supports sortie, retreat under fire, gate clicks, and obs
   for (let i = 0; i < 80; i++) sim.update(0.05);
   assert(chen.x >= 21.5, `chen must not phase through closed gate (x=${chen.x})`);
 });
+
+test('ranged splash impacts track live target position and structures cannot build onto live units', () => {
+  const sim = new SiegeSimulation(0, { ...defaultSave(), unlockedLevel: 7 });
+  sim.units = [];
+  sim.grid.structures.filter(s => s.def.isTower).forEach(s => sim.grid.remove(s));
+  sim.gold = 9999;
+
+  const lava = sim.recruitUnit('amiya', { preferredOpId: 'char_121_lava' }).unit;
+  lava.x = 21.5; lava.y = 8.5; lava.onWall = true;
+  sim.startNextWave();
+  sim.spawnQueue = [];
+  const dog = sim.spawnEnemy('gopro', 12.2, 8.5, 1);
+  sim.update(0.05);
+  assert.equal(sim.projectiles.length, 1);
+
+  const hpBefore = dog.hp;
+  dog.x += 1.6;
+  for (let i = 0; i < 15; i++) sim.update(0.05);
+  assert(dog.hp < hpBefore, 'homing splash projectile must damage target at its live impact position');
+
+  // Cannot place solid structure on top of a live ground unit.
+  const groundAlly = sim.recruitUnit('fang').unit;
+  const gx = Math.floor(groundAlly.x), gy = Math.floor(groundAlly.y);
+  const blocked = sim.buildStructure('wall_wood', gx, gy);
+  assert.equal(blocked.ok, false, 'must reject placing wall directly onto an occupied ground tile');
+
+  // Verify all baked siege sheets are HD (>=256px) and stay within 2048x2048 GPU bounds.
+  const catalog = JSON.parse(readFileSync('public/assets/siege/catalog.json', 'utf8'));
+  for (const [id, entry] of Object.entries(catalog)) {
+    assert(entry.cellSize >= 256, `${id} should be baked at >=256px cellSize (got ${entry.cellSize})`);
+    assert(entry.width <= 2048 && entry.height <= 2048, `${id} sheet exceeds 2048x2048 (${entry.width}x${entry.height})`);
+  }
+});

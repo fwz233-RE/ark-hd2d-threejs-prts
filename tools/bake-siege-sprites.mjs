@@ -188,7 +188,7 @@ window.bakeUnit = async function(job) {
 
     const cellSize = job.cellSize;
     const totalFrames = schedule.reduce((s, x) => s + x.count, 0);
-    const columns = Math.min(8, totalFrames);
+    const columns = Math.min(cellSize > 256 ? 7 : 8, totalFrames);
     const rows = Math.ceil(totalFrames / columns);
     const sheetW = columns * cellSize;
     const sheetH = rows * cellSize;
@@ -243,7 +243,7 @@ window.bakeUnit = async function(job) {
     fctx.translate(0, sheetH);
     fctx.scale(1, -1);
     fctx.drawImage(sheet, 0, 0);
-    const webp = await flipped.convertToBlob({ type: 'image/webp', quality: 0.92 });
+    const webp = await flipped.convertToBlob({ type: 'image/webp', quality: 0.96 });
     const bytes = new Uint8Array(await webp.arrayBuffer());
     let str = '';
     for (let i = 0; i < bytes.length; i += 0x8000) str += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -299,7 +299,7 @@ async function buildJobs() {
     const bStem = h.build.split('/').pop();
     const base = `/assets/${h.sourceDir.split('/').pop()}/`;
     jobs.push({
-      id: h.id, name: h.name, cellSize: 160,
+      id: h.id, name: h.name, cellSize: 288,
       front: { root: `${base}${fDir}`, skeleton: `${fStem}.skel`, atlas: `${fStem}.atlas` },
       build: { root: `${base}${bDir}`, skeleton: `${bStem}.skel`, atlas: `${bStem}.atlas` },
     });
@@ -307,7 +307,7 @@ async function buildJobs() {
   for (const op of OPERATORS) {
     const src = JSON.parse(await readFile(join(CACHE_DIR, op.id, 'source.json'), 'utf8'));
     jobs.push({
-      id: op.id, name: op.name, cellSize: 144,
+      id: op.id, name: op.name, cellSize: 256,
       front: { root: `/cache/${op.id}/front/`, skeleton: src.models.front.skeleton, atlas: src.models.front.atlas },
       build: src.models.build ? { root: `/cache/${op.id}/build/`, skeleton: src.models.build.skeleton, atlas: src.models.build.atlas } : null,
     });
@@ -316,7 +316,7 @@ async function buildJobs() {
     const src = JSON.parse(await readFile(join(CACHE_DIR, en.id, 'source.json'), 'utf8'));
     const isBoss = en.id.startsWith('enemy_15');
     jobs.push({
-      id: en.id, name: en.name, cellSize: isBoss ? 176 : 144,
+      id: en.id, name: en.name, cellSize: isBoss ? 288 : 256,
       front: { root: `/cache/${en.id}/`, skeleton: src.skeleton, atlas: src.atlas },
       build: null,
     });

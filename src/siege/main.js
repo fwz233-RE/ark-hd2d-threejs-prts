@@ -24,10 +24,16 @@ let resultInfo = null;
 let briefingQueue = [];
 let toastTimer = null;
 let lastUiDigest = '';
+let operationSeq = 0;
+let loadingOperation = false;
+let uiPointerDown = false;
+let pendingUiRefresh = false;
 
 const keys = new Set();
 
 async function startOperation(levelIndex, showBriefing = true) {
+  const seq = ++operationSeq;
+  loadingOperation = true;
   const level = CAMPAIGN_LEVELS[levelIndex];
   showToast(`正在部署作战 ${level.code} ${level.name}…`);
   sim = new SiegeSimulation(levelIndex, save, (event, data) => {
@@ -50,6 +56,7 @@ async function startOperation(levelIndex, showBriefing = true) {
   view.panZ = 9.0;
   view.zoom = 1.0;
   selectedTool = null;
+  view.setGhost(null, null, null, false);
   paused = false;
   modal = null;
   briefingQueue = showBriefing ? [...level.briefing] : [];
@@ -57,14 +64,23 @@ async function startOperation(levelIndex, showBriefing = true) {
 
   // Preload all sprites currently deployed on stage + chapter enemies; remaining
   // roster operators stream on demand when recruited or previewed.
-  const { ENEMY_UNITS } = await import('./data.js');
-  const spriteIds = [
-    ...sim.units.map(u => u.spriteId),
-    ...Object.values(ALLIED_UNITS).map(u => u.spriteId),
-    ...level.waves.flatMap(w => w.groups.map(g => ENEMY_UNITS[g.type]?.spriteId)).filter(Boolean),
-  ];
-  await view.spriteBank.ensureLoaded(spriteIds);
-  renderUI(true);
+  try {
+    const { ENEMY_UNITS } = await import('./data.js');
+    const spriteIds = [
+      ...sim.units.map(u => u.spriteId),
+      ...Object.values(ALLIED_UNITS).map(u => u.spriteId),
+      ...level.waves.flatMap(w => w.groups.map(g => ENEMY_UNITS[g.type]?.spriteId)).filter(Boolean),
+    ];
+    await view.spriteBank.ensureLoaded(spriteIds);
+  } catch (err) {
+    console.error(err);
+    if (seq === operationSeq) showToast('部分干员图集加载失败，请刷新或重试');
+  } finally {
+    if (seq === operationSeq) {
+      loadingOperation = false;
+      renderUI(true);
+    }
+  }
 }
 
 // Persistent toast element
@@ -149,6 +165,13 @@ function opThumbStyle(spriteId) {
 // Build & render the Arknights tactical HUD / PRTS Terminal cleanly.
 function renderUI(force = false) {
   if (!sim) return;
+  // Defer background HUD re-renders while the user is pressing/dragging inside the HUD
+  // so scroll gestures and button clicks are never interrupted mid-interaction.
+  if (!force && uiPointerDown) {
+    pendingUiRefresh = true;
+    return;
+  }
+  pendingUiRefresh = false;
   const keepPct = sim.keep ? Math.max(0, Math.round(sim.keep.hp / sim.keep.maxHp * 100)) : 0;
   const activeOpCount = sim.getActiveOperatorIds().size;
   const activeBoss = sim.getActiveBoss();
@@ -373,7 +396,7 @@ function renderUI(force = false) {
                 <span class="meta-gold-pill">${ICONS.lmd} 战略资金 ${save.metaGold}</span>
                 <button class="${modal === 'campaign' ? 'active' : ''}" data-modal="campaign">主线战役</button>
                 <button class="${modal === 'armory' ? 'active' : ''}" data-modal="armory">干员整备</button>
-                <a href="./courtyard.html" style="text-decoration:none;"><button type="button">基建庭院</button></a>
+                <a class="btn-link" href="./courtyard.html">基建庭院</a>
                 <button data-modal="">返回战场</button>
               </div>
             </div>
@@ -424,6 +447,10 @@ function renderUI(force = false) {
   const meteorPct = Math.min(100, Math.round((sim.magicCds.fire / MAGICS.fire.cd) * 100));
 
   const hidePlayControls = Boolean(sim.activeDialog && sim.phase === 'prep');
+
+  // Preserve horizontal tray scroll & modal vertical scroll across live HUD updates!
+  const prevDockScroll = uiRoot.querySelector('.dock-tray')?.scrollLeft || 0;
+  const prevModalScroll = uiRoot.querySelector('.modal-card')?.scrollTop || 0;
 
   uiRoot.innerHTML = `
     <div class="top-hud">
@@ -526,7 +553,25 @@ function renderUI(force = false) {
     ${dialogHtml}
     ${modalHtml}
   `;
+
+  if (prevDockScroll > 0) {
+    const tray = uiRoot.querySelector('.dock-tray');
+    if (tray) tray.scrollLeft = prevDockScroll;
+  }
+  if (prevModalScroll > 0) {
+    const card = uiRoot.querySelector('.modal-card');
+    if (card) card.scrollTop = prevModalScroll;
+  }
 }
+
+uiRoot.addEventListener('pointerdown', () => { uiPointerDown = true; });
+const releaseUiPointer = () => {
+  if (!uiPointerDown) return;
+  uiPointerDown = false;
+  if (pendingUiRefresh) renderUI(false);
+};
+addEventListener('pointerup', releaseUiPointer);
+addEventListener('pointercancel', releaseUiPointer);
 
 // Event delegation for UI clicks.
 uiRoot.addEventListener('click', e => {
@@ -583,6 +628,10 @@ uiRoot.addEventListener('click', e => {
   }
   if ('modal' in btn.dataset) {
     modal = btn.dataset.modal || null;
+    if (modal) {
+      selectedTool = null;
+      view.setGhost(null, null, null, false);
+    }
     renderUI(true);
     return;
   }
@@ -797,7 +846,7 @@ canvas.addEventListener('pointermove', e => {
     const hit = view.screenToGrid(e.clientX, e.clientY, false);
     if (hit) {
       const gx = Math.floor(hit.x), gy = Math.floor(hit.y);
-      const check = sim.grid.canPlace(selectedTool, gx, gy);
+      const check = sim.canBuildAt(selectedTool, gx, gy);
       view.setGhost(selectedTool, gx, gy, check.ok && sim.gold >= STRUCTURES[selectedTool].price);
     } else {
       view.setGhost(null, null, null, false);
@@ -836,7 +885,7 @@ function releasePointer(e) {
         const pickR = selUnits.length > 0 ? 0.48 : 0.78;
         const pickedWall = wallHit && sim.units.find(u => u.alive && u.camp === 1 && u.onWall && Math.hypot(u.x - wallHit.x, u.y - wallHit.y) < pickR);
         const pickedGround = groundHit && sim.units.find(u => u.alive && u.camp === 1 && !u.onWall && Math.hypot(u.x - groundHit.x, u.y - groundHit.y) < pickR);
-        const picked = groundOnlySel ? pickedGround : (pickedWall || pickedGround);
+        const picked = pickedWall || pickedGround;
         if (picked && !sim.selectedUnitIds.has(picked.uid)) {
           sim.selectedUnitIds.clear();
           sim.selectedUnitIds.add(picked.uid);
@@ -874,8 +923,18 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 addEventListener('keydown', e => {
-  if (e.code === 'Escape') { selectedTool = null; view.setGhost(null, null, null, false); renderUI(true); }
-  else if (e.code === 'Space') {
+  if (e.code === 'Escape') {
+    if (modal === 'campaign' || modal === 'armory') {
+      modal = null;
+      renderUI(true);
+    } else if (selectedTool) {
+      selectedTool = null;
+      view.setGhost(null, null, null, false);
+      renderUI(true);
+    }
+  } else if (modal) {
+    return;
+  } else if (e.code === 'Space') {
     e.preventDefault();
     if (sim?.activeDialog) {
       sim.activeDialog = briefingQueue.length ? briefingQueue.shift() : null;
@@ -888,6 +947,8 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
 addEventListener('resize', () => view.resize());
 
 // Initialize Chapter 1 behind the Campaign Room modal so the live HD-2D battlefield is already visible!
@@ -909,7 +970,7 @@ view.renderer.setAnimationLoop(() => {
   const kz = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
   if (kx || kz) view.panBy(kx * panSpeed, kz * panSpeed);
 
-  if (sim && !paused && !modal) {
+  if (sim && !paused && !modal && !loadingOperation) {
     const stepDt = rawDt * speedMult;
     // Fixed sub-steps at 2x speed keep collision & projectiles rock-solid.
     if (speedMult > 1) {

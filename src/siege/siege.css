@@ -53,6 +53,7 @@ body {
 }
 
 #siege-ui button,
+#siege-ui a.btn-link,
 .modal-card,
 .dialog-box,
 .op-inspect,
@@ -78,8 +79,13 @@ body {
 }
 
 /* Base Sharp Tactical Button */
-button {
+button,
+a.btn-link {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   border: 1px solid var(--ak-border);
   border-radius: 1px;
   background: var(--ak-panel);
@@ -94,7 +100,8 @@ button {
   transition: background 100ms ease, border-color 100ms ease, color 100ms ease, transform 70ms ease;
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+a.btn-link:hover {
   border-color: var(--ak-blue-bright);
   background: #232a35;
   color: #ffffff;
@@ -437,14 +444,14 @@ button.amber {
 
 .skill-row-tiles {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   justify-content: flex-end;
 }
 
 .sk-tile {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   padding: 4px 2px;
   display: flex;
   flex-direction: column;
@@ -498,10 +505,12 @@ button.amber {
 /* ==================== 5. BOTTOM-CENTER COMPACT ARKNIGHTS DEPLOYMENT BAR ==================== */
 .dock-wrap {
   position: fixed;
-  left: 50%;
+  left: 176px;
+  right: 290px;
   bottom: 0;
-  transform: translateX(-50%);
-  width: min(760px, calc(100vw - 360px));
+  width: auto;
+  max-width: 720px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   z-index: 10;
@@ -723,7 +732,7 @@ button.star-pill.st-6.active { background: #7a340c; border-color: #ff7d26; color
 
 .dialog-box.in-wave {
   bottom: auto;
-  top: 52px;
+  top: 102px;
   width: min(560px, calc(100vw - 24px));
   padding: 8px 14px 10px;
 }
@@ -831,10 +840,10 @@ button.star-pill.st-6.active { background: #7a340c; border-color: #ff7d26; color
 /* ==================== 8. MOBILE PORTRAIT (390px) FIRST-PRINCIPLES ERGONOMICS ==================== */
 @media (max-width: 960px) {
   .top-left-stage .stage-name { display: none; }
-  .dock-wrap { width: calc(100vw - 12px); left: 6px; transform: none; }
+  .dock-wrap { width: calc(100vw - 12px); left: 6px; right: 6px; max-width: none; margin: 0; }
   .cmd-cluster { left: 6px; bottom: 132px; }
   .skill-cluster { right: 6px; bottom: 132px; }
-  .op-inspect { left: 6px; bottom: 132px; width: min(260px, calc(100vw - 140px)); }
+  .op-inspect { left: 6px; bottom: 224px; width: min(260px, calc(100vw - 12px)); }
 }
 
 @media (max-width: 640px) {
@@ -844,15 +853,18 @@ button.star-pill.st-6.active { background: #7a340c; border-color: #ff7d26; color
   .stat-val { font-size: 13px; }
   .boss-banner,
   .wave-intel { top: 76px; max-width: calc(100vw - 12px); font-size: 10px; }
+  .dialog-box.in-wave { top: 126px; }
   .toast { top: 108px; font-size: 11px; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; }
 
   .cmd-cluster { bottom: 130px; }
-  .cmd-sq { width: 42px; height: 40px; font-size: 9px; }
-  .cmd-sq.keep-up { width: 88px; height: 28px; font-size: 9px; }
+  .cmd-sq { width: 40px; height: 38px; font-size: 9px; }
+  .cmd-sq.keep-up { width: 84px; height: 28px; font-size: 9px; }
   .skill-cluster { bottom: 130px; }
+  .skill-row-tiles { gap: 3px; }
   .wave-cta { padding: 7px 12px; font-size: 12px; }
-  .sk-tile { width: 46px; height: 46px; }
-  .sk-tile .ak-ico { width: 15px; height: 15px; }
+  .sk-tile { width: 42px; height: 42px; }
+  .sk-tile .ak-ico { width: 14px; height: 14px; }
+  .op-inspect { bottom: 214px; }
 
   .dock-tab { padding: 4px 9px; font-size: 11px; }
   .star-pill { padding: 2px 6px; font-size: 9px; }

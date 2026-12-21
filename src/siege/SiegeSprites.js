@@ -39,22 +39,27 @@ export class SiegeSpriteBank {
     if (this.loading.has(spriteId)) return this.loading.get(spriteId);
     const meta = this.catalog[spriteId];
     const p = (async () => {
-      const res = await fetch(`${assetBase}assets/siege/${meta.image}`);
-      if (!res.ok) throw new Error(`${meta.image} HTTP ${res.status}`);
-      const blob = await res.blob();
-      const bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-      const tex = new THREE.Texture(bitmap);
-      tex.flipY = false;
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.generateMipmaps = false;
-      tex.minFilter = tex.magFilter = THREE.LinearFilter;
-      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.needsUpdate = true;
-      this.renderer.initTexture(tex);
-      bitmap.close();
-      this.textures.set(spriteId, tex);
-      this.loading.delete(spriteId);
-      return tex;
+      try {
+        const res = await fetch(`${assetBase}assets/siege/${meta.image}`);
+        if (!res.ok) throw new Error(`${meta.image} HTTP ${res.status}`);
+        const blob = await res.blob();
+        const bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        const tex = new THREE.Texture(bitmap);
+        tex.flipY = false;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+        tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.needsUpdate = true;
+        this.renderer.initTexture(tex);
+        bitmap.close();
+        this.textures.set(spriteId, tex);
+        return tex;
+      } finally {
+        this.loading.delete(spriteId);
+      }
     })();
     this.loading.set(spriteId, p);
     return p;
@@ -114,7 +119,7 @@ export class SiegeSpriteBank {
 
   requestLoad(spriteId) {
     if (!this.catalog?.[spriteId] || this.textures.has(spriteId) || this.loading.has(spriteId)) return;
-    void this._loadTexture(spriteId);
+    this._loadTexture(spriteId).catch(() => {});
   }
 
   frameRect(meta, state, animTime, outRect, durationOverride = null) {
