@@ -17,6 +17,7 @@ export class SiegeSpineInstance {
     this.activeModelKey = null;
     this.activeState = null;
     this.lastAttackCount = -1;
+    this.lastSkillCount = -1;
     this.dirty = true;
 
     const spine = globalThis.spine;
@@ -34,7 +35,18 @@ export class SiegeSpineInstance {
       stateData.defaultMix = 0.12;
       const animState = new spine.AnimationState(stateData);
       const scale = this.worldHeight / Math.max(20, model.bodyHeight);
-      return { model, skeleton, animState, scale, groundY: model.groundY, centerX: model.centerX };
+      let hasClipping = false;
+      for (const skin of model.skeletonData.skins) {
+        for (const attMap of skin.attachments) {
+          if (!attMap) continue;
+          for (const key in attMap) {
+            if (attMap[key] instanceof spine.ClippingAttachment) { hasClipping = true; break; }
+          }
+          if (hasClipping) break;
+        }
+        if (hasClipping) break;
+      }
+      return { model, skeleton, animState, scale, groundY: model.groundY, centerX: model.centerX, hasClipping };
     };
 
     this.rigs = {
@@ -42,13 +54,11 @@ export class SiegeSpineInstance {
       build: makeRig(species.build),
     };
 
-    // Pre-allocated dynamic BufferGeometry (auto-grows only if a boss/hero needs more).
+    // Pre-allocated single interleaved VBO (8 floats/vert: x, y, u, v, r, g, b, signedAlpha).
+    // Negative alpha encodes Spine Additive blend mode in 0 extra bytes and 1 bufferSubData upload!
     this.maxVerts = 512;
     this.maxIndices = 1536;
-    this.posArr = new Float32Array(this.maxVerts * 3);
-    this.uvArr = new Float32Array(this.maxVerts * 2);
-    this.colArr = new Float32Array(this.maxVerts * 4);
-    this.blendArr = new Float32Array(this.maxVerts);
+    this.vertArr = new Float32Array(this.maxVerts * 8);
     this.idxArr = new Uint16Array(this.maxIndices);
 
     this.geometry = new THREE.BufferGeometry();
@@ -72,15 +82,12 @@ export class SiegeSpineInstance {
       },
       vertexShader: /* glsl */`
         attribute vec4 aColor;
-        attribute float aBlend;
         varying vec2 vUv;
         varying vec4 vColor;
-        varying float vBlend;
         void main() {
           vUv = uv;
           vColor = aColor;
-          vBlend = aBlend;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, 0.0, 1.0);
         }
       `,
       fragmentShader: /* glsl */`
@@ -93,18 +100,17 @@ export class SiegeSpineInstance {
         uniform vec2 uSize;
         varying vec2 vUv;
         varying vec4 vColor;
-        varying float vBlend;
         void main() {
           vec4 tex = texture2D(uMap, vUv);
-          float a = tex.a * vColor.a * uAlpha;
+          float a = tex.a * abs(vColor.a) * uAlpha;
           if (a < 0.03) discard;
           // Respect HD-2D courtyard/wall 3D depth occlusion!
           if (gl_FragCoord.z > texture2D(uDepth, gl_FragCoord.xy / uSize).r + 0.00001) discard;
           vec3 lin = tex.rgb * vColor.rgb * uTint;
           lin = mix(lin, vec3(1.8, 1.65, 1.5), uFlash);
           vec3 outCol = fastSRGB(hd2dACES(lin));
-          // Additive Spine slots output alpha=0 in premultiplied blending for true additive glow in 1 draw call!
-          gl_FragColor = vec4(outCol * a, vBlend > 0.5 ? 0.0 : a);
+          // Additive Spine slots (negative signed alpha) output alpha=0 in premultiplied blending!
+          gl_FragColor = vec4(outCol * a, vColor.a < 0.0 ? 0.0 : a);
         }
       `,
     });
@@ -115,55 +121,40 @@ export class SiegeSpineInstance {
   }
 
   _bindBuffers() {
-    const posAttr = new THREE.BufferAttribute(this.posArr, 3);
-    const uvAttr = new THREE.BufferAttribute(this.uvArr, 2);
-    const colAttr = new THREE.BufferAttribute(this.colArr, 4);
-    const blendAttr = new THREE.BufferAttribute(this.blendArr, 1);
-    const idxAttr = new THREE.BufferAttribute(this.idxArr, 1);
-    posAttr.setUsage(THREE.DynamicDrawUsage);
-    uvAttr.setUsage(THREE.DynamicDrawUsage);
-    colAttr.setUsage(THREE.DynamicDrawUsage);
-    blendAttr.setUsage(THREE.DynamicDrawUsage);
-    idxAttr.setUsage(THREE.DynamicDrawUsage);
-    this.geometry.setAttribute('position', posAttr);
-    this.geometry.setAttribute('uv', uvAttr);
-    this.geometry.setAttribute('aColor', colAttr);
-    this.geometry.setAttribute('aBlend', blendAttr);
-    this.geometry.setIndex(idxAttr);
+    this.interleaved = new THREE.InterleavedBuffer(this.vertArr, 8);
+    this.interleaved.setUsage(THREE.DynamicDrawUsage);
+    this.indexAttr = new THREE.BufferAttribute(this.idxArr, 1);
+    this.indexAttr.setUsage(THREE.DynamicDrawUsage);
+    this.geometry.setAttribute('position', new THREE.InterleavedBufferAttribute(this.interleaved, 2, 0));
+    this.geometry.setAttribute('uv', new THREE.InterleavedBufferAttribute(this.interleaved, 2, 2));
+    this.geometry.setAttribute('aColor', new THREE.InterleavedBufferAttribute(this.interleaved, 4, 4));
+    this.geometry.setIndex(this.indexAttr);
   }
 
   _ensureCapacity(needVerts, needIndices) {
     if (needVerts <= this.maxVerts && needIndices <= this.maxIndices) return;
     while (this.maxVerts < needVerts) this.maxVerts *= 2;
     while (this.maxIndices < needIndices) this.maxIndices *= 2;
-    const nextPos = new Float32Array(this.maxVerts * 3);
-    const nextUv = new Float32Array(this.maxVerts * 2);
-    const nextCol = new Float32Array(this.maxVerts * 4);
-    const nextBlend = new Float32Array(this.maxVerts);
+    const nextVert = new Float32Array(this.maxVerts * 8);
     const nextIdx = new Uint16Array(this.maxIndices);
-    nextPos.set(this.posArr);
-    nextUv.set(this.uvArr);
-    nextCol.set(this.colArr);
-    nextBlend.set(this.blendArr);
+    nextVert.set(this.vertArr);
     nextIdx.set(this.idxArr);
-    this.posArr = nextPos;
-    this.uvArr = nextUv;
-    this.colArr = nextCol;
-    this.blendArr = nextBlend;
+    this.vertArr = nextVert;
     this.idxArr = nextIdx;
     this._bindBuffers();
   }
 
-  update(dt, state, attackDuration = 0.65, attackCount = 0, frozen = false) {
+  update(dt, state, attackDuration = 0.65, attackCount = 0, frozen = false, skillCount = 0, skillDuration = 1.15, visible = true) {
     const meta = this.species.meta;
-    const clip = meta.clips[state] || meta.clips.idle;
+    const clip = meta.clips[state] || (state === 'skill' ? meta.clips.attack : null) || meta.clips.idle;
     const modelKey = (clip.model === 'build' && this.rigs.build) ? 'build' : 'front';
     const rig = this.rigs[modelKey];
     if (!rig) return;
 
     const switchedModel = this.activeModelKey !== modelKey;
     const isNewAttack = state === 'attack' && attackCount !== this.lastAttackCount;
-    const switchedState = this.activeState !== state || switchedModel || isNewAttack;
+    const isNewSkill = state === 'skill' && skillCount !== this.lastSkillCount;
+    const switchedState = this.activeState !== state || switchedModel || isNewAttack || isNewSkill;
 
     if (switchedModel) {
       this.activeModelKey = modelKey;
@@ -173,21 +164,34 @@ export class SiegeSpineInstance {
     if (switchedState) {
       this.activeState = state;
       if (state === 'attack') this.lastAttackCount = attackCount;
+      if (state === 'skill') this.lastSkillCount = skillCount;
       if (switchedModel) {
         rig.skeleton.setToSetupPose();
         rig.animState.clearTracks();
       }
-      const entry = rig.animState.setAnimation(0, clip.anim, clip.loop);
-      if (state === 'attack') {
-        entry.timeScale = clip.duration / Math.max(0.18, attackDuration || 0.65);
-      } else if (state === 'die') {
-        entry.timeScale = clip.duration / 0.85;
+      if (state === 'skill' && clip.anims?.length > 1) {
+        const speedScale = Math.max(0.85, Math.min(2.0, clip.duration / Math.max(0.45, skillDuration || clip.duration)));
+        const first = rig.animState.setAnimation(0, clip.anims[0], false);
+        first.timeScale = speedScale;
+        for (let i = 1; i < clip.anims.length; i++) {
+          const next = rig.animState.addAnimation(0, clip.anims[i], false, 0);
+          next.timeScale = speedScale;
+        }
       } else {
-        entry.timeScale = 1.0;
-      }
-      // Randomize initial idle phase so identical units don't breathe in lockstep.
-      if (state === 'idle' && switchedModel) {
-        entry.trackTime = Math.random() * clip.duration;
+        const entry = rig.animState.setAnimation(0, clip.anim, clip.loop);
+        if (state === 'skill') {
+          entry.timeScale = Math.max(0.85, Math.min(1.9, clip.duration / Math.max(0.45, skillDuration || clip.duration)));
+        } else if (state === 'attack') {
+          entry.timeScale = clip.duration / Math.max(0.18, attackDuration || 0.65);
+        } else if (state === 'die') {
+          entry.timeScale = clip.duration / 0.85;
+        } else {
+          entry.timeScale = 1.0;
+        }
+        // Randomize initial idle phase so identical units don't breathe in lockstep.
+        if (state === 'idle' && switchedModel) {
+          entry.trackTime = Math.random() * clip.duration;
+        }
       }
       this.dirty = true;
     }
@@ -195,6 +199,11 @@ export class SiegeSpineInstance {
     if (frozen && !this.dirty) return;
 
     const step = frozen ? 0 : Math.min(Math.max(0, dt), 0.05);
+    if (!visible) {
+      if (step > 0) rig.animState.update(step);
+      this.dirty = true;
+      return;
+    }
     if (step > 0 || this.dirty) {
       rig.animState.update(step);
       rig.animState.apply(rig.skeleton);
@@ -206,7 +215,7 @@ export class SiegeSpineInstance {
 
   _buildMesh(rig) {
     const spine = globalThis.spine;
-    const { skeleton, scale, groundY, centerX } = rig;
+    const { skeleton, scale, groundY, centerX, hasClipping } = rig;
     const drawOrder = skeleton.drawOrder;
     const skelColor = skeleton.color;
     const clipper = this.clipper;
@@ -219,16 +228,16 @@ export class SiegeSpineInstance {
     for (let i = 0, n = drawOrder.length; i < n; i++) {
       const slot = drawOrder[i];
       if (!slot.bone.active) {
-        clipper.clipEndWithSlot(slot);
+        if (hasClipping) clipper.clipEndWithSlot(slot);
         continue;
       }
       const attachment = slot.getAttachment();
       if (!attachment) {
-        clipper.clipEndWithSlot(slot);
+        if (hasClipping) clipper.clipEndWithSlot(slot);
         continue;
       }
 
-      if (attachment instanceof spine.ClippingAttachment) {
+      if (hasClipping && attachment instanceof spine.ClippingAttachment) {
         clipper.clipStart(slot, attachment);
         continue;
       }
@@ -253,24 +262,25 @@ export class SiegeSpineInstance {
         uvs = attachment.uvs;
         attColor = attachment.color;
       } else {
-        clipper.clipEndWithSlot(slot);
+        if (hasClipping) clipper.clipEndWithSlot(slot);
         continue;
       }
 
       const slotColor = slot.color;
-      finalColor.r = skelColor.r * slotColor.r * attColor.r;
-      finalColor.g = skelColor.g * slotColor.g * attColor.g;
-      finalColor.b = skelColor.b * slotColor.b * attColor.b;
-      finalColor.a = skelColor.a * slotColor.a * attColor.a;
+      const sr = skelColor.r * slotColor.r * attColor.r;
+      const sg = skelColor.g * slotColor.g * attColor.g;
+      const sb = skelColor.b * slotColor.b * attColor.b;
+      const sa = skelColor.a * slotColor.a * attColor.a;
 
-      if (finalColor.a <= 0.004) {
-        clipper.clipEndWithSlot(slot);
+      if (sa <= 0.004) {
+        if (hasClipping) clipper.clipEndWithSlot(slot);
         continue;
       }
 
-      const isAdditive = slot.data.blendMode === spine.BlendMode.Additive ? 1.0 : 0.0;
+      const isAdditive = slot.data.blendMode === spine.BlendMode.Additive;
 
-      if (clipper.isClipping()) {
+      if (hasClipping && clipper.isClipping()) {
+        finalColor.r = sr; finalColor.g = sg; finalColor.b = sb; finalColor.a = sa;
         clipper.clipTriangles(this.scratchVerts, numVerts * 2, triangles, triangles.length, uvs, finalColor, darkColor, false);
         const cVerts = clipper.clippedVertices;
         const cTris = clipper.clippedTriangles;
@@ -278,27 +288,19 @@ export class SiegeSpineInstance {
         const addI = cTris.length;
         if (addV > 0 && addI > 0) {
           this._ensureCapacity(vCount + addV, iCount + addI);
-          const pos = this.posArr;
-          const uv = this.uvArr;
-          const col = this.colArr;
-          const blend = this.blendArr;
+          const out = this.vertArr;
           const idx = this.idxArr;
           for (let v = 0; v < addV; v++) {
             const sv = v * 8;
-            const vi = vCount + v;
-            const p3 = vi * 3;
-            const u2 = vi * 2;
-            const c4 = vi * 4;
-            pos[p3] = (cVerts[sv] - centerX) * scale;
-            pos[p3 + 1] = (cVerts[sv + 1] - groundY) * scale;
-            pos[p3 + 2] = 0;
-            col[c4] = cVerts[sv + 2];
-            col[c4 + 1] = cVerts[sv + 3];
-            col[c4 + 2] = cVerts[sv + 4];
-            col[c4 + 3] = cVerts[sv + 5];
-            uv[u2] = cVerts[sv + 6];
-            uv[u2 + 1] = cVerts[sv + 7];
-            blend[vi] = isAdditive;
+            const o = (vCount + v) * 8;
+            out[o] = (cVerts[sv] - centerX) * scale;
+            out[o + 1] = (cVerts[sv + 1] - groundY) * scale;
+            out[o + 2] = cVerts[sv + 6];
+            out[o + 3] = cVerts[sv + 7];
+            out[o + 4] = cVerts[sv + 2];
+            out[o + 5] = cVerts[sv + 3];
+            out[o + 6] = cVerts[sv + 4];
+            out[o + 7] = isAdditive ? -cVerts[sv + 5] : cVerts[sv + 5];
           }
           for (let t = 0; t < addI; t++) idx[iCount + t] = vCount + cTris[t];
           vCount += addV;
@@ -307,44 +309,37 @@ export class SiegeSpineInstance {
       } else {
         const addI = triangles.length;
         this._ensureCapacity(vCount + numVerts, iCount + addI);
-        const pos = this.posArr;
-        const uv = this.uvArr;
-        const col = this.colArr;
-        const blend = this.blendArr;
+        const out = this.vertArr;
         const idx = this.idxArr;
-        const sr = finalColor.r, sg = finalColor.g, sb = finalColor.b, sa = finalColor.a;
+        const signedA = isAdditive ? -sa : sa;
         const sv = this.scratchVerts;
         for (let v = 0; v < numVerts; v++) {
           const v2 = v * 2;
-          const vi = vCount + v;
-          const p3 = vi * 3;
-          const u2 = vi * 2;
-          const c4 = vi * 4;
-          pos[p3] = (sv[v2] - centerX) * scale;
-          pos[p3 + 1] = (sv[v2 + 1] - groundY) * scale;
-          pos[p3 + 2] = 0;
-          uv[u2] = uvs[v2];
-          uv[u2 + 1] = uvs[v2 + 1];
-          col[c4] = sr;
-          col[c4 + 1] = sg;
-          col[c4 + 2] = sb;
-          col[c4 + 3] = sa;
-          blend[vi] = isAdditive;
+          const o = (vCount + v) * 8;
+          out[o] = (sv[v2] - centerX) * scale;
+          out[o + 1] = (sv[v2 + 1] - groundY) * scale;
+          out[o + 2] = uvs[v2];
+          out[o + 3] = uvs[v2 + 1];
+          out[o + 4] = sr;
+          out[o + 5] = sg;
+          out[o + 6] = sb;
+          out[o + 7] = signedA;
         }
         for (let t = 0; t < addI; t++) idx[iCount + t] = vCount + triangles[t];
         vCount += numVerts;
         iCount += addI;
       }
 
-      clipper.clipEndWithSlot(slot);
+      if (hasClipping) clipper.clipEndWithSlot(slot);
     }
-    clipper.clipEnd();
+    if (hasClipping) clipper.clipEnd();
 
-    this.geometry.attributes.position.needsUpdate = true;
-    this.geometry.attributes.uv.needsUpdate = true;
-    this.geometry.attributes.aColor.needsUpdate = true;
-    this.geometry.attributes.aBlend.needsUpdate = true;
-    this.geometry.index.needsUpdate = true;
+    this.interleaved.clearUpdateRanges();
+    this.interleaved.addUpdateRange(0, vCount * 8);
+    this.interleaved.needsUpdate = true;
+    this.indexAttr.clearUpdateRanges();
+    this.indexAttr.addUpdateRange(0, iCount);
+    this.indexAttr.needsUpdate = true;
     this.geometry.setDrawRange(0, iCount);
   }
 

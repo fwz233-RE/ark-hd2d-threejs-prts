@@ -52,6 +52,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Attack",
+            "Skill_2_End"
+          ],
+          "duration": 2.167,
+          "loop": false
         }
       }
     },
@@ -98,6 +109,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Attack_1",
+            "Skill_3_End"
+          ],
+          "duration": 1.867,
           "loop": false
         }
       }
@@ -146,6 +168,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Skill",
+            "Skill_3_End"
+          ],
+          "duration": 2.833,
+          "loop": false
         }
       }
     },
@@ -192,6 +225,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Loop",
+            "Skill_3_End"
+          ],
+          "duration": 1.933,
           "loop": false
         }
       }
@@ -522,6 +566,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.5,
+          "loop": false
         }
       }
     },
@@ -569,6 +622,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 1.333,
+          "loop": false
         }
       }
     },
@@ -615,6 +679,15 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3",
+          "anims": [
+            "Skill_3"
+          ],
+          "duration": 1.233,
           "loop": false
         }
       }
@@ -710,6 +783,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Loop",
+            "Skill_3_End"
+          ],
+          "duration": 2.167,
+          "loop": false
         }
       }
     },
@@ -804,6 +888,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.033,
+          "loop": false
         }
       }
     },
@@ -851,6 +944,15 @@
           "anim": "Die",
           "duration": 0.767,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1,
+          "loop": false
         }
       }
     },
@@ -897,6 +999,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 2.367,
           "loop": false
         }
       }
@@ -991,6 +1104,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 2.3,
           "loop": false
         }
       }
@@ -1180,6 +1304,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 2.167,
+          "loop": false
         }
       }
     },
@@ -1320,6 +1453,15 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.667,
           "loop": false
         }
       }
@@ -1556,6 +1698,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.333,
+          "loop": false
         }
       }
     },
@@ -1650,6 +1801,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.333,
+          "loop": false
         }
       }
     },
@@ -1695,6 +1855,15 @@
         "die": {
           "model": "front",
           "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
           "duration": 1,
           "loop": false
         }
@@ -1743,6 +1912,16 @@
           "model": "front",
           "anim": "Die",
           "duration": 0.767,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Loop"
+          ],
+          "duration": 1.933,
           "loop": false
         }
       }
@@ -1838,6 +2017,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 6,
+          "loop": false
         }
       }
     },
@@ -1884,6 +2074,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 1.667,
           "loop": false
         }
       }
@@ -1932,6 +2133,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.167,
+          "loop": false
         }
       }
     },
@@ -1978,6 +2188,15 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 0.867,
           "loop": false
         }
       }
@@ -2026,6 +2245,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill",
+            "Skill_End"
+          ],
+          "duration": 1.467,
+          "loop": false
         }
       }
     },
@@ -2072,6 +2302,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 1.6,
           "loop": false
         }
       }
@@ -2167,6 +2408,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 1.5,
+          "loop": false
         }
       }
     },
@@ -2261,6 +2513,17 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 1.9,
+          "loop": false
         }
       }
     },
@@ -2307,6 +2570,15 @@
           "model": "front",
           "anim": "Die",
           "duration": 1.267,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2",
+          "anims": [
+            "Skill_2"
+          ],
+          "duration": 1.2,
           "loop": false
         }
       }
@@ -2401,6 +2673,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1.267,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 0.933,
           "loop": false
         }
       }
@@ -2543,6 +2826,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 2,
+          "loop": false
         }
       }
     },
@@ -2589,6 +2881,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill",
+            "Skill_End"
+          ],
+          "duration": 1.333,
           "loop": false
         }
       }
@@ -2844,6 +3147,16 @@
           "anim": "Die",
           "duration": 1.2,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Start",
+          "anims": [
+            "Skill_Start",
+            "Skill_Loop"
+          ],
+          "duration": 2.8,
+          "loop": false
         }
       }
     },
@@ -2970,6 +3283,17 @@
           "model": "front",
           "anim": "Die",
           "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 1.6,
           "loop": false
         }
       }
@@ -3291,6 +3615,15 @@
           "anim": "Die",
           "duration": 2.4,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_1",
+          "anims": [
+            "Skill_1"
+          ],
+          "duration": 3,
+          "loop": false
         }
       }
     },
@@ -3371,6 +3704,15 @@
           "anim": "Die",
           "duration": 1,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2",
+          "anims": [
+            "Skill_2"
+          ],
+          "duration": 1.667,
+          "loop": false
         }
       }
     },
@@ -3411,6 +3753,15 @@
           "anim": "Die",
           "duration": 5.333,
           "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 3.433,
+          "loop": false
         }
       }
     },
@@ -3450,6 +3801,15 @@
           "model": "front",
           "anim": "Die",
           "duration": 2.667,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3",
+          "anims": [
+            "Skill_3"
+          ],
+          "duration": 2.333,
           "loop": false
         }
       }

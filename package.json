@@ -10,6 +10,7 @@
     "bake:webp": "node tools/bake-webp.mjs",
     "siege:fetch": "node tools/fetch-prts-siege.mjs",
     "siege:bake": "node tools/pack-siege-spine.mjs",
+    "deploy": "node tools/deploy-gh-pages.mjs",
     "test": "node --test tools/character.test.mjs tools/siege.test.mjs"
   },
   "devDependencies": {

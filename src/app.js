@@ -124,15 +124,15 @@ function selectCharacter(index) {
 }
 
 async function initialize() {
-  status.textContent = '正在加载四名干员的待机与行走动作…';
-  const manifests = await Promise.all(characterIds.map(async id => {
-    const response = await fetch(`${assetBase}assets/characters/${id}/manifest.json`);
-    if (!response.ok) throw new Error(`${id} HTTP ${response.status}`);
-    return response.json();
-  }));
+  status.textContent = '正在加载四名干员的实时 Spine 骨骼…';
+  const response = await fetch(`${assetBase}assets/siege/catalog.json`);
+  if (!response.ok) throw new Error(`catalog HTTP ${response.status}`);
+  const catalog = await response.json();
   const positions = [[0, 0.16, 2.8], [-2.8, 0.16, 0.6], [2.7, 0.16, -0.2], [-1.4, 0.16, -3.5]];
-  manifests.forEach((manifest, index) => {
-    const role = { id: manifest.id, name: manifest.name, manifest };
+  characterIds.forEach((id, index) => {
+    const unit = catalog.units?.[id];
+    if (!unit) throw new Error(`缺少干员 Spine 数据：${id}`);
+    const role = { id: unit.id, name: unit.name, targetHeight: 1.65, unit };
     const character = new Character({ role, position: positions[index], scene, labelsRoot, shadowTexture, renderer, onError: reportError });
     characters.push(character);
     hd2d.addCharacter(character);
@@ -152,7 +152,6 @@ async function initialize() {
     rosterButtons.push(button);
   });
   await Promise.all(characters.map(character => character.init()));
-  characters.forEach(character => character.warmLibrary());
   ready = true;
   rosterButtons.forEach(button => { button.disabled = false; });
   selectCharacter(0);
@@ -259,7 +258,7 @@ renderer.setAnimationLoop(() => {
       lastRayPlayerPosition.copy(playerPos);
       for (const character of characters) {
         labelTarget.copy(character.group.position);
-        labelTarget.y += (character.role.manifest.targetHeight ?? 1.65) * 0.65;
+        labelTarget.y += (character.role.targetHeight ?? 1.65) * 0.65;
         labelDirection.subVectors(labelTarget, camera.position);
         const distance = labelDirection.length();
         labelTarget.addScaledVector(labelDirection, -0.1 / Math.max(distance, 0.1));

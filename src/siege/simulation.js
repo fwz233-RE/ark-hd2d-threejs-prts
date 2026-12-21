@@ -446,9 +446,12 @@ export class SiegeSimulation {
       state: 'idle',
       animTime: Math.random() * 2,
       attackCount: 0,
+      skillCount: 0,
       attackCd: 0,
       attackAnimTimer: 0,
       attackAnimDuration: 0.6,
+      skillAnimTimer: 0,
+      skillAnimDuration: 1.15,
       attackDirX: -1,
       attackDirY: 0,
       hitFlash: 0,
@@ -555,9 +558,13 @@ export class SiegeSimulation {
       facing: 1, // Enemies march right toward the fortress!
       state: 'move',
       animTime: Math.random() * 2,
+      attackCount: 0,
+      skillCount: 0,
       attackCd: Math.random() * 0.4,
       attackAnimTimer: 0,
       attackAnimDuration: 0.6,
+      skillAnimTimer: 0,
+      skillAnimDuration: 1.2,
       attackDirX: 1,
       attackDirY: 0,
       hitFlash: 0,
@@ -826,6 +833,9 @@ export class SiegeSimulation {
     if (!targetPitch) return { ok: false, reason: '请先在墙前铺设【活性沥青】' };
     this.fireArrowCd = 20;
     archer.animTime = 0;
+    archer.skillCount = (archer.skillCount || 0) + 1;
+    archer.skillAnimDuration = 0.95;
+    archer.skillAnimTimer = 0.95;
     archer.attackAnimDuration = 0.65;
     archer.attackAnimTimer = 0.65;
     const adx = targetPitch.cx - archer.x, ady = targetPitch.cy - archer.y;
@@ -935,8 +945,12 @@ export class SiegeSimulation {
     const sk = chen.def.skill;
     this.heroSkillCd = sk.cd;
     chen.animTime = 0;
+    chen.skillCount = (chen.skillCount || 0) + 1;
+    chen.skillAnimDuration = 1.35;
+    chen.skillAnimTimer = 1.35;
     chen.attackAnimDuration = 0.78;
     chen.attackAnimTimer = 0.78;
+    chen.state = 'skill';
     chen.attackDirX = chen.facing;
     chen.attackDirY = 0;
     const auras = this.getAuras();
@@ -1308,6 +1322,7 @@ export class SiegeSimulation {
       if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - step);
       if (u.hitRecoil > 0) u.hitRecoil = Math.max(0, u.hitRecoil - step);
       if (u.attackAnimTimer > 0) u.attackAnimTimer = Math.max(0, u.attackAnimTimer - step);
+      if (u.skillAnimTimer > 0) u.skillAnimTimer = Math.max(0, u.skillAnimTimer - step);
       if (u.attackCd > 0) u.attackCd = Math.max(0, u.attackCd - step);
       if (u.frozenTimer > 0) u.frozenTimer = Math.max(0, u.frozenTimer - step);
       if (u.slowTimer > 0) u.slowTimer = Math.max(0, u.slowTimer - step);
@@ -1514,6 +1529,19 @@ export class SiegeSimulation {
           isCrit = true;
         }
 
+        const passiveSkillBeat = !proc && Boolean(
+          u.def.linePierce
+          || u.def.healAura
+          || u.def.slow
+          || u.def.splash
+          || u.def.heavyMult > 1
+          || u.def.multiTargets > 1
+        ) && (u.attackCount % 3 === 0);
+        if (proc || passiveSkillBeat) {
+          u.skillCount = (u.skillCount || 0) + 1;
+          u.skillAnimDuration = Math.min(Math.max(u.def.cd * 0.95, 0.95), 1.45);
+          u.skillAnimTimer = u.skillAnimDuration;
+        }
         if (proc) {
           if (talent.callout) this.pushFloatText(u.x, u.y, u.onWall ? 2.65 : 1.55, talent.callout, 'skill');
           if (talent.dmgMult) dmg = Math.round(dmg * talent.dmgMult);
@@ -1700,7 +1728,7 @@ export class SiegeSimulation {
         }
         this.onEvent('ally_attack', { ranged: u.def.ranged, arts: effDmgType === 'arts', style: vfxStyle, proc });
       }
-      u.state = u.attackAnimTimer > 0 ? 'attack' : 'idle';
+      u.state = u.skillAnimTimer > 0 ? 'skill' : u.attackAnimTimer > 0 ? 'attack' : 'idle';
       return;
     }
 
@@ -1744,7 +1772,7 @@ export class SiegeSimulation {
         }
       }
     }
-    u.state = u.attackAnimTimer > 0 ? 'attack' : 'idle';
+    u.state = u.skillAnimTimer > 0 ? 'skill' : u.attackAnimTimer > 0 ? 'attack' : 'idle';
   }
 
   _stepEnemy(u, step) {
@@ -1759,6 +1787,9 @@ export class SiegeSimulation {
       if (u.bossSkillCd <= 0) {
         u.bossSkillCd = u.def.bossSkill.cd;
         if (u.def.bossSkill.kind === 'frost') {
+          u.skillCount = (u.skillCount || 0) + 1;
+          u.skillAnimDuration = 1.6;
+          u.skillAnimTimer = 1.6;
           this.effects.push({ kind: 'ice', x: u.x, y: u.y, r: u.def.bossSkill.radius, t: 0, duration: 0.9, color: 0x80e8ff });
           for (const a of this.units) {
             if (a.alive && a.camp === 1 && Math.hypot(a.x - u.x, a.y - u.y) <= u.def.bossSkill.radius) {
@@ -1767,6 +1798,9 @@ export class SiegeSimulation {
             }
           }
         } else if (u.def.bossSkill.kind === 'flame') {
+          u.skillCount = (u.skillCount || 0) + 1;
+          u.skillAnimDuration = 1.6;
+          u.skillAnimTimer = 1.6;
           this.effects.push({ kind: 'fire_rain', x: u.x + 2, y: u.y, r: u.def.bossSkill.radius, t: 0, duration: 0.9, color: 0xff4c22 });
           for (const a of this.units) {
             if (a.alive && a.camp === 1 && Math.hypot(a.x - (u.x + 2), a.y - u.y) <= u.def.bossSkill.radius) {
@@ -1871,7 +1905,7 @@ export class SiegeSimulation {
           }
         }
       }
-      u.state = u.attackAnimTimer > 0 ? 'attack' : 'idle';
+      u.state = u.skillAnimTimer > 0 ? 'skill' : u.attackAnimTimer > 0 ? 'attack' : 'idle';
       return;
     }
 

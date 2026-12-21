@@ -735,6 +735,49 @@ export class SiegeRenderer {
     this.shadowMat = new THREE.MeshBasicMaterial({ map: this.shadowTexture, transparent: true, depthWrite: false, opacity: 0.78 });
     this.hd2d.prepareWorldMaterial(this.shadowMat);
 
+    // Instanced batching for unit shadows & HP bars (replaces up to 240+ individual draw calls with 3!).
+    this._maxUnitInstances = 256;
+    this._instDummy = new THREE.Object3D();
+    this._instMatrix = new THREE.Matrix4();
+    this._instPos = new THREE.Vector3();
+    this._instQuat = new THREE.Quaternion();
+    this._instScale = new THREE.Vector3();
+    this._instRight = new THREE.Vector3();
+    this._instFwd = new THREE.Vector3();
+
+    this.unitShadowInst = new THREE.InstancedMesh(this.shadowGeo, this.shadowMat, this._maxUnitInstances);
+    this.unitShadowInst.count = 0;
+    this.unitShadowInst.frustumCulled = false;
+    this.unitShadowInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.unitGroup.add(this.unitShadowInst);
+
+    this.unitHpBgInst = new THREE.InstancedMesh(
+      this.quadGeo,
+      new THREE.MeshBasicMaterial({ color: 0x11151c, depthTest: false, depthWrite: false }),
+      this._maxUnitInstances,
+    );
+    this.unitHpBgInst.count = 0;
+    this.unitHpBgInst.layers.set(1);
+    this.unitHpBgInst.renderOrder = 2480;
+    this.unitHpBgInst.frustumCulled = false;
+    this.unitHpBgInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.unitGroup.add(this.unitHpBgInst);
+
+    this.unitHpFillInst = new THREE.InstancedMesh(
+      this.quadGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false }),
+      this._maxUnitInstances,
+    );
+    this.unitHpFillInst.count = 0;
+    this.unitHpFillInst.layers.set(1);
+    this.unitHpFillInst.renderOrder = 2481;
+    this.unitHpFillInst.frustumCulled = false;
+    this.unitHpFillInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.unitGroup.add(this.unitHpFillInst);
+
+    // Shared ring materials cached by color+opacity to avoid per-unit material creation.
+    this._ringMatCache = new Map();
+
     // Lightweight pooled GPU particle system (sparks, fire embers, smoke, arrows trails, magic motes)
     this._initParticles();
     this._initOverlays();
@@ -985,14 +1028,11 @@ export class SiegeRenderer {
     for (const vis of this.unitVisuals.values()) {
       this.unitGroup.remove(vis.group);
       vis.spine.dispose();
-      vis.selRing.material.dispose();
-      vis.rarityRing?.material.dispose();
-      vis.hpBg.geometry.dispose();
-      vis.hpBg.material.dispose();
-      vis.hpFill.geometry.dispose();
-      vis.hpFill.material.dispose();
     }
     this.unitVisuals.clear();
+    this.unitShadowInst.count = 0;
+    this.unitHpBgInst.count = 0;
+    this.unitHpFillInst.count = 0;
     this.particles.length = 0;
     for (const fl of this.ambientFlames) {
       this.fxGroup.remove(fl.group);
@@ -1486,9 +1526,27 @@ export class SiegeRenderer {
     return Boolean(g && g.userData.level !== sim.keep.level);
   }
 
+  _getRingMaterial(color, opacity) {
+    const key = `${color}_${opacity}`;
+    let mat = this._ringMatCache.get(key);
+    if (!mat) {
+      mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+      this._ringMatCache.set(key, mat);
+    }
+    return mat;
+  }
+
   _syncUnits(sim, dt, simDt = dt) {
     const active = new Set();
     const q = this.camera.quaternion;
+    const camRight = this._instRight.set(1, 0, 0).applyQuaternion(q);
+    const camFwd = this._instFwd.set(0, 0, 1).applyQuaternion(q);
+    const idQuat = this._instQuat.identity();
+    const maxInst = this._maxUnitInstances;
+    let shadowCount = 0;
+    let hpCount = 0;
+    const viewHalfW = 19 * this.zoom + 6;
+    const viewHalfH = 14 * this.zoom + 6;
 
     for (const u of sim.units) {
       const meta = this.spriteBank.getMeta(u.spriteId);
@@ -1506,16 +1564,10 @@ export class SiegeRenderer {
         const plane = spine.mesh;
         const mat = spine.material;
 
-        const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
-        shadow.position.set(0, 0.03, 0);
         const sScale = u.def.boss ? 1.45 : u.stars >= 6 ? 1.08 : 0.95;
-        shadow.scale.set(sScale, sScale, 1);
 
         const starTier = u.camp === 1 ? (STAR_TIERS[u.stars] || STAR_TIERS[3]) : null;
-        const selRing = new THREE.Mesh(
-          this.ringGeo,
-          new THREE.MeshBasicMaterial({ color: starTier ? starTier.hex : 0x65f4ec, transparent: true, opacity: 0.92, depthWrite: false }),
-        );
+        const selRing = new THREE.Mesh(this.ringGeo, this._getRingMaterial(starTier ? starTier.hex : 0x65f4ec, 0.92));
         selRing.scale.set(0.64, 1, 0.64);
         selRing.position.set(0, 0.05, 0);
         selRing.visible = false;
@@ -1526,10 +1578,7 @@ export class SiegeRenderer {
         if (u.camp === 1 && u.stars >= 5) {
           rarityRing = new THREE.Mesh(
             this.ringGeo,
-            new THREE.MeshBasicMaterial({
-              color: u.stars >= 6 ? 0xff9234 : 0xf5c71a,
-              transparent: true, opacity: u.stars >= 6 ? 0.52 : 0.34, depthWrite: false,
-            }),
+            this._getRingMaterial(u.stars >= 6 ? 0xff9234 : 0xf5c71a, u.stars >= 6 ? 0.52 : 0.34),
           );
           rarityRing.scale.set(u.stars >= 6 ? 0.54 : 0.46, 1, u.stars >= 6 ? 0.54 : 0.46);
           rarityRing.position.set(0, 0.04, 0);
@@ -1538,26 +1587,31 @@ export class SiegeRenderer {
         }
 
         const hpW = u.def.boss ? 1.48 : u.def.hero ? 1.08 : u.stars >= 6 ? 0.92 : 0.78;
-        const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(hpW, 0.12), new THREE.MeshBasicMaterial({ color: 0x11151c, depthTest: false }));
-        const hpColor = u.camp === 1
-          ? (u.def.hero ? 0x2ec4ff : u.stars >= 6 ? 0xff9d3b : u.stars === 5 ? 0xf5c71a : 0x56f0a5)
-          : (u.def.boss ? 0xff3b52 : 0xff6247);
-        const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(hpW - 0.04, 0.08), new THREE.MeshBasicMaterial({ color: hpColor, depthTest: false }));
-        hpFill.position.z = 0.01;
-        hpBg.add(hpFill);
-        hpBg.position.set(0, (u.def.worldHeight || 1.5) + 0.35, 0);
-        hpBg.layers.set(1);
-        hpFill.layers.set(1);
+        const hpY = (u.def.worldHeight || 1.5) + 0.35;
+        const hpColor = new THREE.Color(
+          u.camp === 1
+            ? (u.def.hero ? 0x2ec4ff : u.stars >= 6 ? 0xff9d3b : u.stars === 5 ? 0xf5c71a : 0x56f0a5)
+            : (u.def.boss ? 0xff3b52 : 0xff6247),
+        );
 
-        group.add(plane, shadow, selRing, hpBg);
+        group.add(plane, selRing);
         this.unitGroup.add(group);
-        vis = { group, spine, plane, mat, shadow, selRing, rarityRing, hpBg, hpFill, hpW };
+        vis = { group, spine, plane, mat, sScale, selRing, rarityRing, hpW, hpY, hpColor };
         this.unitVisuals.set(u.uid, vis);
       }
 
+      const inView = Math.abs(u.x - this.panX) <= viewHalfW && Math.abs(u.y - this.panZ) <= viewHalfH;
+
       // Compute procedural combat choreography (lunge / bow recoil / hover / hit knockback shudder)!
       let offX = 0, offY = 0, offZ = 0, scaleMulX = 1, scaleMulY = 1;
-      if (u.alive && u.state === 'attack' && u.attackAnimTimer > 0) {
+      if (u.alive && u.state === 'skill' && u.skillAnimTimer > 0) {
+        const sdur = Math.max(0.1, u.skillAnimDuration || 1.1);
+        const sp = 1 - u.skillAnimTimer / sdur;
+        offY += Math.sin(sp * Math.PI) * 0.14;
+        const pulse = 1 + Math.sin(sp * Math.PI) * 0.06;
+        scaleMulX = pulse;
+        scaleMulY = pulse;
+      } else if (u.alive && u.state === 'attack' && u.attackAnimTimer > 0) {
         const dur = Math.max(0.08, u.attackAnimDuration || 0.6);
         const p = 1 - u.attackAnimTimer / dur; // 0 -> 1 across full attack swing
         const dirX = u.attackDirX ?? u.facing;
@@ -1600,7 +1654,10 @@ export class SiegeRenderer {
       }
 
       const baseY = u.onWall ? WALL_TOP_Y : 0;
-      vis.group.position.set(u.x + offX, baseY, u.y + offZ);
+      const ux = u.x + offX;
+      const uz = u.y + offZ;
+      vis.group.visible = inView;
+      vis.group.position.set(ux, baseY, uz);
       vis.plane.quaternion.copy(q);
       vis.plane.scale.set(
         scaleMulX * (u.facing >= 0 ? 1 : -1),
@@ -1609,8 +1666,19 @@ export class SiegeRenderer {
       );
       vis.plane.position.y = offY;
 
-      // Real-time 60+ FPS Spine 3.8 skeletal interpolation!
-      vis.spine.update(simDt, u.state, u.attackAnimDuration || 0.65, u.attackCount || 0, u.frozenTimer > 0);
+      // Real-time 60+ FPS Spine 3.8 skeletal interpolation (frustum-culled when far off-screen)!
+      vis.spine.update(
+        simDt,
+        u.state,
+        u.attackAnimDuration || 0.65,
+        u.attackCount || 0,
+        u.frozenTimer > 0,
+        u.skillCount || 0,
+        u.skillAnimDuration || 1.15,
+        inView,
+      );
+      if (!inView) continue;
+
       vis.mat.uniforms.uFlash.value = u.hitFlash > 0 ? 0.78 : 0;
       vis.mat.uniforms.uAlpha.value = u.alive ? 1.0 : Math.max(0, u.dying / 0.9);
       if (u.frozenTimer > 0) vis.mat.uniforms.uTint.value.setRGB(0.55, 0.90, 1.30);
@@ -1628,29 +1696,53 @@ export class SiegeRenderer {
         vis.mat.uniforms.uTint.value.setRGB(1, 1, 1);
       }
 
+      if (shadowCount < maxInst) {
+        this._instPos.set(ux, baseY + 0.03, uz);
+        this._instScale.set(vis.sScale, 1, vis.sScale);
+        this._instMatrix.compose(this._instPos, idQuat, this._instScale);
+        this.unitShadowInst.setMatrixAt(shadowCount++, this._instMatrix);
+      }
+
       vis.selRing.visible = u.alive && sim.selectedUnitIds.has(u.uid);
       if (vis.rarityRing) vis.rarityRing.visible = u.alive;
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));
-      vis.hpBg.visible = u.alive && (u.def.boss || u.def.hero || u.stars >= 5 || ratio < 0.99);
-      if (vis.hpBg.visible) {
-        vis.hpBg.quaternion.copy(q);
-        vis.hpFill.scale.x = Math.max(0.001, ratio);
-        vis.hpFill.position.x = -(1 - ratio) * (vis.hpW - 0.04) * 0.5;
+      const showHp = u.alive && (u.def.boss || u.def.hero || u.stars >= 5 || ratio < 0.99);
+      if (showHp && hpCount < maxInst) {
+        const hy = baseY + vis.hpY;
+        this._instPos.set(ux, hy, uz);
+        this._instScale.set(vis.hpW, 0.12, 1);
+        this._instMatrix.compose(this._instPos, q, this._instScale);
+        this.unitHpBgInst.setMatrixAt(hpCount, this._instMatrix);
+
+        const fillW = Math.max(0.001, (vis.hpW - 0.04) * ratio);
+        const shift = -(1 - ratio) * (vis.hpW - 0.04) * 0.5;
+        this._instPos.set(
+          ux + camRight.x * shift + camFwd.x * 0.01,
+          hy + camRight.y * shift + camFwd.y * 0.01,
+          uz + camRight.z * shift + camFwd.z * 0.01,
+        );
+        this._instScale.set(fillW, 0.08, 1);
+        this._instMatrix.compose(this._instPos, q, this._instScale);
+        this.unitHpFillInst.setMatrixAt(hpCount, this._instMatrix);
+        this.unitHpFillInst.setColorAt(hpCount, vis.hpColor);
+        hpCount++;
       }
       // Back-to-front depth sort for Layer 1 premultiplied Spine meshes.
-      vis.plane.renderOrder = Math.round((u.y + offZ) * 100);
+      vis.plane.renderOrder = Math.round(uz * 100);
     }
+
+    this.unitShadowInst.count = shadowCount;
+    this.unitShadowInst.instanceMatrix.needsUpdate = true;
+    this.unitHpBgInst.count = hpCount;
+    this.unitHpBgInst.instanceMatrix.needsUpdate = true;
+    this.unitHpFillInst.count = hpCount;
+    this.unitHpFillInst.instanceMatrix.needsUpdate = true;
+    if (this.unitHpFillInst.instanceColor) this.unitHpFillInst.instanceColor.needsUpdate = true;
 
     for (const [uid, vis] of this.unitVisuals) {
       if (!active.has(uid)) {
         this.unitGroup.remove(vis.group);
         vis.spine.dispose();
-        vis.selRing.material.dispose();
-        vis.rarityRing?.material.dispose();
-        vis.hpBg.geometry.dispose();
-        vis.hpBg.material.dispose();
-        vis.hpFill.geometry.dispose();
-        vis.hpFill.material.dispose();
         this.unitVisuals.delete(uid);
       }
     }

@@ -96,6 +96,56 @@ function pickAnim(anims, candidates) {
   return null;
 }
 
+function pickSkillSequence(anims, id) {
+  const real = anims.filter(a => a.duration > 0.05).map(a => a.name);
+  const exists = n => real.includes(n);
+  const filterExisting = list => list.filter(exists);
+
+  // Signature Arknights hero & 6★/5★/Boss skill animation mappings
+  const custom = {
+    char_1050_chen3: ['Skill_3_Begin', 'Skill_3_Loop', 'Skill_3_End'],
+    char_1041_angel2: ['Skill_3_Begin', 'Skill_3_Skill', 'Skill_3_End'],
+    char_2025_shu: ['Skill_3_Begin', 'Skill_3_Attack_1', 'Skill_3_End'],
+    char_245_cello: ['Skill_2_Begin', 'Skill_2_Attack', 'Skill_2_End'],
+    char_350_surtr: ['Skill_3_Begin', 'Skill_3_Loop'],
+    char_180_amgoat: ['Skill_Start', 'Skill_Loop'],
+    char_4055_bgsnow: ['Skill_3_Begin', 'Skill_3_Loop', 'Skill_3_End'],
+    char_332_archet: ['Skill_3'],
+    char_367_swllow: ['Skill_2_Begin', 'Skill_2_Loop', 'Skill_2_End'],
+    char_222_bpipe: ['Skill_2_Begin', 'Skill_2_Loop', 'Skill_2_End'],
+    char_496_wildmn: ['Skill_2'],
+    char_420_flamtl: ['Skill_2_Begin', 'Skill_2_Loop', 'Skill_2_End'],
+    char_134_ifrit: ['Skill_2_Begin', 'Skill_2_Loop', 'Skill_2_End'],
+    char_002_amiya: ['Skill_Begin', 'Skill', 'Skill_End'],
+    char_136_hsguma: ['Skill_Begin', 'Skill', 'Skill_End'],
+    char_340_shwaz: ['Skill_Begin', 'Skill_Loop', 'Skill_End'],
+    char_197_poca: ['Skill_Begin', 'Skill_Loop', 'Skill_End'],
+    char_202_demkni: ['Skill_Begin', 'Skill_Loop', 'Skill_End'],
+    char_150_snakek: ['Skill_Begin', 'Skill_Loop', 'Skill_End'],
+    char_220_grani: ['Skill_Begin', 'Skill_Loop', 'Skill_End'],
+    enemy_1505_frstar: ['Skill_1'],
+    enemy_1508_faust: ['Skill_2'],
+    enemy_1506_patrt: ['Skill'],
+    enemy_1515_bsnake: ['Skill_3'],
+  };
+  if (custom[id]) {
+    const seq = filterExisting(custom[id]);
+    if (seq.length) return seq;
+  }
+  for (const prefix of ['Skill_3', 'Skill_2', 'Skill_1', 'Skill']) {
+    if (exists(prefix)) {
+      const seq = filterExisting([`${prefix}_Begin`, prefix, `${prefix}_End`]);
+      if (seq.length) return seq;
+    }
+    const loop = [`${prefix}_Loop`, `${prefix}_Attack`, `${prefix}_Skill`].find(exists);
+    if (loop) {
+      return filterExisting([`${prefix}_Begin`, `${prefix}_Start`, loop, `${prefix}_End`]);
+    }
+  }
+  const fallback = real.find(n => /^skill/i.test(n) && !/idle|down/i.test(n));
+  return fallback ? [fallback] : null;
+}
+
 function measureModel(model, animName, portraitSize = 0) {
   const sk = new spine.Skeleton(model.data);
   if (model.data.defaultSkin) sk.setSkin(model.data.defaultSkin);
@@ -205,6 +255,11 @@ window.packUnit = async function(job) {
       attack: { model: 'front', anim: attackAnim, duration: durOf(front, attackAnim), loop: false },
     };
     if (dieAnim) clips.die = { model: 'front', anim: dieAnim, duration: durOf(front, dieAnim), loop: false };
+    const skillSeq = pickSkillSequence(fAnims, job.id);
+    if (skillSeq?.length) {
+      const totalDur = +skillSeq.reduce((s, n) => s + durOf(front, n), 0).toFixed(3);
+      clips.skill = { model: 'front', anim: skillSeq[0], anims: skillSeq, duration: totalDur, loop: false };
+    }
 
     const frontMetrics = await measureModel(front, idleAnim, job.wantPortrait ? 112 : 0);
     const buildMetrics = (moveModelKey === 'build' && build)

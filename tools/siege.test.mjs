@@ -202,7 +202,7 @@ test('operator signature talents, boss intel, floating popups, and retreat work 
   assert(e1.poisonTimer > 0 || e2.poisonTimer > 0 || !e1.alive || !e2.alive, 'Blue Poison should poison enemies');
   assert(sim.floatTexts.length > 0, 'Combat hits should emit floating damage popups');
 
-  // SilverAsh procs Truesilver Slash callout on 4th strike
+  // SilverAsh procs Truesilver Slash callout & Spine skill state on 4th strike
   const saRes = sim.recruitUnit('melan', { preferredOpId: 'char_172_svrash' });
   assert.equal(saRes.ok, true);
   const sa = saRes.unit;
@@ -211,6 +211,15 @@ test('operator signature talents, boss intel, floating popups, and retreat work 
   sim.spawnEnemy('shield', sa.x - 1.2, sa.y, 1);
   sim.update(0.05);
   assert(sim.floatTexts.some(ft => ft.kind === 'skill' && ft.text.includes('真银斩')), 'SilverAsh should proc Truesilver Slash');
+  assert.equal(sa.state, 'skill', 'SilverAsh should enter Spine skill animation state on proc');
+  assert(sa.skillCount >= 1);
+
+  // Commander Chen active hero skill triggers Spine skill animation state
+  const chen = sim.units.find(u => u.camp === 1 && u.type === 'chen');
+  const heroRes = sim.triggerHeroSkill();
+  assert.equal(heroRes.ok, true);
+  assert.equal(chen.state, 'skill', 'Chen active skill should trigger Spine skill state');
+  assert(chen.skillCount >= 1);
 
   // Retreating a recruited operator refunds 50% LMD and returns them to the available pool
   const goldBefore = sim.gold;
@@ -315,7 +324,7 @@ test('ranged splash impacts track live target position and structures cannot bui
   const blocked = sim.buildStructure('wall_wood', gx, gy);
   assert.equal(blocked.ok, false, 'must reject placing wall directly onto an occupied ground tile');
 
-  // Verify every packed Spine unit has valid skel/atlas/webp assets on disk.
+  // Verify every packed Spine unit has valid skel/atlas/webp assets on disk, and signature units have skill clips.
   const catalog = JSON.parse(readFileSync('public/assets/siege/catalog.json', 'utf8'));
   for (const [id, entry] of Object.entries(catalog.units)) {
     for (const part of [entry.front, entry.build].filter(Boolean)) {
@@ -324,5 +333,9 @@ test('ranged splash impacts track live target position and structures cannot bui
       assert(existsSync(`public/assets/siege/${part.image}`), `missing ${part.image} for ${id}`);
       assert(part.bodyHeight > 20, `invalid bodyHeight for ${id}`);
     }
+  }
+  for (const id of ['char_1050_chen3', 'char_1041_angel2', 'char_2025_shu', 'char_245_cello', 'char_172_svrash', 'char_350_surtr', 'char_180_amgoat', 'enemy_1505_frstar', 'enemy_1515_bsnake']) {
+    const sk = catalog.units[id]?.clips?.skill;
+    assert(sk && sk.anims?.length > 0 && sk.duration > 0.05, `${id} should have a Spine skill clip`);
   }
 });
