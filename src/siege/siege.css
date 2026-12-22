@@ -380,10 +380,44 @@ button.amber {
 .cmd-sq.repair { border-bottom: 2px solid var(--ak-blue-bright); }
 .cmd-sq.keep-up { border-bottom: 2px solid var(--ak-yellow); width: 100px; flex-direction: row; gap: 5px; height: 32px; }
 
+.squad-row {
+  gap: 4px;
+}
+
+.squad-pill {
+  height: 26px;
+  min-width: 48px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(16, 19, 24, 0.92);
+  border: 1px solid var(--ak-border);
+  border-bottom: 2px solid var(--ak-blue);
+  font-size: 10px;
+  font-weight: 800;
+  color: #dce3ed;
+  white-space: nowrap;
+}
+
+.squad-pill .ak-ico {
+  width: 12px;
+  height: 12px;
+}
+
+button.squad-pill.active,
+button.squad-pill.active:hover {
+  background: var(--ak-blue);
+  border-color: var(--ak-blue-bright);
+  border-bottom-color: var(--ak-yellow);
+  color: #ffffff;
+}
+
 .op-inspect {
   position: fixed;
   left: 12px;
-  bottom: 112px;
+  bottom: 142px;
   width: 276px;
   padding: 9px 11px;
   background: rgba(14, 17, 22, 0.95);
@@ -410,6 +444,31 @@ button.amber {
 .op-inspect-talent strong { color: #ffe27a; }
 .op-inspect-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .op-inspect-actions button { padding: 4px 9px; font-size: 11px; }
+.op-inspect-actions button.active { background: var(--ak-blue); border-color: var(--ak-blue-bright); color: #ffffff; }
+
+.op-squad-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.op-chip {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: rgba(8, 10, 14, 0.8);
+  border: 1px solid rgba(52, 200, 255, 0.45);
+  overflow: hidden;
+  clip-path: none;
+}
+
+.op-chip-more {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ak-blue-bright);
+  padding: 0 4px;
+}
 
 /* ==================== 4. BOTTOM-RIGHT ARKNIGHTS SKILL & WAVE CLUSTER ==================== */
 .skill-cluster {
@@ -841,7 +900,7 @@ button.star-pill.st-6.active { background: #7a340c; border-color: #ff7d26; color
   .dock-wrap { width: calc(100vw - 12px); left: 6px; right: 6px; max-width: none; margin: 0; }
   .cmd-cluster { left: 6px; bottom: 132px; }
   .skill-cluster { right: 6px; bottom: 132px; }
-  .op-inspect { left: 6px; bottom: 224px; width: min(260px, calc(100vw - 12px)); }
+  .op-inspect { left: 6px; bottom: 254px; width: min(260px, calc(100vw - 12px)); }
 }
 
 @media (max-width: 640px) {
@@ -857,12 +916,13 @@ button.star-pill.st-6.active { background: #7a340c; border-color: #ff7d26; color
   .cmd-cluster { bottom: 130px; }
   .cmd-sq { width: 40px; height: 38px; font-size: 9px; }
   .cmd-sq.keep-up { width: 84px; height: 28px; font-size: 9px; }
+  .squad-pill { height: 24px; min-width: 40px; padding: 0 5px; font-size: 9px; }
   .skill-cluster { bottom: 130px; }
   .skill-row-tiles { gap: 3px; }
   .wave-cta { padding: 7px 12px; font-size: 12px; }
   .sk-tile { width: 42px; height: 42px; }
   .sk-tile .ak-ico { width: 14px; height: 14px; }
-  .op-inspect { bottom: 214px; }
+  .op-inspect { bottom: 242px; }
 
   .dock-tab { padding: 4px 9px; font-size: 11px; }
   .star-pill { padding: 2px 6px; font-size: 9px; }

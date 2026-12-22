@@ -339,3 +339,58 @@ test('ranged splash impacts track live target position and structures cannot bui
     assert(sk && sk.anims?.length > 0 && sk.duration > 0.05, `${id} should have a Spine skill clip`);
   }
 });
+
+test('operator selection strictly controls selected unit(s) without hijacking unselected squad', () => {
+  const sim = new SiegeSimulation(0, { ...defaultSave(), unlockedLevel: 7 });
+  sim.gold = 9999;
+  const fang = sim.recruitUnit('fang').unit;
+  const melan = sim.recruitUnit('melan').unit;
+  const archerExtra = sim.recruitUnit('kroos').unit;
+  const chen = sim.units.find(u => u.camp === 1 && u.type === 'chen');
+  assert(chen && fang && melan && archerExtra);
+
+  // 1. With no unit selected, orderMove must NOT hijack all melee or all ranged operators!
+  sim.selectedUnitIds.clear();
+  assert.equal(sim.orderMove(16, 8.5), 0, 'empty selection must not move unselected melee squad');
+  assert.equal(sim.lastOrderReason, 'no_selection');
+  assert.equal(sim.orderMove(21.5, 5.5), 0, 'empty selection must not pull unselected ranged operators off walls');
+  assert.equal(sim.lastOrderReason, 'no_selection');
+
+  // 2. Selecting 1 operator moves ONLY that 1 operator; unselected allies keep their post.
+  const fangStartX = fang.x, fangStartY = fang.y;
+  sim.selectedUnitIds.add(chen.uid);
+  assert.equal(sim.orderMove(16, 8.5), 1);
+  assert.equal(fang.x, fangStartX);
+  assert.equal(fang.y, fangStartY);
+  assert.equal(fang.path, null);
+
+  // 3. If the sole selected operator dies, selection empties cleanly and next orderMove moves 0 units (never hijacks squad!).
+  sim._killUnit(chen);
+  assert.equal(sim.selectedUnitIds.size, 0);
+  assert.equal(sim.orderMove(15, 8.5), 0, 'after selected unit dies, clicks must not suddenly command entire squad');
+
+  // 4. Multi-selecting 2 melee operators moves both of them together; unselected melee stays put.
+  const extraGuard = sim.recruitUnit('melan').unit;
+  sim.selectedUnitIds.add(fang.uid);
+  sim.selectedUnitIds.add(melan.uid);
+  assert.equal(sim.orderMove(17, 8.5), 2);
+  assert(fang.path && melan.path, 'both selected melee operators should receive paths');
+  assert.equal(extraGuard.path, null, 'unselected melee operator must remain undisturbed');
+
+  // 5. Multi-selecting multiple ranged operators onto a wall spreads them across distinct connected wall tiles.
+  const archers = sim.units.filter(u => u.alive && u.camp === 1 && u.def.canClimbWall);
+  assert(archers.length >= 3);
+  sim.selectedUnitIds.clear();
+  archers.forEach(u => sim.selectedUnitIds.add(u.uid));
+  assert.equal(sim.orderMove(21.5, 6.5), archers.length);
+  const wallTargets = new Set(archers.map(u => `${u.orderX},${u.orderY}`));
+  assert(wallTargets.size >= 3, `ranged squad should spread along wall tiles instead of stacking (got ${wallTargets.size})`);
+
+  // 6. commandSortie respects active melee selection when present, and falls back to all melee when empty.
+  sim.startNextWave();
+  sim.selectedUnitIds.clear();
+  sim.selectedUnitIds.add(fang.uid);
+  assert.equal(sim.commandSortie(), 1, 'sortie with 1 selected melee operator should only sortie that operator');
+  sim.selectedUnitIds.clear();
+  assert(sim.commandSortie() >= 2, 'sortie with empty selection should sortie all melee operators');
+});

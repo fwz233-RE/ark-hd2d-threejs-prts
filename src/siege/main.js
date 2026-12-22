@@ -17,6 +17,8 @@ const view = new SiegeRenderer(canvasRoot);
 let activeTab = 'troop'; // 'troop' | 'fort' | 'tower'
 let selectedTool = null; // structure id or 'demolish' or null (command/rally)
 let selectedStarTier = null; // null (random all stars) | 3 | 4 | 5 | 6
+let boxSelectMode = false; // 1-tap marquee drag-select toggle (touch & mouse)
+let multiSelectMode = false; // additive tap-to-toggle operator selection
 let speedMult = 1;
 let paused = false;
 let modal = 'campaign'; // null | 'campaign' | 'armory' | 'result'
@@ -56,6 +58,9 @@ async function startOperation(levelIndex, showBriefing = true) {
   view.panZ = 9.0;
   view.zoom = 1.0;
   selectedTool = null;
+  boxSelectMode = false;
+  multiSelectMode = false;
+  view.setSelectionBox(null);
   view.setGhost(null, null, null, false);
   paused = false;
   modal = null;
@@ -127,6 +132,7 @@ const ICONS = {
   repair: '<svg class="ak-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10.5 2.5a3.5 3.5 0 0 0-4.2 4.5L2.5 10.8 5.2 13.5 9 9.7a3.5 3.5 0 0 0 4.5-4.2l-2 2-1.8-1.8 2-2z"/></svg>',
   up: '<svg class="ak-ico" viewBox="0 0 16 16" fill="currentColor"><polygon points="8,2 14,8 10.5,8 10.5,14 5.5,14 5.5,8 2,8"/></svg>',
   cam: '<svg class="ak-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="4.5"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>',
+  box: '<svg class="ak-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg>',
 };
 
 // High-contrast recognizable architectural silhouettes for every buildable card (no text walls!).
@@ -173,9 +179,27 @@ function renderUI(force = false) {
   const activeOpCount = sim.getActiveOperatorIds().size;
   const activeBoss = sim.getActiveBoss();
   const bossPct = activeBoss ? Math.max(0, Math.round(activeBoss.hp / activeBoss.maxHp * 100)) : -1;
-  const selUid = sim.selectedUnitIds.size === 1 ? [...sim.selectedUnitIds][0] : 0;
-  const selUnit = selUid ? sim.units.find(u => u.uid === selUid && u.alive && u.camp === 1) : null;
+  // Prune any dead/missing IDs from selection before computing HUD state.
+  for (const uid of [...sim.selectedUnitIds]) {
+    if (!sim.units.some(u => u.uid === uid && u.alive && u.camp === 1)) {
+      sim.selectedUnitIds.delete(uid);
+    }
+  }
+  if (sim.selectedUnitIds.size === 0 && multiSelectMode) multiSelectMode = false;
+
+  const selUnits = sim.units.filter(u => u.alive && u.camp === 1 && sim.selectedUnitIds.has(u.uid));
+  const selUnit = selUnits.length === 1 ? selUnits[0] : null;
   const selHpPct = selUnit ? Math.max(0, Math.round(selUnit.hp / selUnit.maxHp * 100)) : -1;
+  const selKey = selUnits.map(u => u.uid).sort((a, b) => a - b).join(',');
+  const meleeAllies = sim.units.filter(u => u.alive && u.camp === 1 && !u.def.ranged);
+  const rangedAllies = sim.units.filter(u => u.alive && u.camp === 1 && u.def.ranged);
+  const allMeleeSelected = meleeAllies.length > 0
+    && selUnits.length === meleeAllies.length
+    && meleeAllies.every(u => sim.selectedUnitIds.has(u.uid));
+  const allRangedSelected = rangedAllies.length > 0
+    && selUnits.length === rangedAllies.length
+    && rangedAllies.every(u => sim.selectedUnitIds.has(u.uid));
+
   const gatesOpen = sim.grid.structures.some(s => s.alive && s.def.isGate && s.gateOpen);
   const digest = [
     sim.level.id, sim.phase, sim.waveIndex, sim.gold, sim.getPopUsed(), sim.getPopCap(),
@@ -183,7 +207,8 @@ function renderUI(force = false) {
     Math.ceil(sim.magicCds.cure), Math.ceil(sim.magicCds.ice), Math.ceil(sim.magicCds.fire),
     sim.hasMagicTower(), sim.getRepairCost(), activeTab, selectedTool, selectedStarTier, speedMult, paused,
     modal, sim.activeDialog?.text || '', save.metaGold, save.unlockedLevel, Boolean(view.spriteBank.catalog),
-    activeBoss?.uid || 0, bossPct, selUnit?.uid || 0, selHpPct, selUnit?.attackCount || 0,
+    activeBoss?.uid || 0, bossPct, selKey, selHpPct, selUnit?.attackCount || 0,
+    boxSelectMode, multiSelectMode, meleeAllies.length, rangedAllies.length,
   ].join('|');
   if (!force && digest === lastUiDigest) return;
   lastUiDigest = digest;
@@ -320,8 +345,33 @@ function renderUI(force = false) {
         </div>
         ${t ? `<div class="op-inspect-talent"><strong>天赋 · ${t.name}${chargeText}</strong>：${t.desc}</div>` : ''}
         <div class="op-inspect-actions">
-          ${!selUnit.def.hero ? `<button class="danger" data-retreat-uid="${selUnit.uid}">撤退 (+${refund} LMD)</button>` : '<span class="tool-meta">核心指挥官 · 点战场调防</span>'}
-          <button data-act="clear_select">✕ 关闭</button>
+          ${!selUnit.def.hero ? `<button class="danger" data-retreat-uid="${selUnit.uid}">撤退 (+${refund})</button>` : '<span class="tool-meta">单人指挥中</span>'}
+          <div style="display:flex;gap:4px;">
+            <button class="${multiSelectMode ? 'active' : ''}" data-act="toggle_multi" title="开启后点击其他干员可增减编队（电脑也可按住 Shift 点击）">${multiSelectMode ? '✓ 多选' : '+ 多选'}</button>
+            <button data-act="clear_select">✕ 取消</button>
+          </div>
+        </div>
+      </div>
+    `;
+  })() : selUnits.length > 1 ? (() => {
+    const mCount = selUnits.filter(u => !u.def.ranged).length;
+    const rCount = selUnits.length - mCount;
+    const chips = selUnits.slice(0, 6).map(u => `
+      <button class="op-chip" data-focus-uid="${u.uid}" title="点击单独指挥 ${u.opName || u.def.name}">
+        <div class="op-thumb-sprite" style="${opThumbStyle(u.spriteId)}"></div>
+      </button>
+    `).join('');
+    const extra = selUnits.length > 6 ? `<span class="op-chip-more">+${selUnits.length - 6}</span>` : '';
+    return `
+      <div class="op-inspect">
+        <div class="op-inspect-name-row" style="justify-content:space-between;">
+          <span class="op-inspect-name">已选编队 · ${selUnits.length} 名干员</span>
+          <span class="op-inspect-title">近战 ${mCount} · 远程 ${rCount}</span>
+        </div>
+        <div class="op-squad-chips">${chips}${extra}</div>
+        <div class="op-inspect-actions">
+          <button class="${multiSelectMode ? 'active' : ''}" data-act="toggle_multi" title="开启后点击干员可增减编队">${multiSelectMode ? '✓ 多选中' : '+ 增减'}</button>
+          <button data-act="clear_select">✕ 取消全选</button>
         </div>
       </div>
     `;
@@ -493,9 +543,14 @@ function renderUI(force = false) {
             ${keepUpgradeCost > 0 ? `<button class="cmd-sq keep-up" data-act="upgrade_keep" title="升级指挥舰桥（提高耐久、人口与高星招募率）" ${sim.gold < keepUpgradeCost ? 'disabled' : ''}>${ICONS.up}<span>舰桥Lv.${(sim.keep?.level || 1) + 1} · ${keepUpgradeCost}</span></button>` : ''}
           </div>
         ` : ''}
+        <div class="cmd-row squad-row">
+          <button class="squad-pill ${boxSelectMode ? 'active' : ''}" data-act="box_mode" title="在战场拖拽框选多名干员（电脑也可按住 Shift 左键拖拽）">${ICONS.box}<span>框选</span></button>
+          <button class="squad-pill ${allMeleeSelected ? 'active' : ''}" data-act="sel_melee" title="一键全选/取消全部地面近战干员" ${meleeAllies.length === 0 ? 'disabled' : ''}><span>近战 ${meleeAllies.length}</span></button>
+          <button class="squad-pill ${allRangedSelected ? 'active' : ''}" data-act="sel_ranged" title="一键全选/取消全部远程高台干员" ${rangedAllies.length === 0 ? 'disabled' : ''}><span>远程 ${rangedAllies.length}</span></button>
+        </div>
         <div class="cmd-row">
-          <button class="cmd-sq sortie" data-act="sortie" title="近战与陈经城门出城切炮兵/拆营帐">${ICONS.sortie}<span>出击</span></button>
-          <button class="cmd-sq retreat" data-act="retreat" title="召回城外近战回防">${ICONS.retreat}<span>回防</span></button>
+          <button class="cmd-sq sortie" data-act="sortie" title="命令已选近战（未选时为全体近战）经城门出击">${ICONS.sortie}<span>出击</span></button>
+          <button class="cmd-sq retreat" data-act="retreat" title="命令已选地面干员（未选时为全体地面）回防城内">${ICONS.retreat}<span>回防</span></button>
           <button class="cmd-sq gate ${gatesOpen ? '' : 'danger'}" data-act="gate" title="开关要塞城门（当前：${gatesOpen ? '已开启' : '已关闭'}）">${ICONS.gate}<span>${gatesOpen ? '门·开' : '门·关'}</span></button>
         </div>
       </div>
@@ -588,8 +643,22 @@ uiRoot.addEventListener('click', e => {
     const nextTool = btn.dataset.tool || null;
     // Toggle off if clicking the already-active build tool; cleanly close unit inspect when entering build mode!
     selectedTool = (selectedTool === nextTool) ? null : nextTool;
-    if (selectedTool) sim.selectedUnitIds.clear();
-    else view.setGhost(null, null, null, false);
+    boxSelectMode = false;
+    view.setSelectionBox(null);
+    if (selectedTool) {
+      sim.selectedUnitIds.clear();
+      multiSelectMode = false;
+    } else {
+      view.setGhost(null, null, null, false);
+    }
+    renderUI(true);
+    return;
+  }
+  if (btn.dataset.focusUid) {
+    const uid = Number(btn.dataset.focusUid);
+    sim.selectedUnitIds.clear();
+    sim.selectedUnitIds.add(uid);
+    multiSelectMode = false;
     renderUI(true);
     return;
   }
@@ -626,6 +695,8 @@ uiRoot.addEventListener('click', e => {
     modal = btn.dataset.modal || null;
     if (modal) {
       selectedTool = null;
+      boxSelectMode = false;
+      view.setSelectionBox(null);
       view.setGhost(null, null, null, false);
     }
     renderUI(true);
@@ -733,8 +804,57 @@ uiRoot.addEventListener('click', e => {
       break;
     case 'clear_select':
       sim.selectedUnitIds.clear();
+      multiSelectMode = false;
+      boxSelectMode = false;
+      view.setSelectionBox(null);
       renderUI(true);
       break;
+    case 'toggle_multi':
+      multiSelectMode = !multiSelectMode;
+      if (multiSelectMode) showToast('多选已开启：点击其他干员可加入或移出当前编队');
+      renderUI(true);
+      break;
+    case 'box_mode':
+      boxSelectMode = !boxSelectMode;
+      if (boxSelectMode) {
+        selectedTool = null;
+        view.setGhost(null, null, null, false);
+        showToast('框选模式：在战场上拖拽框选多名干员');
+      } else {
+        view.setSelectionBox(null);
+      }
+      renderUI(true);
+      break;
+    case 'sel_melee': {
+      const melee = sim.units.filter(u => u.alive && u.camp === 1 && !u.def.ranged);
+      const alreadyAll = melee.length > 0
+        && sim.selectedUnitIds.size === melee.length
+        && melee.every(u => sim.selectedUnitIds.has(u.uid));
+      sim.selectedUnitIds.clear();
+      multiSelectMode = false;
+      boxSelectMode = false;
+      if (!alreadyAll) {
+        melee.forEach(u => sim.selectedUnitIds.add(u.uid));
+        showToast(`已选中全部 ${melee.length} 名近战干员`);
+      }
+      renderUI(true);
+      break;
+    }
+    case 'sel_ranged': {
+      const ranged = sim.units.filter(u => u.alive && u.camp === 1 && u.def.ranged);
+      const alreadyAll = ranged.length > 0
+        && sim.selectedUnitIds.size === ranged.length
+        && ranged.every(u => sim.selectedUnitIds.has(u.uid));
+      sim.selectedUnitIds.clear();
+      multiSelectMode = false;
+      boxSelectMode = false;
+      if (!alreadyAll) {
+        ranged.forEach(u => sim.selectedUnitIds.add(u.uid));
+        showToast(`已选中全部 ${ranged.length} 名远程干员`);
+      }
+      renderUI(true);
+      break;
+    }
     case 'unlock_all':
       save.unlockedLevel = CAMPAIGN_LEVELS.length;
       saveProgress(save);
@@ -750,8 +870,9 @@ uiRoot.addEventListener('click', e => {
 const canvas = view.renderer.domElement;
 const activePointers = new Map();
 let dragging = false;
-let dragMode = null; // 'pan' | 'paint' | 'pinch'
+let dragMode = null; // 'pan' | 'paint' | 'pinch' | 'box'
 let lastDrag = { x: 0, y: 0 };
+let boxStart = { x: 0, y: 0 };
 let movedDist = 0;
 let lastPaintedKey = '';
 let pinchStartDist = 0;
@@ -801,6 +922,7 @@ canvas.addEventListener('pointerdown', e => {
     dragMode = 'pinch';
     dragging = true;
     movedDist = 999; // Never trigger tap/build on pinch release
+    view.setSelectionBox(null);
     return;
   }
   if (activePointers.size > 2) return;
@@ -809,8 +931,10 @@ canvas.addEventListener('pointerdown', e => {
   movedDist = 0;
   lastPaintedKey = '';
   lastDrag = { x: e.clientX, y: e.clientY };
+  boxStart = { x: e.clientX, y: e.clientY };
   const isPaintable = selectedTool && (selectedTool === 'demolish' || ['wall_wood', 'wall_stone', 'fence', 'pitch', 'pit'].includes(selectedTool));
-  dragMode = (e.button === 2 || e.button === 1 || !isPaintable) ? 'pan' : 'paint';
+  const wantsBox = !selectedTool && (e.pointerType !== 'mouse' || e.button === 0) && (boxSelectMode || e.shiftKey);
+  dragMode = (e.button === 2 || e.button === 1) ? 'pan' : isPaintable ? 'paint' : wantsBox ? 'box' : 'pan';
   if (dragMode === 'paint') tryApplyToolAt(e.clientX, e.clientY);
 });
 
@@ -836,6 +960,8 @@ canvas.addEventListener('pointermove', e => {
       view.panBy(-dx * scale, -dy * scale);
     } else if (dragMode === 'paint') {
       tryApplyToolAt(e.clientX, e.clientY);
+    } else if (dragMode === 'box' && movedDist >= 8) {
+      view.setSelectionBox(boxStart.x, boxStart.y, e.clientX, e.clientY);
     }
   }
   if (selectedTool && selectedTool !== 'demolish') {
@@ -861,44 +987,106 @@ function releasePointer(e) {
     return;
   }
   if (!dragging) return;
+  const endedMode = dragMode;
   dragging = false;
-  if (movedDist < 15 && sim && !modal && (e.pointerType !== 'mouse' || e.button === 0) && dragMode !== 'pinch') {
-    if (selectedTool && dragMode !== 'paint') {
+  view.setSelectionBox(null);
+
+  if (!sim || modal || endedMode === 'pinch') return;
+
+  // Completed a tactical box-selection drag!
+  if (endedMode === 'box' && movedDist >= 12) {
+    const boxed = view.pickUnitsInScreenRect(sim, boxStart.x, boxStart.y, e.clientX, e.clientY, 1);
+    boxSelectMode = false;
+    if (!e.shiftKey && !multiSelectMode) sim.selectedUnitIds.clear();
+    boxed.forEach(u => sim.selectedUnitIds.add(u.uid));
+    renderUI(true);
+    showToast(boxed.length > 0 ? `已框选 ${boxed.length} 名干员` : '框选区域内没有友方干员');
+    return;
+  }
+
+  // Right-click tap cancels active tool, box mode, or unit selection!
+  if (e.pointerType === 'mouse' && e.button === 2 && movedDist < 15) {
+    if (selectedTool) {
+      selectedTool = null;
+      view.setGhost(null, null, null, false);
+      renderUI(true);
+    } else if (boxSelectMode) {
+      boxSelectMode = false;
+      renderUI(true);
+    } else if (sim.selectedUnitIds.size > 0) {
+      sim.selectedUnitIds.clear();
+      multiSelectMode = false;
+      renderUI(true);
+    }
+    return;
+  }
+
+  if (movedDist < 15 && (e.pointerType !== 'mouse' || e.button === 0)) {
+    if (selectedTool && endedMode !== 'paint') {
       tryApplyToolAt(e.clientX, e.clientY);
     } else if (!selectedTool) {
-      // Command mode: respect ground-only selection so tapping near/on the gate never hijacks to wall-top!
+      if (boxSelectMode) boxSelectMode = false;
       const selUnits = sim.units.filter(u => u.alive && u.camp === 1 && sim.selectedUnitIds.has(u.uid));
-      const groundOnlySel = selUnits.length > 0 && !selUnits.some(u => u.def.canClimbWall);
-      const wallHit = view.screenToGrid(e.clientX, e.clientY, true);
+      const additive = Boolean(e.shiftKey || multiSelectMode);
+
+      // Accurate 3D screen-space character picking (hits head, torso, and feet cleanly!).
+      const allyHit = view.pickUnitAtScreen(sim, e.clientX, e.clientY, 1, 10);
+      const enemyHit = view.pickUnitAtScreen(sim, e.clientX, e.clientY, 2, 8);
       const groundHit = view.screenToGrid(e.clientX, e.clientY, false);
-      const wallCell = wallHit ? sim.grid.cellAt(Math.floor(wallHit.x), Math.floor(wallHit.y)) : null;
-      const isWallTopHit = Boolean(wallHit && sim.grid.isWallTop(Math.floor(wallHit.x), Math.floor(wallHit.y)));
-      const hitWall = !groundOnlySel && isWallTopHit && (selUnits.length > 0 || !wallCell?.def?.isGate);
-      const target = hitWall ? wallHit : groundHit;
-      if (target) {
-        // Check if clicking directly on an allied unit (tight radius when a unit is already selected
-        // so friendly defenders near the gate never steal move-through-gate orders!).
-        const pickR = selUnits.length > 0 ? 0.48 : 0.78;
-        const pickedWall = wallHit && sim.units.find(u => u.alive && u.camp === 1 && u.onWall && Math.hypot(u.x - wallHit.x, u.y - wallHit.y) < pickR);
-        const pickedGround = groundHit && sim.units.find(u => u.alive && u.camp === 1 && !u.onWall && Math.hypot(u.x - groundHit.x, u.y - groundHit.y) < pickR);
-        const picked = pickedWall || pickedGround;
-        if (picked && !sim.selectedUnitIds.has(picked.uid)) {
+      const gCell = groundHit ? sim.grid.cellAt(Math.floor(groundHit.x), Math.floor(groundHit.y)) : null;
+      const hitEnemyStruct = Boolean(gCell && gCell.alive && gCell.camp === 2);
+
+      // Prefer attack order if units are already selected and the tap lands squarely on an enemy/tent!
+      const preferAttackOrder = selUnits.length > 0 && !additive
+        && (hitEnemyStruct || (enemyHit && (!allyHit || enemyHit.score + 0.12 < allyHit.score)));
+
+      if (allyHit && !preferAttackOrder) {
+        const uid = allyHit.unit.uid;
+        if (additive) {
+          if (sim.selectedUnitIds.has(uid)) sim.selectedUnitIds.delete(uid);
+          else sim.selectedUnitIds.add(uid);
+        } else if (selUnits.length === 1 && sim.selectedUnitIds.has(uid)) {
+          // Tapping the sole selected operator again cleanly deselects them!
           sim.selectedUnitIds.clear();
-          sim.selectedUnitIds.add(picked.uid);
-          renderUI(true);
+          multiSelectMode = false;
         } else {
-          const n = sim.orderMove(target.x, target.y, { forceGround: groundOnlySel });
-          if (n < 0) {
-            showToast('备战阶段仅可在防线与沥青区布防，开战后方可出击敌营！');
-          } else if (n > 0) {
-            const actualWall = hitWall && (!selUnits.length || selUnits.some(u => u.def.canClimbWall));
-            view.showRally(target.x, target.y, actualWall);
-            showToast(actualWall ? `${n} 名远程干员登上城墙调防` : `${n} 名干员向目标位置推进`);
-          } else if (sim.lastOrderReason === 'gate_closed') {
-            showToast('城门已关闭，请先点击左下角【门·关】开启通道！');
-          } else {
-            showToast('目标区域无法通行，请检查城门或周围建筑');
-          }
+          sim.selectedUnitIds.clear();
+          sim.selectedUnitIds.add(uid);
+        }
+        renderUI(true);
+        return;
+      }
+
+      if (selUnits.length === 0) {
+        renderUI(true);
+        showToast('请先点击选择干员，或用左下角【框选 / 近战 / 远程】编队');
+        return;
+      }
+
+      // Issue move / attack order strictly to the currently selected operator(s)!
+      const groundOnlySel = !selUnits.some(u => u.def.canClimbWall);
+      const wallHit = view.screenToGrid(e.clientX, e.clientY, true);
+      const isWallTopHit = Boolean(wallHit && sim.grid.isWallTop(Math.floor(wallHit.x), Math.floor(wallHit.y)));
+      const hitWall = !groundOnlySel && isWallTopHit && !enemyHit && !hitEnemyStruct;
+      const target = hitWall
+        ? wallHit
+        : enemyHit
+          ? { x: enemyHit.unit.x, y: enemyHit.unit.y }
+          : groundHit;
+      if (target) {
+        const n = sim.orderMove(target.x, target.y, { forceGround: groundOnlySel });
+        if (n < 0) {
+          showToast('备战阶段仅可在防线与沥青区布防，开战后方可出击敌营！');
+        } else if (n > 0) {
+          const actualWall = hitWall && selUnits.some(u => u.def.canClimbWall);
+          view.showRally(target.x, target.y, actualWall);
+          showToast(actualWall
+            ? `${n} 名远程干员登上城墙调防`
+            : `${n} 名干员向目标位置推进`);
+        } else if (sim.lastOrderReason === 'gate_closed') {
+          showToast('城门已关闭，请先点击左下角【门·关】开启通道！');
+        } else {
+          showToast('目标区域无法通行，请检查城门或周围建筑');
         }
       }
     }
@@ -910,7 +1098,6 @@ canvas.addEventListener('pointercancel', releasePointer);
 
 canvas.addEventListener('contextmenu', e => {
   e.preventDefault();
-  if (selectedTool) { selectedTool = null; view.setGhost(null, null, null, false); renderUI(true); }
 });
 
 canvas.addEventListener('wheel', e => {
@@ -926,6 +1113,12 @@ addEventListener('keydown', e => {
     } else if (selectedTool) {
       selectedTool = null;
       view.setGhost(null, null, null, false);
+      renderUI(true);
+    } else if (boxSelectMode || sim?.selectedUnitIds.size > 0) {
+      boxSelectMode = false;
+      multiSelectMode = false;
+      view.setSelectionBox(null);
+      sim?.selectedUnitIds.clear();
       renderUI(true);
     }
   } else if (modal) {

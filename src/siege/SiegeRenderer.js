@@ -1958,6 +1958,91 @@ export class SiegeRenderer {
     this.rallyRing.visible = true;
   }
 
+  setSelectionBox(x0 = null, y0 = null, x1 = null, y1 = null) {
+    if (x0 === null || y0 === null || x1 === null || y1 === null) {
+      this.selectionBox = null;
+      return;
+    }
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.selectionBox = {
+      x0: x0 - rect.left,
+      y0: y0 - rect.top,
+      x1: x1 - rect.left,
+      y1: y1 - rect.top,
+    };
+  }
+
+  // Screen-space 3D billboard hit-test so tapping a character's head, torso, or feet
+  // reliably picks that exact character despite the ~38° HD-2D camera tilt!
+  pickUnitAtScreen(sim, clientX, clientY, camp = 1, padPx = 10) {
+    if (!sim) return null;
+    this.updateCamera();
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+
+    let best = null;
+    let bestScore = Infinity;
+    for (const u of sim.units) {
+      if (!u.alive || u.camp !== camp) continue;
+      const baseY = u.onWall ? WALL_TOP_Y : 0;
+      const wh = u.def.worldHeight || 1.55;
+
+      this._projVec.set(u.x, baseY, u.y).project(this.camera);
+      if (this._projVec.z > 1) continue;
+      const footX = rect.left + (this._projVec.x * 0.5 + 0.5) * rect.width;
+      const footY = rect.top + (-this._projVec.y * 0.5 + 0.5) * rect.height;
+
+      this._projVec.set(u.x, baseY + wh, u.y).project(this.camera);
+      const headX = rect.left + (this._projVec.x * 0.5 + 0.5) * rect.width;
+      const headY = rect.top + (-this._projVec.y * 0.5 + 0.5) * rect.height;
+
+      const hPx = Math.max(24, footY - headY);
+      const cx = (footX + headX) * 0.5;
+      const halfW = Math.max(16, hPx * 0.34) + padPx;
+      const topY = headY - padPx * 0.5;
+      const botY = footY + padPx * 0.7;
+
+      if (clientX < cx - halfW || clientX > cx + halfW || clientY < topY || clientY > botY) continue;
+
+      const centerY = headY + hPx * 0.54;
+      const nx = (clientX - cx) / halfW;
+      const ny = (clientY - centerY) / (hPx * 0.54 + padPx);
+      // Slight tie-breaker favoring units closer to the camera (larger u.y) matching visual overlap.
+      const score = Math.hypot(nx, ny) - u.y * 0.005;
+      if (score < bestScore) {
+        bestScore = score;
+        best = { unit: u, score };
+      }
+    }
+    return best;
+  }
+
+  pickUnitsInScreenRect(sim, clientX0, clientY0, clientX1, clientY1, camp = 1) {
+    if (!sim) return [];
+    this.updateCamera();
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return [];
+    const minX = Math.min(clientX0, clientX1) - 4;
+    const maxX = Math.max(clientX0, clientX1) + 4;
+    const minY = Math.min(clientY0, clientY1) - 4;
+    const maxY = Math.max(clientY0, clientY1) + 4;
+
+    const hits = [];
+    for (const u of sim.units) {
+      if (!u.alive || u.camp !== camp) continue;
+      const baseY = u.onWall ? WALL_TOP_Y : 0;
+      const wh = u.def.worldHeight || 1.55;
+      this._projVec.set(u.x, baseY + wh * 0.45, u.y).project(this.camera);
+      if (this._projVec.z > 1) continue;
+      const sx = rect.left + (this._projVec.x * 0.5 + 0.5) * rect.width;
+      const sy = rect.top + (-this._projVec.y * 0.5 + 0.5) * rect.height;
+      if (sx >= minX && sx <= maxX && sy >= minY && sy <= maxY) {
+        hits.push(u);
+      }
+    }
+    return hits;
+  }
+
   setGhost(typeId, gx, gy, valid) {
     const def = typeId ? STRUCTURES[typeId] : null;
     if (!def || gx === null) { this.ghostMesh.visible = false; return; }
@@ -2067,7 +2152,8 @@ export class SiegeRenderer {
       };
     };
 
-    // Draw crisp operator name + star tag above selected allied operator!
+    // Draw crisp operator name + star tag above selected allied operators (auto-stacked when bunched)!
+    const placedTags = [];
     for (const uid of sim.selectedUnitIds) {
       const u = sim.units.find(x => x.uid === uid && x.alive && x.camp === 1);
       if (!u) continue;
@@ -2079,15 +2165,41 @@ export class SiegeRenderer {
       const tw = ctx.measureText(label).width;
       const padX = 8 * dpr, padY = 4 * dpr;
       const bh = 18 * dpr;
+      const fullW = tw + padX * 2;
+      const stepY = bh + padY + 3 * dpr;
+      let py = p.y;
+      for (let guard = 0; guard < 6; guard++) {
+        const hit = placedTags.find(t => Math.abs(p.x - t.x) < (fullW + t.w) * 0.52 && Math.abs(py - t.y) < stepY);
+        if (!hit) break;
+        py = hit.y - stepY;
+      }
+      placedTags.push({ x: p.x, y: py, w: fullW });
       ctx.fillStyle = 'rgba(14, 16, 20, 0.88)';
-      ctx.fillRect(p.x - tw * 0.5 - padX, p.y - bh * 0.5 - padY * 0.5, tw + padX * 2, bh + padY);
+      ctx.fillRect(p.x - tw * 0.5 - padX, py - bh * 0.5 - padY * 0.5, fullW, bh + padY);
       ctx.fillStyle = u.stars >= 6 ? '#ff8b30' : u.stars === 5 ? '#f5c71a' : '#2ec4ff';
-      ctx.fillRect(p.x - tw * 0.5 - padX, p.y - bh * 0.5 - padY * 0.5, 3 * dpr, bh + padY);
+      ctx.fillRect(p.x - tw * 0.5 - padX, py - bh * 0.5 - padY * 0.5, 3 * dpr, bh + padY);
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, p.x + 1.5 * dpr, p.y);
+      ctx.fillText(label, p.x + 1.5 * dpr, py);
       ctx.restore();
+    }
+
+    // Draw tactical box-selection marquee rectangle when dragging!
+    if (this.selectionBox) {
+      const bx = Math.min(this.selectionBox.x0, this.selectionBox.x1) * dpr;
+      const by = Math.min(this.selectionBox.y0, this.selectionBox.y1) * dpr;
+      const bw = Math.abs(this.selectionBox.x1 - this.selectionBox.x0) * dpr;
+      const bh = Math.abs(this.selectionBox.y1 - this.selectionBox.y0) * dpr;
+      if (bw > 2 && bh > 2) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(52, 200, 255, 0.16)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#34c8ff';
+        ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.restore();
+      }
     }
 
     // Draw floating combat numbers, CRITs, +LMD pops, and Arknights auto-skill callouts!

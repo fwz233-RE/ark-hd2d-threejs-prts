@@ -611,7 +611,29 @@ export class SiegeSimulation {
     return { ok: true };
   }
 
-  // Player micro #1: Issue move/rally order to selected units (or matching ground/wall squad if none selected).
+  _findConnectedWallSlots(gx, gy, count) {
+    if (count <= 1) return [{ x: gx, y: gy }];
+    const slots = [{ x: gx, y: gy }];
+    const seen = new Set([`${gx},${gy}`]);
+    const queue = [{ x: gx, y: gy }];
+    const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+    while (queue.length && slots.length < count) {
+      const cur = queue.shift();
+      for (const [dx, dy] of dirs) {
+        const nx = cur.x + dx, ny = cur.y + dy;
+        const key = `${nx},${ny}`;
+        if (seen.has(key) || !this.grid.inBounds(nx, ny) || !this.grid.isWallTop(nx, ny)) continue;
+        seen.add(key);
+        const pt = { x: nx, y: ny };
+        slots.push(pt);
+        queue.push(pt);
+        if (slots.length >= count) break;
+      }
+    }
+    return slots;
+  }
+
+  // Player micro #1: Issue move/rally order strictly to selected units (or explicit fallbackSquad).
   orderMove(wx, wy, options = {}) {
     this.lastOrderReason = '';
     const gx = Math.floor(wx), gy = Math.floor(wy);
@@ -620,10 +642,16 @@ export class SiegeSimulation {
     const isGate = Boolean(cell && cell.alive && cell.def.isGate);
     const isWallTop = this.grid.isWallTop(gx, gy);
 
+    // Prune any dead/missing IDs so stale IDs never linger in selectedUnitIds.
+    for (const uid of [...this.selectedUnitIds]) {
+      if (!this.units.some(u => u.uid === uid && u.alive && u.camp === 1)) {
+        this.selectedUnitIds.delete(uid);
+      }
+    }
+
     let targets = this.units.filter(u => u.alive && u.camp === 1 && this.selectedUnitIds.has(u.uid));
     const hasExplicitSelection = targets.length > 0;
-    // Ground-only selection never hijacks clicks onto wall-top; clicking a gate with no selection
-    // commands ground troops to move through/to the gate rather than ignoring them.
+    // Ground-only selection never hijacks clicks onto wall-top.
     const wantsWall = !options.forceGround && isWallTop && (hasExplicitSelection
       ? targets.some(u => u.def.canClimbWall)
       : !isGate);
@@ -633,11 +661,19 @@ export class SiegeSimulation {
       return -1; // Prep-phase boundary: cannot raid enemy camp before the wave starts!
     }
     if (!targets.length) {
+      if (!options.fallbackSquad) {
+        this.lastOrderReason = 'no_selection';
+        return 0;
+      }
       targets = this.units.filter(u => u.alive && u.camp === 1 && (wantsWall ? u.def.canClimbWall : !u.def.ranged));
     }
 
     const clickedEnemy = this.units.some(e => e.alive && e.camp === 2 && Math.hypot(e.x - wx, e.y - wy) < 1.25)
       || Boolean(cell && cell.alive && cell.camp === 2);
+
+    const wallCapableCount = wantsWall ? targets.filter(u => u.def.canClimbWall).length : 0;
+    const wallSlots = wantsWall ? this._findConnectedWallSlots(gx, gy, wallCapableCount) : null;
+    let wallSlotIdx = 0;
 
     let ordered = 0;
     targets.forEach((u, idx) => {
@@ -646,11 +682,14 @@ export class SiegeSimulation {
       const oy = spread ? (Math.floor(idx / 3) - 0.5) * 0.45 : 0;
 
       if (wantsWall && u.def.canClimbWall) {
+        const slot = wallSlots[wallSlotIdx % wallSlots.length];
+        wallSlotIdx++;
+        const wgx = slot.x, wgy = slot.y;
         if (u.onWall) {
-          const path = this.grid.findPath(u.x, u.y, gx, gy, 'wall');
+          const path = this.grid.findPath(u.x, u.y, wgx, wgy, 'wall');
           if (path) {
-            u.orderX = gx + 0.5;
-            u.orderY = gy + 0.5;
+            u.orderX = wgx + 0.5;
+            u.orderY = wgy + 0.5;
             u.orderWall = true;
             u.path = path;
             u.pathGridVersion = this.grid.version;
@@ -661,13 +700,13 @@ export class SiegeSimulation {
           }
         } else {
           // If close to the wall on the fortress side, climb directly; otherwise pathfind to the wall base first!
-          const distToWall = Math.hypot(u.x - (gx + 0.5), u.y - (gy + 0.5));
-          if (distToWall <= 2.6 && u.x >= gx) {
+          const distToWall = Math.hypot(u.x - (wgx + 0.5), u.y - (wgy + 0.5));
+          if (distToWall <= 2.6 && u.x >= wgx) {
             u.onWall = true;
-            u.orderX = gx + 0.5;
-            u.orderY = gy + 0.5;
+            u.orderX = wgx + 0.5;
+            u.orderY = wgy + 0.5;
             u.orderWall = true;
-            u.path = [{ x: gx + 0.5, y: gy + 0.5 }];
+            u.path = [{ x: wgx + 0.5, y: wgy + 0.5 }];
             u.pathGridVersion = this.grid.version;
             u.rallyAggressive = false;
             u.forceMove = true;
@@ -675,8 +714,8 @@ export class SiegeSimulation {
             ordered++;
           } else {
             // Walk via open gate/ground to an adjacent inside tile beside the wall, then climb on arrival.
-            const insideTile = this.grid.findNearestPassable(gx + 1, gy, 'ally_ground', 3, x => x > gx)
-              || this.grid.findNearestPassable(gx, gy, 'ally_ground', 3);
+            const insideTile = this.grid.findNearestPassable(wgx + 1, wgy, 'ally_ground', 3, x => x > wgx)
+              || this.grid.findNearestPassable(wgx, wgy, 'ally_ground', 3);
             const path = insideTile
               ? this.grid.findPath(u.x, u.y, insideTile.x + 0.5, insideTile.y + 0.5, 'ally_ground', { allowAdjacent: true })
               : null;
@@ -688,7 +727,7 @@ export class SiegeSimulation {
               u.pathGridVersion = this.grid.version;
               u.rallyAggressive = false;
               u.forceMove = true;
-              u.pendingClimb = { x: gx + 0.5, y: gy + 0.5 };
+              u.pendingClimb = { x: wgx + 0.5, y: wgy + 0.5 };
               ordered++;
             }
           }
@@ -748,15 +787,18 @@ export class SiegeSimulation {
       this.lastOrderReason = 'prep_lock';
       return -1; // Cannot raid enemy camp during prep phase!
     }
-    // Send melee/cavalry/hero melee through gates to attack enemy tents/mortars/frontline!
+    // Send selected melee operators (or all melee if none selected) through gates to attack enemy tents/mortars/frontline!
     const targetObj = this.units.find(u => u.alive && u.camp === 2 && (u.def.siegeRanged || u.def.herald))
       || this.grid.structures.find(s => s.alive && s.camp === 2)
       || this.units.find(u => u.alive && u.camp === 2);
     const tx = targetObj ? (targetObj.cx ?? targetObj.x) : 8;
     const ty = targetObj ? (targetObj.cy ?? targetObj.y) : GRID_H * 0.5;
+    const selMelee = this.units.filter(u => u.alive && u.camp === 1 && !u.def.ranged && this.selectedUnitIds.has(u.uid));
+    const pool = selMelee.length > 0
+      ? selMelee
+      : this.units.filter(u => u.alive && u.camp === 1 && !u.def.ranged);
     let moved = 0;
-    for (const u of this.units) {
-      if (!u.alive || u.camp !== 1 || u.def.ranged) continue;
+    for (const u of pool) {
       const path = this.grid.findPath(u.x, u.y, tx, ty, 'ally_ground', { allowAdjacent: true });
       if (path) {
         u.path = path;
@@ -780,9 +822,12 @@ export class SiegeSimulation {
 
   commandRetreat() {
     this.lastOrderReason = '';
+    const selGround = this.units.filter(u => u.alive && u.camp === 1 && !u.onWall && this.selectedUnitIds.has(u.uid));
+    const pool = selGround.length > 0
+      ? selGround
+      : this.units.filter(u => u.alive && u.camp === 1 && !u.onWall);
     let moved = 0;
-    for (const u of this.units) {
-      if (!u.alive || u.camp !== 1 || u.onWall) continue;
+    for (const u of pool) {
       const rawTx = Math.max(22.5, Math.min(28.5, u.homeX));
       const rawTy = Math.max(1.5, Math.min(this.grid.h - 1.5, u.homeY));
       const safe = this.grid.findNearestPassable(Math.floor(rawTx), Math.floor(rawTy), 'ally_ground', 6, x => x >= 22);
