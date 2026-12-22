@@ -26,7 +26,7 @@ function pruneDistAssets() {
 
 export default defineConfig({
   base: './',
-  server: { watch: { ignored: ['**/public/assets/**', '**/要塞围城_unpacked/**'] } },
+  server: { watch: { ignored: ['**/public/assets/**', '**/*_unpacked/**'] } },
   build: {
     rollupOptions: {
       input: {

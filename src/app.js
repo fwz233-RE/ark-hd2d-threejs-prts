@@ -5,12 +5,13 @@ import { createStage } from './stage.js';
 
 const characterIds = ['char_1041_angel2', 'char_1050_chen3', 'char_2025_shu', 'char_245_cello'];
 const assetBase = import.meta.env.BASE_URL;
-const actionLabels = { idle: '待机', move: '行走', attack: '攻击', skill1: '技能 1', skill2: '技能 2', skill3: '技能 3' };
+const actionLabels = { idle: '待机', move: '行走', interact: '戳一戳', attack: '攻击', skill1: '技能 1', skill2: '技能 2', skill3: '技能 3' };
 const status = document.getElementById('asset-status');
 const labelsRoot = document.getElementById('labels');
 const rosterRoot = document.getElementById('character-roster');
 const motionStatus = document.getElementById('motion-status');
 const pauseButton = document.getElementById('pause-button');
+const strollButton = document.getElementById('stroll-button');
 const actionButtons = [...document.querySelectorAll('[data-action]')];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#393c43');
@@ -92,9 +93,15 @@ let forceLabelOcclusion = true;
 const clock = new THREE.Clock();
 let player;
 let paused = false;
+let autoStroll = true;
 let ready = false;
 let lastState = '';
 let movementInputVersion = 0;
+let tapWalkTarget = null;
+const strollStates = new Map();
+const raycaster = new THREE.Raycaster();
+const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.16);
+const floorHit = new THREE.Vector3();
 
 function reportError(error) {
   status.className = 'asset-status error';
@@ -105,14 +112,22 @@ function reportError(error) {
 function selectCharacter(index) {
   if (!ready || !characters[index]) return;
   keys.clear();
+  tapWalkTarget = null;
   velocity.set(0, 0, 0);
   if (player) {
+    const prevSt = strollStates.get(player);
+    if (prevSt) {
+      prevSt.walking = false;
+      prevSt.waitTimer = 2.4 + Math.random() * 2.6;
+    }
     player.setActive(false);
-    player.resetIdle();
+    if (player.playbackState === 'move') player.resetIdle();
   }
   player = characters[index];
+  const curSt = strollStates.get(player);
+  if (curSt) curSt.walking = false;
   player.setActive(true);
-  player.resetIdle();
+  if (player.playbackState === 'move') player.resetIdle();
   forceLabelOcclusion = true;
   rosterButtons.forEach((button, i) => {
     button.classList.toggle('active', i === index);
@@ -134,7 +149,17 @@ async function initialize() {
     if (!unit) throw new Error(`缺少干员 Spine 数据：${id}`);
     const role = { id: unit.id, name: unit.name, targetHeight: 1.65, unit };
     const character = new Character({ role, position: positions[index], scene, labelsRoot, shadowTexture, renderer, onError: reportError });
+    character.label.addEventListener('click', () => {
+      if (!paused) pokeCharacter(character);
+    });
     characters.push(character);
+    strollStates.set(character, {
+      walking: false,
+      waitTimer: 1.4 + index * 1.7,
+      targetX: positions[index][0],
+      targetZ: positions[index][2],
+      walkElapsed: 0,
+    });
     hd2d.addCharacter(character);
     const button = document.createElement('button');
     button.className = 'character-button';
@@ -161,6 +186,7 @@ initialize().catch(reportError);
 function togglePause() {
   paused = !paused;
   keys.clear();
+  tapWalkTarget = null;
   velocity.set(0, 0, 0);
   pauseButton.textContent = paused ? '继续' : '暂停';
   pauseButton.classList.toggle('active', paused);
@@ -168,20 +194,209 @@ function togglePause() {
   lastState = '';
 }
 
+function toggleStroll() {
+  autoStroll = !autoStroll;
+  if (strollButton) {
+    strollButton.classList.toggle('active', autoStroll);
+    strollButton.setAttribute('aria-pressed', String(autoStroll));
+  }
+  if (!autoStroll) {
+    for (const c of characters) {
+      if (c !== player) {
+        const st = strollStates.get(c);
+        if (st) st.walking = false;
+        c.setMoving(false);
+      }
+    }
+  }
+  if (ready) {
+    status.className = 'asset-status ready';
+    status.textContent = autoStroll ? '庭院自动散步已开启' : '庭院自动散步已暂停';
+  }
+}
+
+function pokeCharacter(target) {
+  if (!ready || !target) return;
+  if (target === player) {
+    keys.clear();
+    tapWalkTarget = null;
+    velocity.set(0, 0, 0);
+  } else {
+    const st = strollStates.get(target);
+    if (st) {
+      st.walking = false;
+      st.waitTimer = 3.2 + Math.random() * 3.0;
+    }
+  }
+  void target.poke();
+  lastState = '';
+  status.className = 'asset-status ready';
+  status.textContent = `戳了戳 ${target.role.name} ♪`;
+}
+
 function playAction(action) {
   if (!ready) return;
+  tapWalkTarget = null;
   if (action === 'idle') {
     keys.clear();
     player.setMoving(false);
     player.resetIdle();
+  } else if (action === 'interact') {
+    pokeCharacter(player);
   } else void player.playAction(action);
 }
 
+function pickCharacterAt(clientX, clientY) {
+  if (!ready) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  let best = null;
+  for (const c of characters) {
+    const hit = c.hitTestScreen(clientX, clientY, camera, rect, 12);
+    if (hit && (!best || hit.score < best.score)) best = hit;
+  }
+  return best?.character || null;
+}
+
+function pickStrollDestination(character) {
+  const cur = character.group.position;
+  for (let attempt = 0; attempt < 14; attempt++) {
+    const tx = (Math.random() * 2 - 1) * 5.2;
+    const tz = -5.4 + Math.random() * 10.2;
+    if (Math.hypot(tx - cur.x, tz - cur.z) < 1.8) continue;
+    let clear = true;
+    for (const other of characters) {
+      if (other === character) continue;
+      const op = other.group.position;
+      if (Math.hypot(tx - op.x, tz - op.z) < 1.55) { clear = false; break; }
+      const ost = strollStates.get(other);
+      if (ost?.walking && Math.hypot(tx - ost.targetX, tz - ost.targetZ) < 1.55) { clear = false; break; }
+    }
+    if (clear) return { x: tx, z: tz };
+  }
+  return null;
+}
+
+function updateBackgroundStroll(delta) {
+  for (const c of characters) {
+    if (c === player) continue;
+    const st = strollStates.get(c);
+    if (!st) continue;
+
+    // Wait patiently while playing Interact ("戳一戳") or any finite skill sequence.
+    if (c.playbackState !== 'idle' && c.playbackState !== 'move') {
+      st.walking = false;
+      continue;
+    }
+
+    if (!autoStroll) {
+      if (st.walking || c.playbackState === 'move') {
+        st.walking = false;
+        c.setMoving(false);
+      }
+      continue;
+    }
+
+    if (!st.walking) {
+      st.waitTimer -= delta;
+      if (st.waitTimer <= 0) {
+        const dest = pickStrollDestination(c);
+        if (dest) {
+          st.targetX = dest.x;
+          st.targetZ = dest.z;
+          st.walkElapsed = 0;
+          st.walking = true;
+        } else {
+          st.waitTimer = 1.8 + Math.random() * 2.0;
+        }
+      }
+      continue;
+    }
+
+    st.walkElapsed += delta;
+    const pos = c.group.position;
+    const dx = st.targetX - pos.x;
+    const dz = st.targetZ - pos.z;
+    const dist = Math.hypot(dx, dz);
+
+    // Yield politely if walking straight into another operator's personal space.
+    let blocked = false;
+    if (dist > 0.05) {
+      const ux = dx / dist, uz = dz / dist;
+      for (const other of characters) {
+        if (other === c) continue;
+        const ox = other.group.position.x - pos.x;
+        const oz = other.group.position.z - pos.z;
+        const od = Math.hypot(ox, oz);
+        if (od < 1.28 && (ox * ux + oz * uz) > 0.2) {
+          blocked = true;
+          break;
+        }
+      }
+    }
+
+    if (dist < 0.14 || st.walkElapsed > 8.0 || blocked) {
+      st.walking = false;
+      c.setMoving(false);
+      st.waitTimer = 3.0 + Math.random() * 4.5;
+      continue;
+    }
+
+    const strollSpeed = 1.25;
+    const dirX = Math.abs(dx) > 0.08 ? Math.sign(dx) : 0;
+    c.setMoving(true, dirX, 0.78);
+    if (c.playbackState === 'move') {
+      const step = Math.min(dist, strollSpeed * delta);
+      pos.x = THREE.MathUtils.clamp(pos.x + (dx / dist) * step, -6.1, 6.1);
+      pos.z = THREE.MathUtils.clamp(pos.z + (dz / dist) * step, -7.1, 7.1);
+      forceLabelOcclusion = true;
+    }
+  }
+}
+
 pauseButton.addEventListener('click', togglePause);
+strollButton?.addEventListener('click', toggleStroll);
 actionButtons.forEach(button => {
   button.addEventListener('click', () => playAction(button.dataset.action));
   button.addEventListener('pointerenter', () => player?.warmAction(button.dataset.action));
   button.addEventListener('focus', () => player?.warmAction(button.dataset.action));
+});
+
+let ptrDown = null;
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  ptrDown = { x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && ready && !paused) {
+    renderer.domElement.style.cursor = pickCharacterAt(e.clientX, e.clientY) ? 'pointer' : '';
+  }
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!ptrDown || ptrDown.id !== e.pointerId) return;
+  const moved = Math.hypot(e.clientX - ptrDown.x, e.clientY - ptrDown.y);
+  ptrDown = null;
+  if (moved >= 12 || !ready || paused) return;
+
+  const hitChar = pickCharacterAt(e.clientX, e.clientY);
+  if (hitChar) {
+    pokeCharacter(hitChar);
+    return;
+  }
+
+  // Tapping empty courtyard tiles walks the active operator there (great on touch screens!).
+  const rect = renderer.domElement.getBoundingClientRect();
+  const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
+  if (player && raycaster.ray.intersectPlane(floorPlane, floorHit)) {
+    if (Math.abs(floorHit.x) <= 7.2 && Math.abs(floorHit.z) <= 8.2) {
+      tapWalkTarget = {
+        x: THREE.MathUtils.clamp(floorHit.x, -6.2, 6.2),
+        z: THREE.MathUtils.clamp(floorHit.z, -7.2, 7.2),
+      };
+      movementInputVersion++;
+    }
+  }
 });
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 addEventListener('keydown', event => {
@@ -193,6 +408,7 @@ addEventListener('keydown', event => {
     if (!event.repeat) selectCharacter(Number(event.code.at(-1)) - 1);
     event.preventDefault();
   } else if (movementKeys.has(event.code)) {
+    tapWalkTarget = null;
     if (!event.repeat && !event.code.startsWith('Shift')) movementInputVersion++;
     keys.add(event.code);
     event.preventDefault();
@@ -216,20 +432,35 @@ renderer.setAnimationLoop(() => {
   const delta = Math.min(clock.getDelta(), 0.05);
   if (ready && !paused) {
     const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 3.5 : 2.1;
-    const x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
-    const z = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
-    desiredVelocity.set(x, 0, z).normalize().multiplyScalar(speed);
+    let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
+    let z = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
+    if (x || z) {
+      tapWalkTarget = null;
+    } else if (tapWalkTarget && player) {
+      const dx = tapWalkTarget.x - player.group.position.x;
+      const dz = tapWalkTarget.z - player.group.position.z;
+      if (Math.hypot(dx, dz) < 0.12) {
+        tapWalkTarget = null;
+      } else {
+        x = dx;
+        z = dz;
+      }
+    }
+    desiredVelocity.set(x, 0, z);
+    if (desiredVelocity.lengthSq() > 0) desiredVelocity.normalize().multiplyScalar(speed);
     velocity.lerp(desiredVelocity, 1 - Math.exp(-18 * delta));
     if (velocity.lengthSq() < 0.001) velocity.set(0, 0, 0);
     const wantsToMove = desiredVelocity.lengthSq() > 0;
+    const facingX = Math.abs(x) > 0.08 ? Math.sign(x) : 0;
     // Key release requests idle immediately; residual velocity must not delay the
     // stop transition. Track fresh presses separately from OS key-repeat events.
-    player.setMoving(wantsToMove, x, Math.max(0.5, velocity.length() / 2.1), movementInputVersion);
+    player.setMoving(wantsToMove, facingX, Math.max(0.5, velocity.length() / 2.1), movementInputVersion);
     if (player.canMove) {
       player.group.position.addScaledVector(velocity, delta);
       player.group.position.x = THREE.MathUtils.clamp(player.group.position.x, -6.3, 6.3);
       player.group.position.z = THREE.MathUtils.clamp(player.group.position.z, -7.3, 7.3);
     }
+    updateBackgroundStroll(delta);
   }
   const anchor = player ? player.group.position : initialPosition;
   // Partial follow leaves room for walking through the camera's focal plane.

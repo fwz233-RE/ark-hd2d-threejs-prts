@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ACES_GLSL } from './lens.js';
 
-const actions = new Set(['idle', 'move', 'attack', 'skill1', 'skill2', 'skill3']);
+const actions = new Set(['idle', 'move', 'interact', 'attack', 'skill1', 'skill2', 'skill3']);
 const assetBase = import.meta.env.BASE_URL;
 const QUAD_TRIANGLES = [0, 1, 2, 2, 3, 0];
 
@@ -34,7 +34,9 @@ export class Character {
     this._tempDark = null;
     this._scratchVerts = new Float32Array(1024);
     this._dirty = true;
+    this._pokeBounceTimer = 0;
     this._projected = new THREE.Vector3();
+    this._hitVec = new THREE.Vector3();
     this._cameraRotation = new THREE.Quaternion();
     this._labelTransform = '';
 
@@ -272,6 +274,10 @@ export class Character {
       if (buildHas('Move')) return { model: 'build', anims: ['Move'], loop: true };
       return { model: 'front', anims: [firstFront(['Move', 'Idle']) || 'Idle'], loop: true };
     }
+    if (action === 'interact') {
+      if (buildHas('Interact')) return { model: 'build', anims: ['Interact'], loop: false };
+      return { model: 'front', anims: [firstFront(['Start', 'Idle']) || 'Idle'], loop: false };
+    }
     if (action === 'attack') {
       const main = firstFront(['Attack_Loop', 'Attack', 'Attack_1']);
       const anims = main ? ['Attack_Begin', main, 'Attack_End'].filter(frontHas) : [];
@@ -329,7 +335,43 @@ export class Character {
 
   playAction(action) {
     if (!this.ready || !actions.has(action)) return Promise.resolve(false);
+    if (action === 'interact') {
+      this._wantsMove = false;
+      this._pokeBounceTimer = 0.28;
+    }
     return Promise.resolve(this._startAction(action));
+  }
+
+  poke() {
+    return this.playAction('interact');
+  }
+
+  hitTestScreen(clientX, clientY, camera, rect, padPx = 12) {
+    if (!this._ready || !camera || !rect?.width || !rect?.height) return null;
+    const pos = this.group.position;
+    const th = this.role.targetHeight ?? 1.65;
+
+    this._hitVec.set(pos.x, pos.y, pos.z).project(camera);
+    if (this._hitVec.z > 1) return null;
+    const footX = rect.left + (this._hitVec.x * 0.5 + 0.5) * rect.width;
+    const footY = rect.top + (-this._hitVec.y * 0.5 + 0.5) * rect.height;
+
+    this._hitVec.set(pos.x, pos.y + th * 1.15, pos.z).project(camera);
+    const headX = rect.left + (this._hitVec.x * 0.5 + 0.5) * rect.width;
+    const headY = rect.top + (-this._hitVec.y * 0.5 + 0.5) * rect.height;
+
+    const hPx = Math.max(28, footY - headY);
+    const cx = (footX + headX) * 0.5;
+    const halfW = Math.max(18, hPx * 0.36) + padPx;
+    const topY = headY - padPx * 0.6;
+    const botY = footY + padPx * 0.7;
+
+    if (clientX < cx - halfW || clientX > cx + halfW || clientY < topY || clientY > botY) return null;
+
+    const cy = headY + hPx * 0.54;
+    const nx = (clientX - cx) / halfW;
+    const ny = (clientY - cy) / (hPx * 0.54 + padPx);
+    return { character: this, score: Math.hypot(nx, ny) - pos.z * 0.008 };
   }
 
   setMoving(moving, directionX = 0, rate = 1, inputVersion = null) {
@@ -504,6 +546,14 @@ export class Character {
     const rig = this._rigs[this._activeModelKey] || this._rigs.front;
     if (!rig) return;
 
+    if (!paused && this._pokeBounceTimer > 0) {
+      this._pokeBounceTimer = Math.max(0, this._pokeBounceTimer - Math.min(Math.max(0, delta), 0.05));
+      const p = 1 - this._pokeBounceTimer / 0.28;
+      this.plane.position.y = Math.sin(p * Math.PI) * 0.14;
+    } else if (this._pokeBounceTimer <= 0 && this.plane.position.y !== 0) {
+      this.plane.position.y = 0;
+    }
+
     const step = paused ? 0 : Math.min(Math.max(0, delta), 0.05) * (this.state === 'move' ? this._rate : 1);
     rig.animState.update(step);
     rig.animState.apply(rig.skeleton);
@@ -511,7 +561,7 @@ export class Character {
 
     if (!paused && !this._loop && this._sequenceDone) {
       this._sequenceDone = false;
-      if (this._active && this._wantsMove) this._startAction('move');
+      if (this._wantsMove) this._startAction('move');
       else this.resetIdle();
       const nextRig = this._rigs[this._activeModelKey] || this._rigs.front;
       nextRig.animState.update(0);

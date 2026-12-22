@@ -1,5 +1,5 @@
-// Core data tables for Arknights HD-2D Fortress Siege (明日方舟 · 要塞围城).
-// Synthesizes Stronghold/Fortress Siege mechanics (elevation walls/gates, pitch+firearrow,
+// Core data tables for Arknights HD-2D Tactical Defense.
+// Synthesizes tactical elevation walls/gates, pitch+firearrow,
 // armor penetration, siege rams/catapults, buglers/tents, goldrate decay, magic tower CDs)
 // with authentic Arknights story operations, Rhodes Island operators, and Reunion enemies.
 
@@ -937,7 +937,7 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 7, code: 'EX-∞', name: '切城荣耀防线 · 12波极限生存',
     biome: 'chernobog', goldrate: 0.18, startGold: 950, reward: 1500, survival: true,
-    subtitle: '致敬《要塞围城》荣耀模式 · 极低赏金系数终极检定',
+    subtitle: '荣耀防线极限模式 · 极低赏金系数终极检定',
     briefing: [
       { speaker: '杜宾', text: '欢迎来到罗德岛终极演习【荣耀防线】！本关击杀赏金衰减至 ×0.18，全 Boss 轮番压境！' },
       { speaker: '阿米娅', text: '请充分运用城墙拓扑、城门出击、火油连携、破甲重炮与法术塔节奏，坚持守住全部 12 波攻势！' },

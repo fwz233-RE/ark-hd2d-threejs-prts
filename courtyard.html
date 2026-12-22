@@ -12,17 +12,19 @@
   <div id="labels"></div>
   <div class="hud">
     <div class="hud-title">ARKNIGHTS · HD-2D</div>
-    <div class="hud-subtitle">四人庭院观赏 · <a href="./" style="color:#65f4ec;text-decoration:none;">返回要塞围城 →</a></div>
+    <div class="hud-subtitle">四人庭院观赏 · <a href="./" style="color:#65f4ec;text-decoration:none;">返回防线作战 →</a></div>
     <div id="asset-status" class="asset-status">正在加载实时 Spine 角色…</div>
   </div>
   <div id="character-roster" class="character-roster" aria-label="干员队伍"></div>
-  <div class="control-hint">WASD / 方向键移动 · Shift 加速 · 1–4 切换干员 · 空格暂停</div>
+  <div class="control-hint">点击干员戳一戳 · 点地 / WASD 移动 · 1–4 切人</div>
   <div class="animation-controls" aria-label="角色动作">
     <button data-action="idle" class="active">待机</button>
+    <button data-action="interact">戳一戳</button>
     <button data-action="attack">攻击</button>
     <button data-action="skill1">技能 1</button>
     <button data-action="skill2">技能 2</button>
     <button data-action="skill3">技能 3</button>
+    <button id="stroll-button" class="active" aria-pressed="true" title="开关其他干员在庭院内自动散步">散步</button>
     <button id="pause-button">暂停</button>
     <span id="motion-status">待机</span>
   </div>

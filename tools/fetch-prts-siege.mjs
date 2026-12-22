@@ -1,7 +1,7 @@
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-// Downloads Spine 3.8.99 (.skel, .atlas, .png) for the Arknights Fortress Siege
+// Downloads Spine 3.8.99 (.skel, .atlas, .png) for the Arknights HD-2D
 // squad operators and Reunion/Ursus enemies directly from torappu.prts.wiki.
 const CACHE_DIR = resolve(process.cwd(), 'tools/.prts-cache');
 

@@ -164,6 +164,11 @@ button:hover {
   background: rgba(42, 114, 118, 0.72);
 }
 
+#stroll-button {
+  margin-left: 3px;
+  border-left-color: rgba(255, 255, 255, 0.25);
+}
+
 #pause-button {
   margin-left: 3px;
   border-left-color: rgba(255, 255, 255, 0.25);
@@ -179,10 +184,10 @@ button:hover {
 
 .control-hint {
   position: fixed;
-  left: 50%;
+  left: 44%;
   bottom: 30px;
   z-index: 2;
-  max-width: 34vw;
+  max-width: 28vw;
   color: rgba(255, 255, 255, 0.62);
   font-size: 11px;
   letter-spacing: 0.03em;
@@ -190,6 +195,15 @@ button:hover {
   text-align: center;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+  .control-hint {
+    left: 50%;
+    top: 76px;
+    bottom: auto;
+    max-width: 70vw;
+  }
 }
 
 @media (max-width: 900px) {
@@ -252,6 +266,18 @@ button:hover {
   font-size: 12px;
   white-space: nowrap;
   text-shadow: 0 1px 2px #000;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.world-label[data-state="interact"] {
+  border-color: #ffd166;
+  box-shadow: 0 5px 22px rgba(255, 209, 102, 0.32);
+}
+
+.world-label[data-state="interact"]::before {
+  content: "♪ ";
+  color: #ffd166;
 }
 
 .world-label::after {

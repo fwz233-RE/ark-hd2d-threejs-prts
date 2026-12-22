@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const spineSrc = await readFile(new URL('../public/vendor/spine38/spine-webgl.js', import.meta.url), 'utf8');
 vm.runInThisContext(spineSrc);
 
-globalThis.document = { createElement: () => ({ style: {}, dataset: {}, setAttribute() {} }) };
+globalThis.document = { createElement: () => ({ style: {}, dataset: {}, setAttribute() {}, addEventListener() {} }) };
 globalThis.innerWidth = 1280;
 globalThis.innerHeight = 800;
 globalThis.createImageBitmap = async () => ({ width: 1024, height: 1024, close() {} });
@@ -56,7 +56,7 @@ test('all 4 courtyard operators initialize real-time Spine rigs and support ever
     const c = await makeCharacter(id);
     assert.equal(c.ready, true);
     assert(c.geometry.drawRange.count > 0, `${id} should emit triangles immediately`);
-    for (const action of ['idle', 'move', 'attack', 'skill1', 'skill2', 'skill3']) {
+    for (const action of ['idle', 'move', 'interact', 'attack', 'skill1', 'skill2', 'skill3']) {
       const ok = await c.playAction(action);
       assert.equal(ok, true, `${id} failed action ${action}`);
       c.update(1 / 60, null);
@@ -119,5 +119,39 @@ test('finite skill sequences complete and automatically return to idle or held w
     if (c.state === 'idle') break;
   }
   assert.equal(c.state, 'idle', 'finite skill1 should return cleanly to idle');
+  c.dispose();
+});
+
+test('poke triggers Spine build/Interact with hop bounce and hitTestScreen picks 3D billboard', async () => {
+  const c = await makeCharacter('char_2025_shu');
+  const cam = new THREE.PerspectiveCamera(39, 1280 / 720, 0.1, 80);
+  cam.position.set(0, 7, 13.5);
+  cam.lookAt(0, 1, 0);
+  cam.updateMatrixWorld();
+  cam.updateProjectionMatrix();
+
+  // Hit-test center of character torso in screen space
+  const rect = { left: 0, top: 0, width: 1280, height: 720 };
+  const torso = new THREE.Vector3(0, 0.16 + 0.9, 0).project(cam);
+  const sx = (torso.x * 0.5 + 0.5) * 1280;
+  const sy = (-torso.y * 0.5 + 0.5) * 720;
+  const hit = c.hitTestScreen(sx, sy, cam, rect, 10);
+  assert(hit && hit.character === c, 'hitTestScreen should hit character torso');
+  assert.equal(c.hitTestScreen(50, 50, cam, rect, 10), null, 'far corner should miss character');
+
+  // Poke triggers build/Interact + hop bounce, then finishes back to idle (build/Relax)
+  const ok = await c.poke();
+  assert.equal(ok, true);
+  assert.equal(c.playbackState, 'interact');
+  assert.equal(c.clipKey, 'build/Interact');
+  c.update(0.12, cam);
+  assert(c.plane.position.y > 0.05, `poke should trigger dorm hop bounce (got y=${c.plane.position.y})`);
+
+  for (let i = 0; i < 360; i++) {
+    c.update(1 / 60, cam);
+    if (c.playbackState === 'idle') break;
+  }
+  assert.equal(c.playbackState, 'idle', 'Interact should return cleanly to idle after completion');
+  assert.equal(c.plane.position.y, 0);
   c.dispose();
 });

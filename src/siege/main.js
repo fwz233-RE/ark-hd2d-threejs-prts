@@ -436,7 +436,7 @@ function renderUI(force = false) {
             <div class="modal-header">
               <div>
                 <div class="terminal-kicker">RHODES ISLAND // PRTS TACTICAL INTERFACE</div>
-                <div class="modal-title">PRTS 作战终端 · 要塞围城</div>
+                <div class="modal-title">PRTS 作战终端</div>
               </div>
               <div class="terminal-nav">
                 <span class="meta-gold-pill">${ICONS.lmd} 战略资金 ${save.metaGold}</span>
