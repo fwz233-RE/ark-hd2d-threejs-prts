@@ -154,11 +154,11 @@ const STRUCT_SVGS = {
 };
 
 const SHORT_NAMES = {
-  wall_wood: '合金墙', wall_stone: '石城墙', gate: '城门', fence: '拒马',
-  pitch: '沥青油', pit: '陷坑', tower_arrow: '速射塔', tower_ballista: '重弩塔',
-  tower_artillery: '重炮塔', magic_tower: '法术塔', house_small: '小宿舍',
-  house_large: '大宿舍', shop_melee: '武器坊', shop_range: '狙击坊',
-  shop_armor: '装甲坊', shop_speed: '动力坊', shop_fort: '加固所',
+  wall_wood: '战术高台', wall_stone: '重装高台', gate: '防爆闸门', fence: '障碍物',
+  pitch: '热流格栅', pit: '晶刺地雷', tower_arrow: '哨戒炮', tower_ballista: '攻坚弩炮',
+  tower_artillery: '城防重炮', magic_tower: '留声机塔', house_small: '休整宿舍',
+  house_large: '双层宿舍', shop_melee: '军械制造', shop_range: '弹道加工',
+  shop_armor: '重甲制造', shop_speed: '源石发电', shop_fort: '无人机舱',
 };
 
 function opThumbStyle(spriteId) {
@@ -551,7 +551,7 @@ function renderUI(force = false) {
         <div class="cmd-row">
           <button class="cmd-sq sortie" data-act="sortie" title="命令已选近战（未选时为全体近战）经城门出击">${ICONS.sortie}<span>出击</span></button>
           <button class="cmd-sq retreat" data-act="retreat" title="命令已选地面干员（未选时为全体地面）回防城内">${ICONS.retreat}<span>回防</span></button>
-          <button class="cmd-sq gate ${gatesOpen ? '' : 'danger'}" data-act="gate" title="开关要塞城门（当前：${gatesOpen ? '已开启' : '已关闭'}）">${ICONS.gate}<span>${gatesOpen ? '门·开' : '门·关'}</span></button>
+          <button class="cmd-sq gate ${gatesOpen ? '' : 'danger'}" data-act="gate" title="开关防爆闸门（当前：${gatesOpen ? '已开启' : '已关闭'}）">${ICONS.gate}<span>${gatesOpen ? '门·开' : '门·关'}</span></button>
         </div>
       </div>
 

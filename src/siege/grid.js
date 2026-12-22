@@ -37,7 +37,7 @@ export class TacticalGrid {
       if (def.zone === 'pitch') {
         if (gx < PITCH_MIN_X || gx + def.gw - 1 > PITCH_MAX_X) return { ok: false, reason: '陷阱需铺设在墙前橙框区' };
       } else if (def.zone === 'build') {
-        if (gx < BUILD_MIN_X || gx + def.gw - 1 > BUILD_MAX_X) return { ok: false, reason: '要塞建筑需建在右侧蓝框区' };
+        if (gx < BUILD_MIN_X || gx + def.gw - 1 > BUILD_MAX_X) return { ok: false, reason: '防线建筑需建在右侧蓝框区' };
       }
       if (def.unique && this.structures.some(s => s.alive && s.type === typeId)) {
         return { ok: false, reason: `${def.name}每场只能建造一座` };

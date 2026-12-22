@@ -1,255 +1,14 @@
 import * as THREE from 'three';
 import { acesFilmic, HD2DRenderer } from '../HD2DRenderer.js';
+import { createArkPbrAtlas, createArknightsHoloBox } from './ArkKit.js';
+import { buildArknightsStructureMesh, computeWallNeighborMask, WALL_TOP_Y } from './ArkStructures.js';
 import {
   BIOMES, BUILD_MAX_X, BUILD_MIN_X, GRID_H, GRID_W, PITCH_MAX_X, PITCH_MIN_X, STAR_TIERS, STRUCTURES,
 } from './data.js';
-import { buildBiomeDiorama, makePitchPuddleTexture } from './SiegeEnvironment.js';
+import { buildBiomeDiorama } from './SiegeEnvironment.js';
 import { SiegeSpineBank } from './SiegeSpine.js';
 
-const WALL_TOP_Y = 1.38;
 const MAX_PARTICLES = 260;
-
-function seededNoise(x, y, s = 0) {
-  let n = Math.imul(x + s * 101, 374761393) ^ Math.imul(y + 31, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-}
-
-function makeGroundTexture(biome, biomeKey, isRelief = false) {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d');
-
-  if (biome.tilePattern) {
-    // Authentic warm terracotta running-bond brickwork (from stage.js / 画面参考.png)!
-    ctx.fillStyle = isRelief ? '#383838' : '#8c7e6c';
-    ctx.fillRect(0, 0, size, size);
-    const colors = ['#bd7560', '#b86c58', '#cb8269', '#ad6656', '#c17c65'];
-    const bw = size / 4, bh = size / 8;
-    for (let row = 0; row < 8; row++) {
-      for (let col = -1; col < 4; col++) {
-        const x = col * bw + (row % 2) * bw * 0.5, y = row * bh;
-        const tone = 148 + Math.floor(seededNoise(col + 2, row, 1) * 20);
-        ctx.fillStyle = isRelief ? `rgb(${tone},${tone},${tone})` : colors[(col + 5 + row * 3) % colors.length];
-        ctx.fillRect(x + 3, y + 3, bw - 6, bh - 6);
-        ctx.strokeStyle = isRelief ? '#c8c8c8' : '#deb294';
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(x + 4, y + 4, bw - 8, bh - 8);
-        ctx.fillStyle = isRelief ? '#646464' : '#925a4e';
-        ctx.fillRect(x + 5, y + bh - 6, bw - 10, 2);
-      }
-    }
-  } else {
-    // Staggered weathered ashlar stone / urban concrete paving with organic per-stone tone variation!
-    ctx.fillStyle = isRelief ? '#3b3b3b' : '#3a3e45';
-    ctx.fillRect(0, 0, size, size);
-    const palette = biomeKey === 'frost'
-      ? ['#9cb0be', '#91a5b4', '#a5b9c7', '#899ead', '#98acb9']
-      : biomeKey === 'lungmen_rain'
-        ? ['#6e564f', '#644d48', '#775e56', '#5d4743', '#69524c']
-        : biomeKey === 'inferno'
-          ? ['#57443f', '#4e3c38', '#604b44', '#473633', '#53403b']
-          : biomeKey === 'core_steel'
-            ? ['#525760', '#4a4f58', '#595f69', '#454a52', '#4f545d']
-            : ['#6e6c69', '#656360', '#76736e', '#5f5d5a', '#6a6864']; // Warm weathered Chernobog stone!
-    const bw = size / 4, bh = size / 4;
-    for (let row = 0; row < 4; row++) {
-      for (let col = -1; col < 5; col++) {
-        const x = col * bw + (row % 2) * bw * 0.5, y = row * bh;
-        const tone = 138 + Math.floor(seededNoise(col + 4, row + 1, 5) * 24);
-        ctx.fillStyle = isRelief ? `rgb(${tone},${tone},${tone})` : palette[(col + 7 + row * 3) % palette.length];
-        ctx.fillRect(x + 2.5, y + 2.5, bw - 5, bh - 5);
-        // Subtle top-left sunlit stone bevel & bottom shadow reveal
-        ctx.fillStyle = isRelief ? '#b8b8b8' : 'rgba(255,244,230,0.09)';
-        ctx.fillRect(x + 3.5, y + 3.5, bw - 7, 2.5);
-        ctx.fillStyle = isRelief ? '#555555' : 'rgba(18,16,20,0.16)';
-        ctx.fillRect(x + 3.5, y + bh - 5.5, bw - 7, 2.5);
-        if (biomeKey === 'frost' && !isRelief && seededNoise(col + 3, row, 11) > 0.45) {
-          const g = ctx.createRadialGradient(x + bw * 0.5, y + bh * 0.5, 4, x + bw * 0.5, y + bh * 0.5, bw * 0.46);
-          g.addColorStop(0, 'rgba(235,246,255,0.24)');
-          g.addColorStop(1, 'rgba(235,246,255,0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(x, y, bw, bh);
-        }
-      }
-    }
-  }
-
-  // Organic hairline weathering cracks & inferno magma veins
-  const crackCount = biomeKey === 'inferno' ? 12 : 6;
-  for (let i = 0; i < crackCount; i++) {
-    let cx = seededNoise(i, 11, 3) * size;
-    let cy = seededNoise(i, 19, 3) * size;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    for (let s = 0; s < 4; s++) {
-      cx += (seededNoise(i * 7 + s, 5, 9) - 0.5) * 42;
-      cy += (seededNoise(i * 7 + s, 8, 9) - 0.5) * 42;
-      ctx.lineTo(cx, cy);
-    }
-    if (biomeKey === 'inferno' && !isRelief) {
-      ctx.strokeStyle = 'rgba(255,95,28,0.42)';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-    } else {
-      ctx.strokeStyle = isRelief ? '#404040' : 'rgba(20,18,18,0.16)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-    }
-  }
-
-  // Warm clay/stone mineral patina grain
-  for (let i = 0; i < 3600; i++) {
-    const px = Math.floor(seededNoise(i, 1, 7) * size), py = Math.floor(seededNoise(i, 2, 7) * size);
-    const light = seededNoise(i, 3, 7) > 0.55;
-    ctx.fillStyle = isRelief ? (light ? '#b8b8b8' : '#707070')
-      : (light ? 'rgba(245,228,200,0.09)' : 'rgba(26,22,20,0.09)');
-    ctx.fillRect(px, py, 1.5, 1.5);
-  }
-
-  if (isRelief) {
-    const rgba = ctx.getImageData(0, 0, size, size).data;
-    const red = new Uint8Array(size * size);
-    for (let i = 0, j = 0; i < red.length; i++, j += 4) red[i] = rgba[j];
-    const tex = new THREE.DataTexture(red, size, size, THREE.RedFormat);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.generateMipmaps = true;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.repeat.set(9, 5);
-    tex.needsUpdate = true;
-    return tex;
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(9, 5);
-  tex.anisotropy = 2;
-  return tex;
-}
-
-// Ornate quatrefoil glazed courtyard inlay texture (faithful to 画面参考.png & src/stage.js)!
-function makeCourtyardInlayTexture() {
-  const size = 512;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#776d59';
-  ctx.fillRect(0, 0, size, size);
-  const cell = size / 4;
-  const quatrefoil = (r) => {
-    ctx.beginPath();
-    for (let i = 0; i <= 64; i++) {
-      const a = (i * Math.PI) / 32;
-      const rad = r * (0.86 + 0.14 * Math.cos(a * 4));
-      const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-  };
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 4; col++) {
-      ctx.save();
-      ctx.translate((col + 0.5) * cell, (row + 0.5) * cell);
-      ctx.fillStyle = '#cbb087';
-      ctx.fillRect(-cell / 2 + 2, -cell / 2 + 2, cell - 4, cell - 4);
-      ctx.strokeStyle = '#918260';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(-cell / 2 + 5, -cell / 2 + 5, cell - 10, cell - 10);
-      const isRed = (row + col) % 2;
-      const fill = isRed ? '#a95145' : '#405c42';
-      for (const [r, colStr] of [[0.47, '#54604a'], [0.45, '#d6bc90'], [0.43, '#927757'], [0.415, '#d6bc90'], [0.395, fill]]) {
-        quatrefoil(cell * r); ctx.fillStyle = colStr; ctx.fill();
-      }
-      ctx.restore();
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 2);
-  tex.anisotropy = 2;
-  return tex;
-}
-
-// Weathered urban avenue asphalt texture with subtle dashed center markings & tire wear!
-function makeBoulevardTexture(biomeKey) {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = biomeKey === 'frost' ? '#708392' : biomeKey === 'inferno' ? '#3d302d' : '#43474f';
-  ctx.fillRect(0, 0, 512, 256);
-  // Subtle wheel tracks
-  ctx.fillStyle = 'rgba(18,20,24,0.18)';
-  ctx.fillRect(0, 56, 512, 34);
-  ctx.fillRect(0, 166, 512, 34);
-  // Edge curb gutters
-  ctx.fillStyle = 'rgba(20,22,26,0.32)';
-  ctx.fillRect(0, 0, 512, 10);
-  ctx.fillRect(0, 246, 512, 10);
-  // Worn tactical center lane dashes
-  ctx.fillStyle = biomeKey === 'frost' ? 'rgba(225,240,250,0.35)' : 'rgba(232,194,104,0.38)';
-  for (let x = 24; x < 512; x += 96) ctx.fillRect(x, 123, 46, 8);
-  // Asphalt aggregate grain
-  for (let i = 0; i < 2400; i++) {
-    const px = Math.floor(seededNoise(i, 4, 17) * 512), py = Math.floor(seededNoise(i, 9, 17) * 256);
-    ctx.fillStyle = seededNoise(i, 2, 17) > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)';
-    ctx.fillRect(px, py, 2, 2);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 1);
-  tex.anisotropy = 2;
-  return tex;
-}
-
-// PRTS field kiosk screen texture for terrace dressing (inspired by stage.js!)
-function makeKioskScreenTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#1b363a';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.fillStyle = '#a8e2cf';
-  ctx.fillRect(16, 16, 224, 34);
-  ctx.fillStyle = '#1f4448';
-  ctx.font = 'bold 18px Bahnschrift, sans-serif';
-  ctx.fillText('RHODES // PRTS', 28, 39);
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = ['#62b8aa', '#d6a456', '#c8726a', '#5da5c8'][i];
-    ctx.fillRect(20 + (i % 2) * 112, 68 + Math.floor(i / 2) * 80, 98, 62);
-    ctx.fillStyle = 'rgba(240,248,250,0.75)';
-    ctx.fillRect(30 + (i % 2) * 112, 114 + Math.floor(i / 2) * 80, 62, 4);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function makeHazardStripTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#181b20';
-  ctx.fillRect(0, 0, 64, 256);
-  ctx.fillStyle = '#e8b62c';
-  for (let y = -64; y < 320; y += 32) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(64, y + 26);
-    ctx.lineTo(64, y + 40);
-    ctx.lineTo(0, y + 14);
-    ctx.closePath();
-    ctx.fill();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 9);
-  return tex;
-}
 
 // Arknights-style scrolling red enemy route chevron texture for wave-prep warnings!
 function makeRouteArrowTexture() {
@@ -281,136 +40,6 @@ function makeRouteArrowTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(10, 1);
-  return tex;
-}
-
-// Procedural Rhodes Island fortification wall texture (intact & battle-damaged with blast cracks).
-function makeRhodesWallTexture(baseHex, accentHex, damaged = false) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 256, 256);
-
-  // Masonry / armored panel seams
-  ctx.strokeStyle = 'rgba(14,17,22,0.45)';
-  ctx.lineWidth = 3;
-  for (let y = 0; y < 256; y += 64) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
-    const off = (y / 64) % 2 ? 64 : 0;
-    for (let x = off; x < 256; x += 128) {
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 64); ctx.stroke();
-    }
-  }
-  // Upper highlight bevels & panel rivets
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  for (let y = 2; y < 256; y += 64) ctx.fillRect(0, y, 256, 4);
-  ctx.fillStyle = 'rgba(12,15,20,0.45)';
-  for (let y = 12; y < 256; y += 64) {
-    for (let x = 12; x < 256; x += 64) ctx.fillRect(x, y, 5, 5);
-  }
-  // Rhodes Island industrial tactical stripe + diamond stencil
-  ctx.fillStyle = accentHex;
-  ctx.globalAlpha = 0.72;
-  ctx.fillRect(0, 108, 256, 14);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = 'rgba(240,245,250,0.65)';
-  ctx.beginPath();
-  ctx.moveTo(128, 84); ctx.lineTo(148, 104); ctx.lineTo(128, 124); ctx.lineTo(108, 104);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#181c22';
-  ctx.beginPath();
-  ctx.moveTo(128, 92); ctx.lineTo(140, 104); ctx.lineTo(128, 116); ctx.lineTo(116, 104);
-  ctx.closePath();
-  ctx.fill();
-
-  if (damaged) {
-    // Dark blast scorch patches & jagged structural fractures!
-    const g = ctx.createRadialGradient(120, 130, 10, 120, 130, 110);
-    g.addColorStop(0, 'rgba(10,8,10,0.78)');
-    g.addColorStop(0.6, 'rgba(25,18,14,0.45)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 256);
-
-    ctx.strokeStyle = '#0c0e12';
-    ctx.lineWidth = 4;
-    for (const [sx, sy] of [[42, 40], [160, 110], [88, 180], [200, 60]]) {
-      ctx.beginPath();
-      let cx = sx, cy = sy;
-      ctx.moveTo(cx, cy);
-      for (let k = 0; k < 5; k++) {
-        cx += (seededNoise(sx + k, sy, 4) - 0.5) * 65;
-        cy += (seededNoise(sy + k, sx, 4) - 0.35) * 55;
-        ctx.lineTo(cx, cy);
-      }
-      ctx.stroke();
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-// Procedural Rhodes Island armored hull plating texture for Keep, Towers, Dorms & Workshops!
-function makeRhodesHullTexture(baseHex, accentHex, damaged = false) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 256, 256);
-
-  // Clean modular steel panel grid
-  ctx.strokeStyle = 'rgba(8,10,14,0.55)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(6, 6, 244, 244);
-  ctx.beginPath();
-  ctx.moveTo(128, 6); ctx.lineTo(128, 250);
-  ctx.moveTo(6, 128); ctx.lineTo(250, 128);
-  ctx.stroke();
-
-  // Industrial ventilation louvers on top-right panel
-  ctx.fillStyle = 'rgba(10,12,16,0.65)';
-  for (let i = 0; i < 6; i++) ctx.fillRect(148, 24 + i * 14, 82, 7);
-
-  // Diagonal caution bar along bottom edge
-  ctx.fillStyle = '#15181e';
-  ctx.fillRect(6, 214, 244, 34);
-  ctx.fillStyle = accentHex;
-  for (let x = -20; x < 260; x += 28) {
-    ctx.beginPath();
-    ctx.moveTo(x, 248); ctx.lineTo(x + 14, 214); ctx.lineTo(x + 24, 214); ctx.lineTo(x + 10, 248);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Rhodes Island tactical stencil "RI-01" & emblem on left panel
-  ctx.fillStyle = 'rgba(240,246,255,0.82)';
-  ctx.font = 'bold 28px Bahnschrift, sans-serif';
-  ctx.fillText('RI-01', 22, 68);
-  ctx.fillStyle = accentHex;
-  ctx.fillRect(22, 80, 74, 6);
-  ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  ctx.fillRect(22, 150, 88, 42);
-
-  if (damaged) {
-    const g = ctx.createRadialGradient(135, 118, 12, 135, 118, 115);
-    g.addColorStop(0, 'rgba(12,8,8,0.82)');
-    g.addColorStop(0.55, 'rgba(40,18,12,0.45)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 256);
-
-    ctx.strokeStyle = '#090b0e';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(40, 30); ctx.lineTo(105, 92); ctx.lineTo(148, 126); ctx.lineTo(212, 195);
-    ctx.moveTo(148, 126); ctx.lineTo(95, 198);
-    ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
@@ -650,10 +279,10 @@ export class SiegeRenderer {
     this.sunlight.position.set(10, 22, 22);
     this.sunlight.target.position.set(18, 0, 9);
     this.sunlight.castShadow = true;
-    this.sunlight.shadow.mapSize.set(1024, 1024);
+    this.sunlight.shadow.mapSize.set(2048, 2048);
     Object.assign(this.sunlight.shadow.camera, { left: -24, right: 24, top: 16, bottom: -16, near: 4, far: 64 });
-    this.sunlight.shadow.normalBias = 0.04;
-    this.sunlight.shadow.bias = -0.0002;
+    this.sunlight.shadow.normalBias = 0.032;
+    this.sunlight.shadow.bias = -0.00018;
     this.scene.add(this.sunlight);
     this.scene.add(this.sunlight.target);
 
@@ -669,9 +298,7 @@ export class SiegeRenderer {
     });
     this.spriteBank = new SiegeSpineBank(this.renderer, this.hd2d.depthUniform, this.hd2d.sizeUniform);
     this.shadowTexture = makeShadowTexture();
-    this.hazardTexture = makeHazardStripTexture();
     this.routeArrowTexture = makeRouteArrowTexture();
-    this.pitchTexture = makePitchPuddleTexture();
     this.glowTexture = makeGlowTexture();
     this.fireGlowTexture = makeGlowTexture('rgba(255,235,160,0.95)', 'rgba(255,115,28,0.55)', 'rgba(255,40,0,0)');
     this.slashTexture = makeSlashArcTexture();
@@ -691,24 +318,16 @@ export class SiegeRenderer {
     this.effectVisuals = [];
     this.ambientFlames = [];
     this.dioramaMats = [];
-    this.biomeTextures = [];
-    this.mats = null;
     this.weatherPoints = null;
     this.weatherData = null;
     this.lastGridVersion = -1;
     this.simTime = 0;
 
-    // Shared geometries & materials for structures / projectiles / VFX.
+    // Shared geometries & High-Precision Arknights PBR Trim-Sheet Kit!
     this.boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    // Beveled architectural block (from stage.js) so stone curbs, columns, and parapets catch warm rim light!
-    const bProf = new THREE.Shape();
-    bProf.moveTo(-0.46, -0.46); bProf.lineTo(0.46, -0.46);
-    bProf.lineTo(0.46, 0.46); bProf.lineTo(-0.46, 0.46); bProf.closePath();
-    this.bevelGeo = new THREE.ExtrudeGeometry(bProf, {
-      depth: 0.92, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: 0.04, bevelThickness: 0.04, curveSegments: 1,
-    });
-    this.bevelGeo.translate(0, 0, -0.46);
-    // Curved 8-triangle foliage leaf (from stage.js) for lush HD-2D planters & terrace shrubs!
+    this.boltGeo = new THREE.CylinderGeometry(0.03, 0.09, 1, 6);
+    this.boltGeo.rotateZ(-Math.PI * 0.5);
+    this.orbGeo = new THREE.OctahedronGeometry(0.5, 1);
     this.leafGeo = new THREE.BufferGeometry();
     this.leafGeo.setAttribute('position', new THREE.Float32BufferAttribute([
       0, 0, 0, -0.22, 0.35, 0.04, 0, 0.35, 0.13,
@@ -721,11 +340,7 @@ export class SiegeRenderer {
       0, 0.73, 0.23, 0, 1, 0.36, 0.16, 0.73, 0.14,
     ], 3));
     this.leafGeo.computeVertexNormals();
-    this.kioskScreenTex = makeKioskScreenTexture();
-    this.cylGeo = new THREE.CylinderGeometry(0.45, 0.5, 1, 10);
-    this.coneGeo = new THREE.ConeGeometry(0.55, 0.9, 8);
-    this.octGeo = new THREE.OctahedronGeometry(0.5, 0);
-    this.ringGeo = new THREE.RingGeometry(0.68, 1.0, 24);
+    this.ringGeo = new THREE.RingGeometry(0.68, 1.0, 28);
     this.ringGeo.rotateX(-Math.PI / 2);
     this.quadGeo = new THREE.PlaneGeometry(1, 1);
     this.floorQuadGeo = new THREE.PlaneGeometry(1, 1);
@@ -734,6 +349,50 @@ export class SiegeRenderer {
     this.shadowGeo.rotateX(-Math.PI / 2);
     this.shadowMat = new THREE.MeshBasicMaterial({ map: this.shadowTexture, transparent: true, depthWrite: false, opacity: 0.78 });
     this.hd2d.prepareWorldMaterial(this.shadowMat);
+
+    // Synchronized 1024x1024 PBR Albedo + Sobel Tangent Normal + Roughness Trim-Sheet Kit
+    this.pbrAtlas = createArkPbrAtlas(false);
+    this.pbrDamagedAtlas = createArkPbrAtlas(true);
+    const pbrMat = this._worldMat('#ffffff', {
+      vertexColors: true,
+      map: this.pbrAtlas.albedoTex,
+      normalMap: this.pbrAtlas.normalTex,
+      normalScale: new THREE.Vector2(0.95, 0.95),
+      roughnessMap: this.pbrAtlas.roughTex,
+      roughness: 1.0,
+      metalness: 0.22,
+    });
+    const pbrDamagedMat = this._worldMat('#c6b8b0', {
+      vertexColors: true,
+      map: this.pbrDamagedAtlas.albedoTex,
+      normalMap: this.pbrDamagedAtlas.normalTex,
+      normalScale: new THREE.Vector2(1.18, 1.18),
+      roughnessMap: this.pbrDamagedAtlas.roughTex,
+      roughness: 1.0,
+      metalness: 0.16,
+    });
+    const emissiveMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(1.32, 1.32, 1.32),
+      vertexColors: true,
+      fog: true,
+    });
+    this.hd2d.prepareWorldMaterial(emissiveMat);
+    const gateOpenMat = this._worldMat('#38d8ff', { emissive: '#1ea8e0', emissiveIntensity: 0.85, roughness: 0.28 });
+    const gateClosedMat = this._worldMat('#ff3b48', { emissive: '#c81e2b', emissiveIntensity: 0.85, roughness: 0.28 });
+
+    this.arkKit = {
+      pbrMat,
+      pbrDamagedMat,
+      emissiveMat,
+      gateOpenMat,
+      gateClosedMat,
+      castTexture: this.castTexture,
+      fireMaterials: this.fireMaterials,
+      fireGlowTexture: this.fireGlowTexture,
+      floorQuadGeo: this.floorQuadGeo,
+      quadGeo: this.quadGeo,
+      ringGeo: this.ringGeo,
+    };
 
     // Instanced batching for unit shadows & HP bars (replaces up to 240+ individual draw calls with 3!).
     this._maxUnitInstances = 256;
@@ -897,7 +556,7 @@ export class SiegeRenderer {
     this.overlayGroup.add(this.rallyRing);
     this.rallyTimer = 0;
 
-    // Animated Arknights crimson enemy approach route warnings (shown during wave prep)!
+    // Authentic Arknights 3D Holographic Red Enemy Spawn Boxes (红门) + prep route chevrons!
     this.routeLanes = [];
     for (let i = 0; i < 4; i++) {
       const strip = new THREE.Mesh(
@@ -910,15 +569,12 @@ export class SiegeRenderer {
       strip.visible = false;
       strip.layers.set(1);
       strip.renderOrder = 1900;
-      const beacon = new THREE.Mesh(
-        this.ringGeo,
-        new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }),
-      );
-      beacon.visible = false;
-      beacon.layers.set(1);
-      beacon.renderOrder = 1910;
-      this.overlayGroup.add(strip, beacon);
-      this.routeLanes.push({ strip, beacon });
+      const redBox = createArknightsHoloBox({
+        width: 1.42, height: 1.46, depth: 1.42, isRed: true, pbrMat: this.arkKit.pbrMat,
+      });
+      redBox.visible = false;
+      this.overlayGroup.add(strip, redBox);
+      this.routeLanes.push({ strip, redBox });
     }
   }
 
@@ -1014,6 +670,9 @@ export class SiegeRenderer {
       const c = this.worldGroup.children.pop();
       if (c.isInstancedMesh) c.dispose();
       if (c.userData?.ownGeo) c.geometry?.dispose?.();
+      if (c.userData?.extraTex) {
+        for (const t of c.userData.extraTex) t?.dispose?.();
+      }
       if (c.userData?.ownMat) {
         c.material?.map?.dispose?.();
         c.material?.bumpMap?.dispose?.();
@@ -1040,59 +699,12 @@ export class SiegeRenderer {
     }
     this.ambientFlames = [];
 
-    // Dispose previous biome materials & textures before creating the new set.
-    if (this.mats) {
-      const disposed = new Set();
-      for (const m of Object.values(this.mats)) {
-        if (m && !disposed.has(m)) {
-          disposed.add(m);
-          m.dispose();
-        }
-      }
-      this.mats = null;
-    }
     for (const m of this.dioramaMats) m.dispose();
     this.dioramaMats = [];
-    for (const t of this.biomeTextures) t.dispose();
-    this.biomeTextures = [];
 
-    // Build full asymmetric multi-depth HD-2D diorama (2048px unique ground + sky + parallax skyline + landmarks)!
-    const { pal, copingMat, sandbagMat, crateMat, ownedMats } = buildBiomeDiorama(this, biomeKey);
+    // Build full authentic Arknights 3D stage diorama (2048px PBR tactical floor + sky + skyline + stage landmarks)!
+    const { ownedMats } = buildBiomeDiorama(this, biomeKey);
     this.dioramaMats = ownedMats || [];
-
-    // Pre-build reusable biome structure materials (warm architectural Rhodes Island tones + battle-damaged states!).
-    const woodTex = makeRhodesWallTexture(this.biome.wallWood, pal.brass, false);
-    const woodDmgTex = makeRhodesWallTexture(this.biome.wallWood, '#553a28', true);
-    const stoneTex = makeRhodesWallTexture(this.biome.wallStone, '#4e96ad', false);
-    const stoneDmgTex = makeRhodesWallTexture(this.biome.wallStone, '#4a4e54', true);
-    const hullTex = makeRhodesHullTexture('#48505c', pal.brass, false);
-    const hullDmgTex = makeRhodesHullTexture('#343235', '#7a3022', true);
-    this.biomeTextures = [woodTex, woodDmgTex, stoneTex, stoneDmgTex, hullTex, hullDmgTex];
-
-    this.mats = {
-      wood: this._worldMat('#ffffff', { map: woodTex, roughness: 0.84 }),
-      woodDamaged: this._worldMat('#c4b4aa', { map: woodDmgTex, roughness: 0.92 }),
-      stone: this._worldMat('#ffffff', { map: stoneTex, roughness: 0.8 }),
-      stoneDamaged: this._worldMat('#b8b0ac', { map: stoneDmgTex, roughness: 0.92 }),
-      hull: this._worldMat('#ffffff', { map: hullTex, metalness: 0.22, roughness: 0.62 }),
-      hullDamaged: this._worldMat('#b0a4a0', { map: hullDmgTex, metalness: 0.18, roughness: 0.86 }),
-      dark: this._worldMat('#2e343d', { roughness: 0.82 }),
-      steel: this._worldMat('#687482', { metalness: 0.32, roughness: 0.52 }),
-      coping: copingMat,
-      accent: this._worldMat(pal.brass, { metalness: 0.35, roughness: 0.48 }),
-      cyan: this._worldMat('#3c8ca6', { emissive: '#1e637a', emissiveIntensity: 0.38, roughness: 0.48 }),
-      windowWarm: this._worldMat('#ffe2a8', { emissive: '#ffbe66', emissiveIntensity: 0.55 }),
-      closedRed: this._worldMat('#d6454d', { emissive: '#9c222a', emissiveIntensity: 0.5 }),
-      gold: this._worldMat('#cfa452', { metalness: 0.4, roughness: 0.44 }),
-      crimson: this._worldMat('#8f302c', { roughness: 0.85 }),
-      crimsonBanner: this._worldMat('#c93d38', { emissive: '#6e1b18', emissiveIntensity: 0.3 }),
-      sandbag: sandbagMat,
-      crate: crateMat,
-      pitch: this._worldMat('#ffffff', { map: this.pitchTexture, transparent: true, roughness: 0.18, metalness: 0.25, depthWrite: false }),
-      pit: this._worldMat('#241f1c', { roughness: 0.92 }),
-      arts: this._worldMat('#9b74f0', { emissive: '#6e45db', emissiveIntensity: 0.72 }),
-      hazard: this._worldMat('#ffffff', { map: this.hazardTexture, roughness: 0.72 }),
-    };
 
     this._initWeather(biomeKey);
     this.lastGridVersion = -1;
@@ -1122,249 +734,18 @@ export class SiegeRenderer {
     this.ambientFlames.push({ group, q1, q2, glow, x, y, z, scale, phase: Math.random() * 6.28 });
   }
 
-  _buildStructureMesh(s) {
-    const g = new THREE.Group();
-    const { def } = s;
-    const part = (geo, mat, px, py, pz, sx, sy, sz, cast = true) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(px, py, pz);
-      m.scale.set(sx, sy, sz);
-      m.castShadow = cast;
-      m.receiveShadow = true;
-      g.add(m);
-      return m;
-    };
-
-    if (def.trapKind === 'pitch') {
-      // Organic glossy dark oil slick decal (NOT a flat black square!) + glowing magma base + 3-layer GLSL flames!
-      const puddle = new THREE.Mesh(this.floorQuadGeo, this.mats.pitch);
-      puddle.position.set(0, 0.032, 0);
-      puddle.rotation.y = ((s.x * 7 + s.y * 13) % 8) * 0.785;
-      puddle.scale.set(1.24, 1, 1.24);
-      puddle.receiveShadow = true;
-      g.add(puddle);
-
-      const emberGlow = new THREE.Mesh(
-        this.floorQuadGeo,
-        new THREE.MeshBasicMaterial({
-          map: this.fireGlowTexture, transparent: true, opacity: 0.85,
-          depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-        }),
-      );
-      emberGlow.position.set(0, 0.08, 0);
-      emberGlow.scale.set(2.2, 1, 2.2);
-      emberGlow.visible = false;
-      emberGlow.layers.set(1);
-      g.add(emberGlow);
-
-      const flames = [];
-      const specs = [
-        [0, 0.68, 0, 1.05, 1.48, this.fireMaterials[0]],
-        [-0.24, 0.50, 0.16, 0.72, 1.05, this.fireMaterials[1]],
-        [0.24, 0.52, -0.14, 0.74, 1.12, this.fireMaterials[2]],
-      ];
-      for (const [fx, fy, fz, fw, fh, fmat] of specs) {
-        const fl = new THREE.Mesh(this.quadGeo, fmat);
-        fl.position.set(fx, fy, fz);
-        fl.scale.set(fw, fh, 1);
-        fl.visible = false;
-        fl.layers.set(1);
-        g.add(fl);
-        flames.push({ mesh: fl, baseW: fw, baseH: fh, baseY: fy });
-      }
-      g.userData.emberGlow = emberGlow;
-      g.userData.flames = flames;
-    } else if (def.trapKind === 'pit') {
-      // Recessed steel-rimmed spike pit with diagonal pneumatic steel spikes!
-      part(this.boxGeo, this.mats.pit, 0, 0.025, 0, 0.84, 0.04, 0.84, false);
-      part(this.bevelGeo, this.mats.steel, 0, 0.055, -0.44, 0.96, 0.09, 0.1, false);
-      part(this.bevelGeo, this.mats.steel, 0, 0.055, 0.44, 0.96, 0.09, 0.1, false);
-      part(this.bevelGeo, this.mats.steel, -0.44, 0.055, 0, 0.1, 0.09, 0.84, false);
-      part(this.bevelGeo, this.mats.steel, 0.44, 0.055, 0, 0.1, 0.09, 0.84, false);
-      for (const [ox, oz] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22], [0, 0]]) {
-        part(this.coneGeo, this.mats.steel, ox, 0.2, oz, 0.14, 0.36, 0.14, false);
-      }
-    } else if (s.type === 'fence') {
-      part(this.bevelGeo, this.mats.dark, 0, 0.30, 0, 0.28, 0.60, 0.92);
-      part(this.boxGeo, this.mats.hazard, -0.14, 0.46, 0, 0.08, 0.18, 0.88, false);
-      for (const oz of [-0.32, 0, 0.32]) {
-        const spike = part(this.coneGeo, this.mats.steel, -0.22, 0.36, oz, 0.12, 0.46, 0.12);
-        spike.rotation.z = Math.PI * 0.36;
-      }
-    } else if (s.type === 'wall_wood' || s.type === 'wall_stone') {
-      const m = s.type === 'wall_stone' ? this.mats.stone : this.mats.wood;
-      const dm = s.type === 'wall_stone' ? this.mats.stoneDamaged : this.mats.woodDamaged;
-      // Sloped armored footing + beveled bastion core + steel grating walkway + crenellated battlements!
-      part(this.bevelGeo, this.mats.coping, -0.05, 0.14, 0, 1.12, 0.28, 1.02);
-      const body = part(this.bevelGeo, m, 0, WALL_TOP_Y * 0.5 + 0.06, 0, 0.96, WALL_TOP_Y - 0.12, 0.98);
-      part(this.boxGeo, this.mats.dark, 0, WALL_TOP_Y + 0.03, 0, 0.94, 0.06, 0.96, false);
-      const m1 = part(this.bevelGeo, m, -0.39, WALL_TOP_Y + 0.19, -0.26, 0.22, 0.32, 0.34);
-      const m2 = part(this.bevelGeo, m, -0.39, WALL_TOP_Y + 0.19, 0.26, 0.22, 0.32, 0.34);
-      part(this.boxGeo, s.type === 'wall_stone' ? this.mats.cyan : this.mats.accent, -0.49, WALL_TOP_Y * 0.64, 0, 0.04, 0.1, 0.72, false);
-      g.userData.damageSwap = { meshes: [body, m1, m2], intact: m, damaged: dm };
-    } else if (s.type === 'gate') {
-      // Heavy armored bastion gatehouse + overhead truss walkway + status beacon + sliding blast door!
-      const p1 = part(this.bevelGeo, this.mats.stone, 0, WALL_TOP_Y * 0.54, -0.78, 1.08, WALL_TOP_Y * 1.08, 0.48);
-      const p2 = part(this.bevelGeo, this.mats.stone, 0, WALL_TOP_Y * 0.54, 0.78, 1.08, WALL_TOP_Y * 1.08, 0.48);
-      part(this.bevelGeo, this.mats.dark, 0, WALL_TOP_Y + 0.22, -0.82, 0.46, 0.38, 0.46);
-      part(this.bevelGeo, this.mats.dark, 0, WALL_TOP_Y + 0.22, 0.82, 0.46, 0.38, 0.46);
-      const bridge = part(this.bevelGeo, this.mats.stone, 0, WALL_TOP_Y - 0.12, 0, 1.04, 0.30, 2.02);
-      const statusLight = part(this.boxGeo, this.mats.cyan, -0.53, WALL_TOP_Y - 0.10, 0, 0.06, 0.14, 1.38, false);
-      const door = part(this.bevelGeo, this.mats.steel, -0.1, 0.55, 0, 0.18, 1.05, 1.15);
-      g.userData.door = door;
-      g.userData.statusLight = statusLight;
-      g.userData.damageSwap = { meshes: [p1, p2, bridge], intact: this.mats.stone, damaged: this.mats.stoneDamaged };
-    } else if (def.isTower) {
-      const h = s.type === 'tower_artillery' ? 2.55 : s.type === 'tower_ballista' ? 2.25 : 2.02;
-      const w = def.gw - 0.2;
-      part(this.boxGeo, this.mats.dark, 0, 0.24, 0, w + 0.14, 0.48, w + 0.14);
-      const body = part(s.type === 'tower_artillery' ? this.cylGeo : this.boxGeo, this.mats.hull, 0, h * 0.5 + 0.1, 0, w, h - 0.2, w);
-      g.userData.damageSwap = { meshes: [body], intact: this.mats.hull, damaged: this.mats.hullDamaged };
-      // Corner armored buttress ribs & parapet merlons
-      for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        part(this.boxGeo, this.mats.dark, cx * (w * 0.46), h * 0.52, cz * (w * 0.46), 0.22, h * 0.88, 0.22);
-        part(this.boxGeo, this.mats.steel, cx * (w * 0.42), h + 0.24, cz * (w * 0.42), 0.28, 0.24, 0.28);
-      }
-      part(this.boxGeo, this.mats.steel, 0, h + 0.06, 0, w * 0.98, 0.16, w * 0.98);
-      part(this.boxGeo, s.type === 'tower_artillery' ? this.mats.gold : this.mats.cyan, -w * 0.49, h * 0.62, 0, 0.06, 0.22, w * 0.65, false);
-
-      // Rotating, recoiling turret assembly (detailed crossbow arms / dual cannon / rapid turret)!
-      const turret = new THREE.Group();
-      turret.position.set(0, h + 0.34, 0);
-      const turretCol = s.type === 'tower_artillery' ? this.mats.gold : s.type === 'tower_ballista' ? this.mats.cyan : this.mats.wood;
-      const base = new THREE.Mesh(this.boxGeo, this.mats.dark);
-      base.scale.set(0.72, 0.34, 0.66);
-      base.castShadow = true;
-      const barrel = new THREE.Group();
-      barrel.position.set(0.45, 0.06, 0);
-      if (s.type === 'tower_artillery') {
-        for (const oz of [-0.18, 0.18]) {
-          const tube = new THREE.Mesh(this.cylGeo, turretCol);
-          tube.rotation.z = Math.PI * 0.5;
-          tube.scale.set(0.22, 1.35, 0.22);
-          tube.position.set(0.12, 0.04, oz);
-          tube.castShadow = true;
-          barrel.add(tube);
-        }
-      } else {
-        const rail = new THREE.Mesh(this.boxGeo, turretCol);
-        rail.scale.set(1.18, 0.18, 0.28);
-        rail.castShadow = true;
-        const bowArm = new THREE.Mesh(this.boxGeo, s.type === 'tower_ballista' ? this.mats.steel : this.mats.accent);
-        bowArm.scale.set(0.14, 0.12, s.type === 'tower_ballista' ? 1.38 : 0.96);
-        bowArm.position.set(0.32, 0.02, 0);
-        bowArm.castShadow = true;
-        barrel.add(rail, bowArm);
-      }
-      turret.add(base, barrel);
-      turret.rotation.y = Math.PI; // Face west by default
-      g.add(turret);
-      g.userData.turret = turret;
-      g.userData.barrel = barrel;
-      g.userData.barrelBaseX = barrel.position.x;
-    } else if (def.isMagicTower) {
-      part(this.boxGeo, this.mats.dark, 0, 0.2, 0, 1.8, 0.4, 1.8);
-      part(this.cylGeo, this.mats.dark, 0, 1.2, 0, 1.45, 2.2, 1.45);
-      part(this.boxGeo, this.mats.steel, 0, 2.32, 0, 1.62, 0.18, 1.62);
-      const crystal = part(this.octGeo, this.mats.arts, 0, 3.05, 0, 0.62, 1.15, 0.62);
-      const runeRing = new THREE.Mesh(
-        this.ringGeo,
-        new THREE.MeshBasicMaterial({ color: 0xb185ff, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide }),
-      );
-      runeRing.position.set(0, 2.65, 0);
-      runeRing.scale.set(1.15, 1, 1.15);
-      runeRing.layers.set(1);
-      g.add(runeRing);
-      g.userData.crystal = crystal;
-      g.userData.runeRing = runeRing;
-    } else if (def.isKeep) {
-      const h = 1.7 + s.level * 0.45;
-      const body = part(this.boxGeo, this.mats.hull, 0, h * 0.45, 0, 2.86, h * 0.9, 2.86);
-      g.userData.damageSwap = { meshes: [body], intact: this.mats.hull, damaged: this.mats.hullDamaged };
-      part(this.boxGeo, this.mats.steel, 0, h + 0.14, 0, 2.45, 0.32, 2.45);
-      // Glowing cyan bridge command visor
-      part(this.boxGeo, this.mats.cyan, -1.24, h + 0.14, 0, 0.08, 0.22, 1.9, false);
-      part(this.boxGeo, this.mats.dark, 0, h + 0.58, 0, 1.25, 0.62, 1.25);
-      part(this.boxGeo, this.mats.cyan, 0, h + 0.62, 0, 1.32, 0.18, 1.32, false);
-      part(this.boxGeo, this.mats.accent, -1.46, h * 0.55, 0, 0.08, 0.42, 2.35, false);
-      // Rotating Rhodes Island radar mast
-      const radar = new THREE.Group();
-      radar.position.set(0, h + 1.18, 0);
-      const pole = new THREE.Mesh(this.cylGeo, this.mats.steel);
-      pole.scale.set(0.14, 0.65, 0.14);
-      const dish = new THREE.Mesh(this.boxGeo, this.mats.cyan);
-      dish.scale.set(0.14, 0.36, 1.15);
-      dish.position.set(0, 0.22, 0);
-      radar.add(pole, dish);
-      g.add(radar);
-      g.userData.radar = radar;
-    } else if (s.camp === 2) {
-      // Reunion Military Field Pavilion (sandbag perimeter + wooden ridge posts + real pitched A-frame canvas roof + crates!)
-      const w = def.gw - 0.16;
-      part(this.bevelGeo, this.mats.sandbag, 0, 0.16, 0, w + 0.26, 0.32, w + 0.26);
-      part(this.bevelGeo, this.mats.dark, 0, 0.56, 0, w * 0.88, 0.64, w * 0.88);
-      // Real pitched two-slope military canvas roof + timber ridge beam (no cheap circus cone!)
-      const slopeL = part(this.bevelGeo, this.mats.crimson, 0, 1.16, -w * 0.25, w * 1.04, 0.11, w * 0.62);
-      slopeL.rotation.x = -0.56;
-      const slopeR = part(this.bevelGeo, this.mats.crimson, 0, 1.16, w * 0.25, w * 1.04, 0.11, w * 0.62);
-      slopeR.rotation.x = 0.56;
-      part(this.bevelGeo, this.mats.crate, 0, 1.34, 0, w * 1.08, 0.12, 0.12);
-      for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        part(this.cylGeo, this.mats.crate, ox * w * 0.45, 0.52, oz * w * 0.45, 0.1, 1.02, 0.1);
-      }
-      part(this.bevelGeo, this.mats.crate, w * 0.54, 0.26, w * 0.32, 0.48, 0.48, 0.48);
-      part(this.bevelGeo, this.mats.crate, -w * 0.52, 0.22, -w * 0.34, 0.42, 0.4, 0.42);
-      part(this.cylGeo, this.mats.steel, w * 0.36, 1.9, -w * 0.36, 0.06, 1.65, 0.06);
-      const banner = part(this.boxGeo, this.mats.crimsonBanner, w * 0.36, 2.42, -w * 0.36 + 0.28, 0.05, 0.54, 0.52, false);
-      g.userData.banner = banner;
-    } else {
-      // Dormitory / Tactical Workshop with warm beveled stone plinth, slate roof & subtle Rhodes trim (no neon cubes!)
-      const roof = def.popAdd ? this.mats.cyan : def.auraKey === 'meleeAtk' ? this.mats.crimson
-        : def.auraKey === 'rangeAtk' ? this.mats.gold : def.auraKey === 'unitDef' ? this.mats.steel
-          : def.auraKey === 'speed' ? this.mats.accent : this.mats.wood;
-      const bw = def.gw - 0.2, bh = def.gh - 0.2;
-      part(this.bevelGeo, this.mats.coping, 0, 0.13, 0, bw + 0.14, 0.26, bh + 0.14);
-      const body = part(this.bevelGeo, this.mats.hull, 0, 0.64, 0, bw, 0.88, bh);
-      g.userData.damageSwap = { meshes: [body], intact: this.mats.hull, damaged: this.mats.hullDamaged };
-      // Layered dark slate eaves + recessed roof deck + warm HVAC units
-      part(this.bevelGeo, this.mats.dark, 0, 1.15, 0, bw + 0.1, 0.16, bh + 0.1);
-      part(this.bevelGeo, roof, 0, 1.24, 0, bw * 0.72, 0.09, bh * 0.72);
-      part(this.bevelGeo, this.mats.steel, bw * 0.2, 1.36, -bh * 0.18, bw * 0.28, 0.20, bh * 0.28);
-      // Warm interior windows framed in dark mullions
-      part(this.boxGeo, this.mats.dark, -bw * 0.5 - 0.01, 0.66, 0, 0.05, 0.34, bh * 0.66, false);
-      part(this.boxGeo, this.mats.windowWarm, -bw * 0.5 - 0.025, 0.66, 0, 0.03, 0.18, bh * 0.52, false);
-      part(this.boxGeo, this.mats.dark, 0, 0.66, bh * 0.5 + 0.01, bw * 0.66, 0.34, 0.05, false);
-      part(this.boxGeo, this.mats.windowWarm, 0, 0.66, bh * 0.5 + 0.025, bw * 0.52, 0.18, 0.03, false);
-    }
-
-    // Floating 3D HP bar (Layer 1, shown only when damaged or enemy tent).
-    if (!def.isTrap) {
-      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(def.gw * 0.82, 0.16), new THREE.MeshBasicMaterial({ color: 0x11151c, depthTest: false }));
-      const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(def.gw * 0.78, 0.11), new THREE.MeshBasicMaterial({ color: s.camp === 2 ? 0xff4d4d : 0x5ae6a8, depthTest: false }));
-      hpFill.position.z = 0.01;
-      hpBg.add(hpFill);
-      hpBg.position.set(0, def.isKeep ? 3.85 : def.isTower ? 3.25 : 2.05, 0);
-      hpBg.layers.set(1);
-      hpFill.layers.set(1);
-      hpBg.visible = s.camp === 2;
-      g.add(hpBg);
-      g.userData.hpBg = hpBg;
-      g.userData.hpFill = hpFill;
-    }
-
-    g.position.set(s.cx, 0, s.cy);
-    g.userData.level = s.level;
-    return g;
-  }
-
   _disposeStructureMesh(g) {
-    if (!g?.userData) return;
-    g.userData.emberGlow?.material?.dispose?.();
-    g.userData.runeRing?.material?.dispose?.();
-    g.userData.hpBg?.geometry?.dispose?.();
-    g.userData.hpBg?.material?.dispose?.();
-    g.userData.hpFill?.geometry?.dispose?.();
-    g.userData.hpFill?.material?.dispose?.();
+    if (!g) return;
+    g.userData?.holoBox?.userData?.holo?.dispose?.();
+    g.traverse(child => {
+      if (child.userData?.ownGeo) child.geometry?.dispose?.();
+    });
+    g.userData?.emberGlow?.material?.dispose?.();
+    g.userData?.runeRing?.material?.dispose?.();
+    g.userData?.hpBg?.geometry?.dispose?.();
+    g.userData?.hpBg?.material?.dispose?.();
+    g.userData?.hpFill?.geometry?.dispose?.();
+    g.userData?.hpFill?.material?.dispose?.();
   }
 
   _syncStructures(sim, dt) {
@@ -1374,13 +755,18 @@ export class SiegeRenderer {
       for (const s of sim.grid.structures) {
         if (!s.alive) continue;
         activeIds.add(s.uid);
+        const neighborMask = computeWallNeighborMask(sim.grid, s);
         let mesh = this.structMeshes.get(s.uid);
-        if (!mesh || (s.def.isKeep && mesh.userData.level !== s.level)) {
+        if (
+          !mesh
+          || (s.def.isKeep && mesh.userData.level !== s.level)
+          || mesh.userData.neighborMask !== neighborMask
+        ) {
           if (mesh) {
             this.structGroup.remove(mesh);
             this._disposeStructureMesh(mesh);
           }
-          mesh = this._buildStructureMesh(s);
+          mesh = buildArknightsStructureMesh(s, this.arkKit, neighborMask);
           this.structMeshes.set(s.uid, mesh);
           this.structGroup.add(mesh);
         }
@@ -1440,10 +826,10 @@ export class SiegeRenderer {
 
       // Smooth sliding gate door + open/closed status indicator
       if (g.userData.door) {
-        const targetY = s.gateOpen ? 1.08 : 0.52;
+        const targetY = s.gateOpen ? 1.12 : 0.52;
         g.userData.door.position.y += (targetY - g.userData.door.position.y) * Math.min(1, dt * 10);
         if (g.userData.statusLight) {
-          g.userData.statusLight.material = s.gateOpen ? this.mats.cyan : this.mats.closedRed;
+          g.userData.statusLight.material = s.gateOpen ? this.arkKit.gateOpenMat : this.arkKit.gateClosedMat;
         }
       }
 
@@ -1458,12 +844,21 @@ export class SiegeRenderer {
 
       if (g.userData.crystal) {
         g.userData.crystal.rotation.y = this.simTime * 1.8;
-        g.userData.crystal.position.y = 3.05 + Math.sin(this.simTime * 2.6) * 0.14;
-        if (g.userData.runeRing) g.userData.runeRing.rotation.z = -this.simTime * 1.1;
+        g.userData.crystal.position.y = 2.25 + Math.sin(this.simTime * 2.6) * 0.14;
+        if (g.userData.runeRing) g.userData.runeRing.rotation.y = -this.simTime * 0.95;
       }
 
       if (g.userData.radar) {
         g.userData.radar.rotation.y = this.simTime * 1.15;
+      }
+
+      // Gentle Arknights Blue Objective Box (蓝门) holographic breathing pulse!
+      if (g.userData.holoBox?.userData?.holo) {
+        const hb = g.userData.holoBox.userData.holo;
+        const bp = 0.84 + Math.sin(this.simTime * 3.2) * 0.14;
+        hb.wireMat.opacity = 0.88 * bp + 0.1;
+        hb.wallMat.opacity = 0.56 * bp;
+        hb.signMat.opacity = 0.86 + Math.sin(this.simTime * 3.2) * 0.12;
       }
 
       if (g.userData.banner) {
@@ -1775,10 +1170,10 @@ export class SiegeRenderer {
   _syncProjectilesAndFX(sim, dt) {
     const q = this.camera.quaternion;
 
-    // Rich 3D oriented projectiles + glowing fiery/arts particle trails!
+    // Sleek 3D faceted bolts & octahedral Originium energy cores + glowing flight trails!
     while (this.projectileMeshes.length < sim.projectiles.length) {
       const m = new THREE.Mesh(
-        this.boxGeo,
+        this.boltGeo,
         new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 0.96, depthWrite: false }),
       );
       m.layers.set(1);
@@ -1806,12 +1201,14 @@ export class SiegeRenderer {
       const colHex = p.color || defaultColors[p.kind] || 0xffffff;
       m.material.color.setHex(colHex);
       const isOrb = p.kind === 'artillery' || p.kind === 'mortar' || p.kind === 'fireball' || p.kind === 'arts' || p.kind === 'ice';
+      const targetGeo = isOrb ? this.orbGeo : this.boltGeo;
+      if (m.geometry !== targetGeo) m.geometry = targetGeo;
       if (isOrb) {
-        const s = p.kind === 'arts' || p.kind === 'ice' ? 0.26 : 0.36;
-        m.scale.set(s * 1.4, s, s);
+        const s = p.kind === 'arts' || p.kind === 'ice' ? 0.30 : 0.42;
+        m.scale.set(s * 1.35, s, s);
       } else {
-        const len = p.kind === 'bolt' || p.kind === 'fire_arrow' || p.kind === 'purple_bolt' ? 0.72 : p.kind === 'bullet' ? 0.56 : 0.52;
-        m.scale.set(len, 0.09, 0.09);
+        const len = p.kind === 'bolt' || p.kind === 'fire_arrow' || p.kind === 'purple_bolt' ? 0.82 : p.kind === 'bullet' ? 0.62 : 0.58;
+        m.scale.set(len, 1.05, 1.05);
       }
 
       // Spawn crisp flight trails for fire arrows, fireballs, mortars, heavy bolts, and arts!
@@ -2087,51 +1484,74 @@ export class SiegeRenderer {
   }
 
   _syncRouteWarnings(sim, dt) {
-    const show = sim.phase === 'prep';
-    if (!show) {
+    const isPrep = sim.phase === 'prep';
+    const isWave = sim.phase === 'wave';
+    if (!isPrep && !isWave) {
       for (const rl of this.routeLanes) {
         rl.strip.visible = false;
-        rl.beacon.visible = false;
+        rl.redBox.visible = false;
       }
       return;
     }
-    this.routeArrowTexture.offset.x -= dt * 1.45;
-    const intel = sim.getNextWaveIntel();
-    // Deduplicate lane rows cleanly (bucket into up to 3–4 visual lanes).
+    if (isPrep) this.routeArrowTexture.offset.x -= dt * 1.45;
+
+    // Resolve active enemy spawn lanes for BOTH prep (next wave) and wave (current wave)
+    // so the iconic Arknights 3D Red Spawn Boxes (红门) stay anchored at enemy entry portals!
     const buckets = [];
+    const pushLane = (yMid, boss = false, siege = false) => {
+      const existing = buckets.find(b => Math.abs(b.y - yMid) < 2.2);
+      if (existing) {
+        existing.boss = existing.boss || boss;
+        existing.siege = existing.siege || siege;
+      } else {
+        buckets.push({ y: yMid, boss, siege });
+      }
+    };
+    const intel = isPrep ? sim.getNextWaveIntel() : null;
     if (intel) {
-      for (const ln of intel.lanes) {
-        const existing = buckets.find(b => Math.abs(b.y - ln.yMid) < 2.2);
-        if (existing) {
-          existing.boss = existing.boss || ln.boss;
-          existing.siege = existing.siege || ln.siege;
-        } else {
-          buckets.push({ y: ln.yMid, boss: ln.boss, siege: ln.siege });
-        }
+      for (const ln of intel.lanes) pushLane(ln.yMid, ln.boss, ln.siege);
+    } else if (sim.level?.waves?.length) {
+      const wIdx = Math.max(0, Math.min(sim.level.waves.length - 1, (sim.waveIndex || 1) - 1));
+      const curWave = sim.level.waves[wIdx];
+      for (const grp of (curWave?.groups || [])) {
+        pushLane(((grp.yMin ?? 6) + (grp.yMax ?? 11)) * 0.5, false, false);
       }
     }
-    const pulse = 0.72 + Math.sin(this.simTime * 5.2) * 0.22;
+
+    const q = this.camera.quaternion;
+    const pulse = 0.76 + Math.sin(this.simTime * (isPrep ? 5.2 : 3.4)) * 0.20;
     for (let i = 0; i < this.routeLanes.length; i++) {
       const rl = this.routeLanes[i];
       const b = buckets[i];
       if (!b) {
         rl.strip.visible = false;
-        rl.beacon.visible = false;
+        rl.redBox.visible = false;
         continue;
       }
-      const len = 19.5;
-      rl.strip.visible = true;
-      rl.strip.position.set(0.6 + len * 0.5, 0.045, b.y);
-      rl.strip.scale.set(len, 1, b.boss ? 1.45 : 0.95);
-      rl.strip.material.color.setHex(b.boss ? 0xff2438 : b.siege ? 0xff6e28 : 0xff3b3b);
-      rl.strip.material.opacity = (b.boss ? 0.85 : 0.58) * pulse;
 
-      rl.beacon.visible = true;
-      rl.beacon.position.set(1.0, 0.06, b.y);
-      const bs = (b.boss ? 1.15 : 0.72) * (0.9 + Math.sin(this.simTime * 6 + i) * 0.14);
-      rl.beacon.scale.set(bs, 1, bs);
-      rl.beacon.material.color.setHex(b.boss ? 0xff2238 : 0xff5242);
-      rl.beacon.material.opacity = 0.88 * pulse;
+      // Persistent 3D Holographic Red Enemy Spawn Box (红门 / 侵入点)!
+      rl.redBox.visible = true;
+      rl.redBox.position.set(1.0, 0.01, b.y);
+      const bs = b.boss ? 1.12 : 1.0;
+      rl.redBox.scale.set(bs, bs, bs);
+      const holo = rl.redBox.userData?.holo;
+      if (holo) {
+        holo.wireMat.opacity = Math.min(1, (b.boss ? 1.0 : 0.88) * pulse + 0.08);
+        holo.wallMat.opacity = (isPrep ? 0.68 : 0.48) * pulse;
+        holo.signMat.opacity = Math.min(1, 0.82 * pulse + 0.16);
+      }
+
+      // Scrolling red tactical route chevrons shown during wave prep
+      if (isPrep) {
+        const len = 18.8;
+        rl.strip.visible = true;
+        rl.strip.position.set(1.75 + len * 0.5, 0.045, b.y);
+        rl.strip.scale.set(len, 1, b.boss ? 1.45 : 0.95);
+        rl.strip.material.color.setHex(b.boss ? 0xff2438 : b.siege ? 0xff6e28 : 0xff3b3b);
+        rl.strip.material.opacity = (b.boss ? 0.85 : 0.58) * pulse;
+      } else {
+        rl.strip.visible = false;
+      }
     }
   }
 
@@ -2276,6 +1696,14 @@ export class SiegeRenderer {
   }
 
   dispose() {
+    for (const rl of this.routeLanes) rl.redBox?.userData?.holo?.dispose?.();
+    this.pbrAtlas?.dispose?.();
+    this.pbrDamagedAtlas?.dispose?.();
+    this.arkKit?.pbrMat?.dispose?.();
+    this.arkKit?.pbrDamagedMat?.dispose?.();
+    this.arkKit?.emissiveMat?.dispose?.();
+    this.arkKit?.gateOpenMat?.dispose?.();
+    this.arkKit?.gateClosedMat?.dispose?.();
     this.hd2d.dispose();
     this.spriteBank.dispose();
     this.renderer.dispose();
