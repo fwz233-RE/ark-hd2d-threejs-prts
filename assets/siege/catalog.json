@@ -1,0 +1,3818 @@
+{
+  "format": "spine38",
+  "portraits": {
+    "image": "portraits.webp",
+    "columns": 8,
+    "rows": 8,
+    "cellSize": 112,
+    "count": 58
+  },
+  "units": {
+    "char_245_cello": {
+      "id": "char_245_cello",
+      "name": "塑心",
+      "portrait": 0,
+      "front": {
+        "skel": "spine/char_245_cello/front.skel",
+        "atlas": "spine/char_245_cello/front.atlas",
+        "image": "spine/char_245_cello/front.webp",
+        "bodyHeight": 423.71,
+        "groundY": -1.64,
+        "centerX": -39.03
+      },
+      "build": {
+        "skel": "spine/char_245_cello/build.skel",
+        "atlas": "spine/char_245_cello/build.atlas",
+        "image": "spine/char_245_cello/build.webp",
+        "bodyHeight": 421.05,
+        "groundY": -1.64,
+        "centerX": -35.98
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 8,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.333,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.6,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Attack",
+            "Skill_2_End"
+          ],
+          "duration": 2.167,
+          "loop": false
+        }
+      }
+    },
+    "char_2025_shu": {
+      "id": "char_2025_shu",
+      "name": "黍",
+      "portrait": 1,
+      "front": {
+        "skel": "spine/char_2025_shu/front.skel",
+        "atlas": "spine/char_2025_shu/front.atlas",
+        "image": "spine/char_2025_shu/front.webp",
+        "bodyHeight": 432.59,
+        "groundY": -1.57,
+        "centerX": -71.99
+      },
+      "build": {
+        "skel": "spine/char_2025_shu/build.skel",
+        "atlas": "spine/char_2025_shu/build.atlas",
+        "image": "spine/char_2025_shu/build.webp",
+        "bodyHeight": 429.94,
+        "groundY": 0.65,
+        "centerX": -66.59
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 3.333,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_1",
+          "duration": 1.2,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Attack_1",
+            "Skill_3_End"
+          ],
+          "duration": 1.867,
+          "loop": false
+        }
+      }
+    },
+    "char_1041_angel2": {
+      "id": "char_1041_angel2",
+      "name": "新约能天使",
+      "portrait": 2,
+      "front": {
+        "skel": "spine/char_1041_angel2/front.skel",
+        "atlas": "spine/char_1041_angel2/front.atlas",
+        "image": "spine/char_1041_angel2/front.webp",
+        "bodyHeight": 429.2,
+        "groundY": -0.83,
+        "centerX": -41.15
+      },
+      "build": {
+        "skel": "spine/char_1041_angel2/build.skel",
+        "atlas": "spine/char_1041_angel2/build.atlas",
+        "image": "spine/char_1041_angel2/build.webp",
+        "bodyHeight": 401.56,
+        "groundY": -0.15,
+        "centerX": -11.24
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.333,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Skill",
+            "Skill_3_End"
+          ],
+          "duration": 2.833,
+          "loop": false
+        }
+      }
+    },
+    "char_1050_chen3": {
+      "id": "char_1050_chen3",
+      "name": "赤刃明霄陈",
+      "portrait": 3,
+      "front": {
+        "skel": "spine/char_1050_chen3/front.skel",
+        "atlas": "spine/char_1050_chen3/front.atlas",
+        "image": "spine/char_1050_chen3/front.webp",
+        "bodyHeight": 484.29,
+        "groundY": -56.17,
+        "centerX": -11.34
+      },
+      "build": {
+        "skel": "spine/char_1050_chen3/build.skel",
+        "atlas": "spine/char_1050_chen3/build.atlas",
+        "image": "spine/char_1050_chen3/build.webp",
+        "bodyHeight": 430.85,
+        "groundY": -2.74,
+        "centerX": 4.15
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 3,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.233,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Loop",
+            "Skill_3_End"
+          ],
+          "duration": 1.933,
+          "loop": false
+        }
+      }
+    },
+    "char_124_kroos": {
+      "id": "char_124_kroos",
+      "name": "克洛丝",
+      "portrait": 4,
+      "front": {
+        "skel": "spine/char_124_kroos/front.skel",
+        "atlas": "spine/char_124_kroos/front.atlas",
+        "image": "spine/char_124_kroos/front.webp",
+        "bodyHeight": 438.99,
+        "groundY": -1.97,
+        "centerX": 39.44
+      },
+      "build": {
+        "skel": "spine/char_124_kroos/build.skel",
+        "atlas": "spine/char_124_kroos/build.atlas",
+        "image": "spine/char_124_kroos/build.webp",
+        "bodyHeight": 448.32,
+        "groundY": -1.69,
+        "centerX": 8
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 0.933,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_503_rang": {
+      "id": "char_503_rang",
+      "name": "巡林者",
+      "portrait": 5,
+      "front": {
+        "skel": "spine/char_503_rang/front.skel",
+        "atlas": "spine/char_503_rang/front.atlas",
+        "image": "spine/char_503_rang/front.webp",
+        "bodyHeight": 351.06,
+        "groundY": -4.68,
+        "centerX": 17.13
+      },
+      "build": {
+        "skel": "spine/char_503_rang/build.skel",
+        "atlas": "spine/char_503_rang/build.atlas",
+        "image": "spine/char_503_rang/build.webp",
+        "bodyHeight": 376.98,
+        "groundY": -5.97,
+        "centerX": -9.26
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_211_adnach": {
+      "id": "char_211_adnach",
+      "name": "安德切尔",
+      "portrait": 6,
+      "front": {
+        "skel": "spine/char_211_adnach/front.skel",
+        "atlas": "spine/char_211_adnach/front.atlas",
+        "image": "spine/char_211_adnach/front.webp",
+        "bodyHeight": 386.96,
+        "groundY": -1.31,
+        "centerX": 34.19
+      },
+      "build": {
+        "skel": "spine/char_211_adnach/build.skel",
+        "atlas": "spine/char_211_adnach/build.atlas",
+        "image": "spine/char_211_adnach/build.webp",
+        "bodyHeight": 386.47,
+        "groundY": -2.63,
+        "centerX": -10.94
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_126_shotst": {
+      "id": "char_126_shotst",
+      "name": "流星",
+      "portrait": 7,
+      "front": {
+        "skel": "spine/char_126_shotst/front.skel",
+        "atlas": "spine/char_126_shotst/front.atlas",
+        "image": "spine/char_126_shotst/front.webp",
+        "bodyHeight": 391.22,
+        "groundY": -2.69,
+        "centerX": 12.41
+      },
+      "build": {
+        "skel": "spine/char_126_shotst/build.skel",
+        "atlas": "spine/char_126_shotst/build.atlas",
+        "image": "spine/char_126_shotst/build.webp",
+        "bodyHeight": 395.06,
+        "groundY": -0.13,
+        "centerX": -23.42
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_190_clour": {
+      "id": "char_190_clour",
+      "name": "红云",
+      "portrait": 8,
+      "front": {
+        "skel": "spine/char_190_clour/front.skel",
+        "atlas": "spine/char_190_clour/front.atlas",
+        "image": "spine/char_190_clour/front.webp",
+        "bodyHeight": 400.9,
+        "groundY": -2.17,
+        "centerX": -3.87
+      },
+      "build": {
+        "skel": "spine/char_190_clour/build.skel",
+        "atlas": "spine/char_190_clour/build.atlas",
+        "image": "spine/char_190_clour/build.webp",
+        "bodyHeight": 402.46,
+        "groundY": -0.95,
+        "centerX": -14.04
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_129_bluep": {
+      "id": "char_129_bluep",
+      "name": "蓝毒",
+      "portrait": 9,
+      "front": {
+        "skel": "spine/char_129_bluep/front.skel",
+        "atlas": "spine/char_129_bluep/front.atlas",
+        "image": "spine/char_129_bluep/front.webp",
+        "bodyHeight": 378.15,
+        "groundY": -3.17,
+        "centerX": 0.42
+      },
+      "build": {
+        "skel": "spine/char_129_bluep/build.skel",
+        "atlas": "spine/char_129_bluep/build.atlas",
+        "image": "spine/char_129_bluep/build.webp",
+        "bodyHeight": 397.13,
+        "groundY": -3.59,
+        "centerX": -23.9
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.133,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_204_platnm": {
+      "id": "char_204_platnm",
+      "name": "白金",
+      "portrait": 10,
+      "front": {
+        "skel": "spine/char_204_platnm/front.skel",
+        "atlas": "spine/char_204_platnm/front.atlas",
+        "image": "spine/char_204_platnm/front.webp",
+        "bodyHeight": 404.84,
+        "groundY": -1.48,
+        "centerX": -9.88
+      },
+      "build": {
+        "skel": "spine/char_204_platnm/build.skel",
+        "atlas": "spine/char_204_platnm/build.atlas",
+        "image": "spine/char_204_platnm/build.webp",
+        "bodyHeight": 408.48,
+        "groundY": 0.15,
+        "centerX": -51.31
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.5,
+          "loop": false
+        }
+      }
+    },
+    "char_367_swllow": {
+      "id": "char_367_swllow",
+      "name": "灰喉",
+      "portrait": 11,
+      "front": {
+        "skel": "spine/char_367_swllow/front.skel",
+        "atlas": "spine/char_367_swllow/front.atlas",
+        "image": "spine/char_367_swllow/front.webp",
+        "bodyHeight": 397.71,
+        "groundY": -1.28,
+        "centerX": -14.61
+      },
+      "build": {
+        "skel": "spine/char_367_swllow/build.skel",
+        "atlas": "spine/char_367_swllow/build.atlas",
+        "image": "spine/char_367_swllow/build.webp",
+        "bodyHeight": 408.63,
+        "groundY": -4.08,
+        "centerX": -5.3
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 1.333,
+          "loop": false
+        }
+      }
+    },
+    "char_332_archet": {
+      "id": "char_332_archet",
+      "name": "空弦",
+      "portrait": 12,
+      "front": {
+        "skel": "spine/char_332_archet/front.skel",
+        "atlas": "spine/char_332_archet/front.atlas",
+        "image": "spine/char_332_archet/front.webp",
+        "bodyHeight": 413,
+        "groundY": -3.39,
+        "centerX": 13.96
+      },
+      "build": {
+        "skel": "spine/char_332_archet/build.skel",
+        "atlas": "spine/char_332_archet/build.atlas",
+        "image": "spine/char_332_archet/build.webp",
+        "bodyHeight": 410.58,
+        "groundY": -3.85,
+        "centerX": -46.16
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.2,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3",
+          "anims": [
+            "Skill_3"
+          ],
+          "duration": 1.233,
+          "loop": false
+        }
+      }
+    },
+    "char_366_acdrop": {
+      "id": "char_366_acdrop",
+      "name": "酸糖",
+      "portrait": 13,
+      "front": {
+        "skel": "spine/char_366_acdrop/front.skel",
+        "atlas": "spine/char_366_acdrop/front.atlas",
+        "image": "spine/char_366_acdrop/front.webp",
+        "bodyHeight": 405.43,
+        "groundY": -1.45,
+        "centerX": -39.11
+      },
+      "build": {
+        "skel": "spine/char_366_acdrop/build.skel",
+        "atlas": "spine/char_366_acdrop/build.atlas",
+        "image": "spine/char_366_acdrop/build.webp",
+        "bodyHeight": 429.32,
+        "groundY": -1.09,
+        "centerX": -1.34
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3.333,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 6.6,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_4055_bgsnow": {
+      "id": "char_4055_bgsnow",
+      "name": "鸿雪",
+      "portrait": 14,
+      "front": {
+        "skel": "spine/char_4055_bgsnow/front.skel",
+        "atlas": "spine/char_4055_bgsnow/front.atlas",
+        "image": "spine/char_4055_bgsnow/front.webp",
+        "bodyHeight": 432.08,
+        "groundY": -2.74,
+        "centerX": 3.71
+      },
+      "build": {
+        "skel": "spine/char_4055_bgsnow/build.skel",
+        "atlas": "spine/char_4055_bgsnow/build.atlas",
+        "image": "spine/char_4055_bgsnow/build.webp",
+        "bodyHeight": 426.48,
+        "groundY": -1.5,
+        "centerX": -22.64
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1.6,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Loop",
+            "Skill_3_End"
+          ],
+          "duration": 2.167,
+          "loop": false
+        }
+      }
+    },
+    "char_145_prove": {
+      "id": "char_145_prove",
+      "name": "普罗旺斯",
+      "portrait": 15,
+      "front": {
+        "skel": "spine/char_145_prove/front.skel",
+        "atlas": "spine/char_145_prove/front.atlas",
+        "image": "spine/char_145_prove/front.webp",
+        "bodyHeight": 421.72,
+        "groundY": -1.22,
+        "centerX": -3.57
+      },
+      "build": {
+        "skel": "spine/char_145_prove/build.skel",
+        "atlas": "spine/char_145_prove/build.atlas",
+        "image": "spine/char_145_prove/build.webp",
+        "bodyHeight": 421.67,
+        "groundY": -2.46,
+        "centerX": -33.56
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_219_meteo": {
+      "id": "char_219_meteo",
+      "name": "陨星",
+      "portrait": 16,
+      "front": {
+        "skel": "spine/char_219_meteo/front.skel",
+        "atlas": "spine/char_219_meteo/front.atlas",
+        "image": "spine/char_219_meteo/front.webp",
+        "bodyHeight": 363.59,
+        "groundY": -1.07,
+        "centerX": 34.92
+      },
+      "build": {
+        "skel": "spine/char_219_meteo/build.skel",
+        "atlas": "spine/char_219_meteo/build.atlas",
+        "image": "spine/char_219_meteo/build.webp",
+        "bodyHeight": 363.8,
+        "groundY": -0.99,
+        "centerX": -18.19
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 0.967,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.033,
+          "loop": false
+        }
+      }
+    },
+    "char_158_milu": {
+      "id": "char_158_milu",
+      "name": "守林人",
+      "portrait": 17,
+      "front": {
+        "skel": "spine/char_158_milu/front.skel",
+        "atlas": "spine/char_158_milu/front.atlas",
+        "image": "spine/char_158_milu/front.webp",
+        "bodyHeight": 379.93,
+        "groundY": -14.67,
+        "centerX": 60.65
+      },
+      "build": {
+        "skel": "spine/char_158_milu/build.skel",
+        "atlas": "spine/char_158_milu/build.atlas",
+        "image": "spine/char_158_milu/build.webp",
+        "bodyHeight": 414.82,
+        "groundY": -2.92,
+        "centerX": 3.93
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.767,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_197_poca": {
+      "id": "char_197_poca",
+      "name": "早露",
+      "portrait": 18,
+      "front": {
+        "skel": "spine/char_197_poca/front.skel",
+        "atlas": "spine/char_197_poca/front.atlas",
+        "image": "spine/char_197_poca/front.webp",
+        "bodyHeight": 389.51,
+        "groundY": -1.75,
+        "centerX": 70.43
+      },
+      "build": {
+        "skel": "spine/char_197_poca/build.skel",
+        "atlas": "spine/char_197_poca/build.atlas",
+        "image": "spine/char_197_poca/build.webp",
+        "bodyHeight": 405.74,
+        "groundY": -3.68,
+        "centerX": -2.17
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 2.667,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 2.367,
+          "loop": false
+        }
+      }
+    },
+    "char_123_fang": {
+      "id": "char_123_fang",
+      "name": "芬",
+      "portrait": 19,
+      "front": {
+        "skel": "spine/char_123_fang/front.skel",
+        "atlas": "spine/char_123_fang/front.atlas",
+        "image": "spine/char_123_fang/front.webp",
+        "bodyHeight": 396.97,
+        "groundY": -1.42,
+        "centerX": 72.32
+      },
+      "build": {
+        "skel": "spine/char_123_fang/build.skel",
+        "atlas": "spine/char_123_fang/build.atlas",
+        "image": "spine/char_123_fang/build.webp",
+        "bodyHeight": 397.23,
+        "groundY": -2.55,
+        "centerX": -4.58
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_340_shwaz": {
+      "id": "char_340_shwaz",
+      "name": "黑",
+      "portrait": 20,
+      "front": {
+        "skel": "spine/char_340_shwaz/front.skel",
+        "atlas": "spine/char_340_shwaz/front.atlas",
+        "image": "spine/char_340_shwaz/front.webp",
+        "bodyHeight": 406.52,
+        "groundY": -8,
+        "centerX": -5.86
+      },
+      "build": {
+        "skel": "spine/char_340_shwaz/build.skel",
+        "atlas": "spine/char_340_shwaz/build.atlas",
+        "image": "spine/char_340_shwaz/build.webp",
+        "bodyHeight": 406.29,
+        "groundY": -1,
+        "centerX": -26.89
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.333,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1.6,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 2.3,
+          "loop": false
+        }
+      }
+    },
+    "char_240_wyvern": {
+      "id": "char_240_wyvern",
+      "name": "香草",
+      "portrait": 21,
+      "front": {
+        "skel": "spine/char_240_wyvern/front.skel",
+        "atlas": "spine/char_240_wyvern/front.atlas",
+        "image": "spine/char_240_wyvern/front.webp",
+        "bodyHeight": 364.71,
+        "groundY": -2.39,
+        "centerX": 72.4
+      },
+      "build": {
+        "skel": "spine/char_240_wyvern/build.skel",
+        "atlas": "spine/char_240_wyvern/build.atlas",
+        "image": "spine/char_240_wyvern/build.webp",
+        "bodyHeight": 373.8,
+        "groundY": -1.14,
+        "centerX": 0.23
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_149_scave": {
+      "id": "char_149_scave",
+      "name": "清道夫",
+      "portrait": 22,
+      "front": {
+        "skel": "spine/char_149_scave/front.skel",
+        "atlas": "spine/char_149_scave/front.atlas",
+        "image": "spine/char_149_scave/front.webp",
+        "bodyHeight": 379.89,
+        "groundY": -2.74,
+        "centerX": -36.75
+      },
+      "build": {
+        "skel": "spine/char_149_scave/build.skel",
+        "atlas": "spine/char_149_scave/build.atlas",
+        "image": "spine/char_149_scave/build.webp",
+        "bodyHeight": 387.28,
+        "groundY": -0.23,
+        "centerX": -35.4
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 0.933,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_192_falco": {
+      "id": "char_192_falco",
+      "name": "翎羽",
+      "portrait": 23,
+      "front": {
+        "skel": "spine/char_192_falco/front.skel",
+        "atlas": "spine/char_192_falco/front.atlas",
+        "image": "spine/char_192_falco/front.webp",
+        "bodyHeight": 381.52,
+        "groundY": -3.65,
+        "centerX": 32.1
+      },
+      "build": {
+        "skel": "spine/char_192_falco/build.skel",
+        "atlas": "spine/char_192_falco/build.atlas",
+        "image": "spine/char_192_falco/build.webp",
+        "bodyHeight": 406.24,
+        "groundY": -4.03,
+        "centerX": -13.53
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2.4,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_102_texas": {
+      "id": "char_102_texas",
+      "name": "德克萨斯",
+      "portrait": 24,
+      "front": {
+        "skel": "spine/char_102_texas/front.skel",
+        "atlas": "spine/char_102_texas/front.atlas",
+        "image": "spine/char_102_texas/front.webp",
+        "bodyHeight": 408.7,
+        "groundY": -0.39,
+        "centerX": 33.83
+      },
+      "build": {
+        "skel": "spine/char_102_texas/build.skel",
+        "atlas": "spine/char_102_texas/build.atlas",
+        "image": "spine/char_102_texas/build.webp",
+        "bodyHeight": 409.75,
+        "groundY": -1.25,
+        "centerX": -12.01
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 2.167,
+          "loop": false
+        }
+      }
+    },
+    "char_198_blackd": {
+      "id": "char_198_blackd",
+      "name": "讯使",
+      "portrait": 25,
+      "front": {
+        "skel": "spine/char_198_blackd/front.skel",
+        "atlas": "spine/char_198_blackd/front.atlas",
+        "image": "spine/char_198_blackd/front.webp",
+        "bodyHeight": 405.44,
+        "groundY": -0.71,
+        "centerX": -31.21
+      },
+      "build": {
+        "skel": "spine/char_198_blackd/build.skel",
+        "atlas": "spine/char_198_blackd/build.atlas",
+        "image": "spine/char_198_blackd/build.webp",
+        "bodyHeight": 427.42,
+        "groundY": -0.5,
+        "centerX": 20.96
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.5,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_115_headbr": {
+      "id": "char_115_headbr",
+      "name": "凛冬",
+      "portrait": 26,
+      "front": {
+        "skel": "spine/char_115_headbr/front.skel",
+        "atlas": "spine/char_115_headbr/front.atlas",
+        "image": "spine/char_115_headbr/front.webp",
+        "bodyHeight": 363.09,
+        "groundY": -1.96,
+        "centerX": -12.16
+      },
+      "build": {
+        "skel": "spine/char_115_headbr/build.skel",
+        "atlas": "spine/char_115_headbr/build.atlas",
+        "image": "spine/char_115_headbr/build.webp",
+        "bodyHeight": 386.46,
+        "groundY": -2.73,
+        "centerX": -10.05
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 3.4,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.433,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_112_siege": {
+      "id": "char_112_siege",
+      "name": "推进之王",
+      "portrait": 27,
+      "front": {
+        "skel": "spine/char_112_siege/front.skel",
+        "atlas": "spine/char_112_siege/front.atlas",
+        "image": "spine/char_112_siege/front.webp",
+        "bodyHeight": 432.61,
+        "groundY": -26.3,
+        "centerX": -11.6
+      },
+      "build": {
+        "skel": "spine/char_112_siege/build.skel",
+        "atlas": "spine/char_112_siege/build.atlas",
+        "image": "spine/char_112_siege/build.webp",
+        "bodyHeight": 411.63,
+        "groundY": -1.35,
+        "centerX": -5.98
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.5,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.667,
+          "loop": false
+        }
+      }
+    },
+    "char_208_melan": {
+      "id": "char_208_melan",
+      "name": "玫兰莎",
+      "portrait": 28,
+      "front": {
+        "skel": "spine/char_208_melan/front.skel",
+        "atlas": "spine/char_208_melan/front.atlas",
+        "image": "spine/char_208_melan/front.webp",
+        "bodyHeight": 443.66,
+        "groundY": -2.8,
+        "centerX": -15.58
+      },
+      "build": {
+        "skel": "spine/char_208_melan/build.skel",
+        "atlas": "spine/char_208_melan/build.atlas",
+        "image": "spine/char_208_melan/build.webp",
+        "bodyHeight": 435.84,
+        "groundY": -3.32,
+        "centerX": -23.82
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_283_midn": {
+      "id": "char_283_midn",
+      "name": "月见夜",
+      "portrait": 29,
+      "front": {
+        "skel": "spine/char_283_midn/front.skel",
+        "atlas": "spine/char_283_midn/front.atlas",
+        "image": "spine/char_283_midn/front.webp",
+        "bodyHeight": 390.1,
+        "groundY": -1.39,
+        "centerX": 3.64
+      },
+      "build": {
+        "skel": "spine/char_283_midn/build.skel",
+        "atlas": "spine/char_283_midn/build.atlas",
+        "image": "spine/char_283_midn/build.webp",
+        "bodyHeight": 391.85,
+        "groundY": -2.57,
+        "centerX": -7.52
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1.167,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_130_doberm": {
+      "id": "char_130_doberm",
+      "name": "杜宾",
+      "portrait": 30,
+      "front": {
+        "skel": "spine/char_130_doberm/front.skel",
+        "atlas": "spine/char_130_doberm/front.atlas",
+        "image": "spine/char_130_doberm/front.webp",
+        "bodyHeight": 399.08,
+        "groundY": -1.06,
+        "centerX": -47.86
+      },
+      "build": {
+        "skel": "spine/char_130_doberm/build.skel",
+        "atlas": "spine/char_130_doberm/build.atlas",
+        "image": "spine/char_130_doberm/build.webp",
+        "bodyHeight": 410.42,
+        "groundY": 0.28,
+        "centerX": -0.81
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.667,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_193_frostl": {
+      "id": "char_193_frostl",
+      "name": "霜叶",
+      "portrait": 31,
+      "front": {
+        "skel": "spine/char_193_frostl/front.skel",
+        "atlas": "spine/char_193_frostl/front.atlas",
+        "image": "spine/char_193_frostl/front.webp",
+        "bodyHeight": 483.91,
+        "groundY": -7.91,
+        "centerX": -20.01
+      },
+      "build": {
+        "skel": "spine/char_193_frostl/build.skel",
+        "atlas": "spine/char_193_frostl/build.atlas",
+        "image": "spine/char_193_frostl/build.webp",
+        "bodyHeight": 405.99,
+        "groundY": -0.63,
+        "centerX": -20.35
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_140_whitew": {
+      "id": "char_140_whitew",
+      "name": "拉普兰德",
+      "portrait": 32,
+      "front": {
+        "skel": "spine/char_140_whitew/front.skel",
+        "atlas": "spine/char_140_whitew/front.atlas",
+        "image": "spine/char_140_whitew/front.webp",
+        "bodyHeight": 397.66,
+        "groundY": -14.54,
+        "centerX": 25.08
+      },
+      "build": {
+        "skel": "spine/char_140_whitew/build.skel",
+        "atlas": "spine/char_140_whitew/build.atlas",
+        "image": "spine/char_140_whitew/build.webp",
+        "bodyHeight": 383.69,
+        "groundY": -0.98,
+        "centerX": -20.81
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.333,
+          "loop": false
+        }
+      }
+    },
+    "char_143_ghost": {
+      "id": "char_143_ghost",
+      "name": "幽灵鲨",
+      "portrait": 33,
+      "front": {
+        "skel": "spine/char_143_ghost/front.skel",
+        "atlas": "spine/char_143_ghost/front.atlas",
+        "image": "spine/char_143_ghost/front.webp",
+        "bodyHeight": 391.88,
+        "groundY": -15.72,
+        "centerX": 62.94
+      },
+      "build": {
+        "skel": "spine/char_143_ghost/build.skel",
+        "atlas": "spine/char_143_ghost/build.atlas",
+        "image": "spine/char_143_ghost/build.webp",
+        "bodyHeight": 386.14,
+        "groundY": -1.67,
+        "centerX": -12.84
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_172_svrash": {
+      "id": "char_172_svrash",
+      "name": "银灰",
+      "portrait": 34,
+      "front": {
+        "skel": "spine/char_172_svrash/front.skel",
+        "atlas": "spine/char_172_svrash/front.atlas",
+        "image": "spine/char_172_svrash/front.webp",
+        "bodyHeight": 466.89,
+        "groundY": -1.6,
+        "centerX": -4.17
+      },
+      "build": {
+        "skel": "spine/char_172_svrash/build.skel",
+        "atlas": "spine/char_172_svrash/build.atlas",
+        "image": "spine/char_172_svrash/build.webp",
+        "bodyHeight": 402.62,
+        "groundY": -0.88,
+        "centerX": -61.32
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2.4,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.333,
+          "loop": false
+        }
+      }
+    },
+    "char_122_beagle": {
+      "id": "char_122_beagle",
+      "name": "米格鲁",
+      "portrait": 35,
+      "front": {
+        "skel": "spine/char_122_beagle/front.skel",
+        "atlas": "spine/char_122_beagle/front.atlas",
+        "image": "spine/char_122_beagle/front.webp",
+        "bodyHeight": 388.67,
+        "groundY": -1.02,
+        "centerX": 10.06
+      },
+      "build": {
+        "skel": "spine/char_122_beagle/build.skel",
+        "atlas": "spine/char_122_beagle/build.atlas",
+        "image": "spine/char_122_beagle/build.webp",
+        "bodyHeight": 402.26,
+        "groundY": -2.99,
+        "centerX": -17.71
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_350_surtr": {
+      "id": "char_350_surtr",
+      "name": "史尔特尔",
+      "portrait": 36,
+      "front": {
+        "skel": "spine/char_350_surtr/front.skel",
+        "atlas": "spine/char_350_surtr/front.atlas",
+        "image": "spine/char_350_surtr/front.webp",
+        "bodyHeight": 408.05,
+        "groundY": -1.61,
+        "centerX": 23.59
+      },
+      "build": {
+        "skel": "spine/char_350_surtr/build.skel",
+        "atlas": "spine/char_350_surtr/build.atlas",
+        "image": "spine/char_350_surtr/build.webp",
+        "bodyHeight": 411.01,
+        "groundY": -7.54,
+        "centerX": -35.18
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2.667,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2.667,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.3,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.767,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3_Begin",
+          "anims": [
+            "Skill_3_Begin",
+            "Skill_3_Loop"
+          ],
+          "duration": 1.933,
+          "loop": false
+        }
+      }
+    },
+    "char_209_ardign": {
+      "id": "char_209_ardign",
+      "name": "卡缇",
+      "portrait": 37,
+      "front": {
+        "skel": "spine/char_209_ardign/front.skel",
+        "atlas": "spine/char_209_ardign/front.atlas",
+        "image": "spine/char_209_ardign/front.webp",
+        "bodyHeight": 387.18,
+        "groundY": -2.8,
+        "centerX": -16.82
+      },
+      "build": {
+        "skel": "spine/char_209_ardign/build.skel",
+        "atlas": "spine/char_209_ardign/build.atlas",
+        "image": "spine/char_209_ardign/build.webp",
+        "bodyHeight": 401.96,
+        "groundY": 1.41,
+        "centerX": -12.31
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_196_sunbr": {
+      "id": "char_196_sunbr",
+      "name": "古米",
+      "portrait": 38,
+      "front": {
+        "skel": "spine/char_196_sunbr/front.skel",
+        "atlas": "spine/char_196_sunbr/front.atlas",
+        "image": "spine/char_196_sunbr/front.webp",
+        "bodyHeight": 375.8,
+        "groundY": -11.01,
+        "centerX": 3.77
+      },
+      "build": {
+        "skel": "spine/char_196_sunbr/build.skel",
+        "atlas": "spine/char_196_sunbr/build.atlas",
+        "image": "spine/char_196_sunbr/build.webp",
+        "bodyHeight": 386.21,
+        "groundY": -3.88,
+        "centerX": -4.45
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.133,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 6,
+          "loop": false
+        }
+      }
+    },
+    "char_150_snakek": {
+      "id": "char_150_snakek",
+      "name": "蛇屠箱",
+      "portrait": 39,
+      "front": {
+        "skel": "spine/char_150_snakek/front.skel",
+        "atlas": "spine/char_150_snakek/front.atlas",
+        "image": "spine/char_150_snakek/front.webp",
+        "bodyHeight": 389.44,
+        "groundY": -1.43,
+        "centerX": -25.31
+      },
+      "build": {
+        "skel": "spine/char_150_snakek/build.skel",
+        "atlas": "spine/char_150_snakek/build.atlas",
+        "image": "spine/char_150_snakek/build.webp",
+        "bodyHeight": 390.88,
+        "groundY": -1.42,
+        "centerX": -24.17
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 1.667,
+          "loop": false
+        }
+      }
+    },
+    "char_148_nearl": {
+      "id": "char_148_nearl",
+      "name": "临光",
+      "portrait": 40,
+      "front": {
+        "skel": "spine/char_148_nearl/front.skel",
+        "atlas": "spine/char_148_nearl/front.atlas",
+        "image": "spine/char_148_nearl/front.webp",
+        "bodyHeight": 406.48,
+        "groundY": -2.77,
+        "centerX": -19.49
+      },
+      "build": {
+        "skel": "spine/char_148_nearl/build.skel",
+        "atlas": "spine/char_148_nearl/build.atlas",
+        "image": "spine/char_148_nearl/build.webp",
+        "bodyHeight": 411.73,
+        "groundY": -2.42,
+        "centerX": -43.07
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 1.167,
+          "loop": false
+        }
+      }
+    },
+    "char_107_liskam": {
+      "id": "char_107_liskam",
+      "name": "雷蛇",
+      "portrait": 41,
+      "front": {
+        "skel": "spine/char_107_liskam/front.skel",
+        "atlas": "spine/char_107_liskam/front.atlas",
+        "image": "spine/char_107_liskam/front.webp",
+        "bodyHeight": 420.07,
+        "groundY": -1.8,
+        "centerX": -24.4
+      },
+      "build": {
+        "skel": "spine/char_107_liskam/build.skel",
+        "atlas": "spine/char_107_liskam/build.atlas",
+        "image": "spine/char_107_liskam/build.webp",
+        "bodyHeight": 422.4,
+        "groundY": -2.81,
+        "centerX": -19.3
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 1.2,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 0.867,
+          "loop": false
+        }
+      }
+    },
+    "char_136_hsguma": {
+      "id": "char_136_hsguma",
+      "name": "星熊",
+      "portrait": 42,
+      "front": {
+        "skel": "spine/char_136_hsguma/front.skel",
+        "atlas": "spine/char_136_hsguma/front.atlas",
+        "image": "spine/char_136_hsguma/front.webp",
+        "bodyHeight": 379.08,
+        "groundY": -1.6,
+        "centerX": -61.46
+      },
+      "build": {
+        "skel": "spine/char_136_hsguma/build.skel",
+        "atlas": "spine/char_136_hsguma/build.atlas",
+        "image": "spine/char_136_hsguma/build.webp",
+        "bodyHeight": 393.8,
+        "groundY": -0.85,
+        "centerX": 3.26
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2.4,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill",
+            "Skill_End"
+          ],
+          "duration": 1.467,
+          "loop": false
+        }
+      }
+    },
+    "char_202_demkni": {
+      "id": "char_202_demkni",
+      "name": "塞雷娅",
+      "portrait": 43,
+      "front": {
+        "skel": "spine/char_202_demkni/front.skel",
+        "atlas": "spine/char_202_demkni/front.atlas",
+        "image": "spine/char_202_demkni/front.webp",
+        "bodyHeight": 380.27,
+        "groundY": -2.21,
+        "centerX": -15.04
+      },
+      "build": {
+        "skel": "spine/char_202_demkni/build.skel",
+        "atlas": "spine/char_202_demkni/build.atlas",
+        "image": "spine/char_202_demkni/build.webp",
+        "bodyHeight": 379.87,
+        "groundY": -1.33,
+        "centerX": -18.12
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.167,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 1.6,
+          "loop": false
+        }
+      }
+    },
+    "char_290_vigna": {
+      "id": "char_290_vigna",
+      "name": "红豆",
+      "portrait": 44,
+      "front": {
+        "skel": "spine/char_290_vigna/front.skel",
+        "atlas": "spine/char_290_vigna/front.atlas",
+        "image": "spine/char_290_vigna/front.webp",
+        "bodyHeight": 390.89,
+        "groundY": -1.59,
+        "centerX": 64.7
+      },
+      "build": {
+        "skel": "spine/char_290_vigna/build.skel",
+        "atlas": "spine/char_290_vigna/build.atlas",
+        "image": "spine/char_290_vigna/build.webp",
+        "bodyHeight": 394.55,
+        "groundY": -2.47,
+        "centerX": -11
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_220_grani": {
+      "id": "char_220_grani",
+      "name": "格拉尼",
+      "portrait": 45,
+      "front": {
+        "skel": "spine/char_220_grani/front.skel",
+        "atlas": "spine/char_220_grani/front.atlas",
+        "image": "spine/char_220_grani/front.webp",
+        "bodyHeight": 429.7,
+        "groundY": -1.55,
+        "centerX": -37.76
+      },
+      "build": {
+        "skel": "spine/char_220_grani/build.skel",
+        "atlas": "spine/char_220_grani/build.atlas",
+        "image": "spine/char_220_grani/build.webp",
+        "bodyHeight": 427.63,
+        "groundY": -1.75,
+        "centerX": -6.49
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 0.833,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill_Loop",
+            "Skill_End"
+          ],
+          "duration": 1.5,
+          "loop": false
+        }
+      }
+    },
+    "char_261_sddrag": {
+      "id": "char_261_sddrag",
+      "name": "苇草",
+      "portrait": 46,
+      "front": {
+        "skel": "spine/char_261_sddrag/front.skel",
+        "atlas": "spine/char_261_sddrag/front.atlas",
+        "image": "spine/char_261_sddrag/front.webp",
+        "bodyHeight": 431.38,
+        "groundY": -31.63,
+        "centerX": 24.55
+      },
+      "build": {
+        "skel": "spine/char_261_sddrag/build.skel",
+        "atlas": "spine/char_261_sddrag/build.atlas",
+        "image": "spine/char_261_sddrag/build.webp",
+        "bodyHeight": 439.42,
+        "groundY": -4.19,
+        "centerX": -37.78
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 0.767,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_222_bpipe": {
+      "id": "char_222_bpipe",
+      "name": "风笛",
+      "portrait": 47,
+      "front": {
+        "skel": "spine/char_222_bpipe/front.skel",
+        "atlas": "spine/char_222_bpipe/front.atlas",
+        "image": "spine/char_222_bpipe/front.webp",
+        "bodyHeight": 491.64,
+        "groundY": -0.73,
+        "centerX": -64.19
+      },
+      "build": {
+        "skel": "spine/char_222_bpipe/build.skel",
+        "atlas": "spine/char_222_bpipe/build.atlas",
+        "image": "spine/char_222_bpipe/build.webp",
+        "bodyHeight": 377.11,
+        "groundY": -3.58,
+        "centerX": -22.39
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 0.833,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 1.9,
+          "loop": false
+        }
+      }
+    },
+    "char_496_wildmn": {
+      "id": "char_496_wildmn",
+      "name": "野鬃",
+      "portrait": 48,
+      "front": {
+        "skel": "spine/char_496_wildmn/front.skel",
+        "atlas": "spine/char_496_wildmn/front.atlas",
+        "image": "spine/char_496_wildmn/front.webp",
+        "bodyHeight": 498.75,
+        "groundY": 2.01,
+        "centerX": -79.42
+      },
+      "build": {
+        "skel": "spine/char_496_wildmn/build.skel",
+        "atlas": "spine/char_496_wildmn/build.atlas",
+        "image": "spine/char_496_wildmn/build.webp",
+        "bodyHeight": 505.96,
+        "groundY": 0.56,
+        "centerX": -25.97
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1.267,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2",
+          "anims": [
+            "Skill_2"
+          ],
+          "duration": 1.2,
+          "loop": false
+        }
+      }
+    },
+    "char_121_lava": {
+      "id": "char_121_lava",
+      "name": "炎熔",
+      "portrait": 49,
+      "front": {
+        "skel": "spine/char_121_lava/front.skel",
+        "atlas": "spine/char_121_lava/front.atlas",
+        "image": "spine/char_121_lava/front.webp",
+        "bodyHeight": 394.9,
+        "groundY": -1.62,
+        "centerX": -24.69
+      },
+      "build": {
+        "skel": "spine/char_121_lava/build.skel",
+        "atlas": "spine/char_121_lava/build.atlas",
+        "image": "spine/char_121_lava/build.webp",
+        "bodyHeight": 400.98,
+        "groundY": -1.63,
+        "centerX": -19.34
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.133,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.567,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_420_flamtl": {
+      "id": "char_420_flamtl",
+      "name": "焰尾",
+      "portrait": 50,
+      "front": {
+        "skel": "spine/char_420_flamtl/front.skel",
+        "atlas": "spine/char_420_flamtl/front.atlas",
+        "image": "spine/char_420_flamtl/front.webp",
+        "bodyHeight": 453.79,
+        "groundY": -1.74,
+        "centerX": 41.91
+      },
+      "build": {
+        "skel": "spine/char_420_flamtl/build.skel",
+        "atlas": "spine/char_420_flamtl/build.atlas",
+        "image": "spine/char_420_flamtl/build.webp",
+        "bodyHeight": 470.41,
+        "groundY": 5.76,
+        "centerX": -56.62
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1.333,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 3.6,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.267,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1.267,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 0.933,
+          "loop": false
+        }
+      }
+    },
+    "char_210_stward": {
+      "id": "char_210_stward",
+      "name": "史都华德",
+      "portrait": 51,
+      "front": {
+        "skel": "spine/char_210_stward/front.skel",
+        "atlas": "spine/char_210_stward/front.atlas",
+        "image": "spine/char_210_stward/front.webp",
+        "bodyHeight": 403.59,
+        "groundY": -1.44,
+        "centerX": -23.64
+      },
+      "build": {
+        "skel": "spine/char_210_stward/build.skel",
+        "atlas": "spine/char_210_stward/build.atlas",
+        "image": "spine/char_210_stward/build.webp",
+        "bodyHeight": 405.36,
+        "groundY": -3.12,
+        "centerX": -24.05
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 0.867,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_141_nights": {
+      "id": "char_141_nights",
+      "name": "夜烟",
+      "portrait": 52,
+      "front": {
+        "skel": "spine/char_141_nights/front.skel",
+        "atlas": "spine/char_141_nights/front.atlas",
+        "image": "spine/char_141_nights/front.webp",
+        "bodyHeight": 411.37,
+        "groundY": -1.8,
+        "centerX": -19.62
+      },
+      "build": {
+        "skel": "spine/char_141_nights/build.skel",
+        "atlas": "spine/char_141_nights/build.atlas",
+        "image": "spine/char_141_nights/build.webp",
+        "bodyHeight": 422.67,
+        "groundY": -1.92,
+        "centerX": -5.79
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_Loop",
+          "duration": 0.833,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_166_skfire": {
+      "id": "char_166_skfire",
+      "name": "天火",
+      "portrait": 53,
+      "front": {
+        "skel": "spine/char_166_skfire/front.skel",
+        "atlas": "spine/char_166_skfire/front.atlas",
+        "image": "spine/char_166_skfire/front.webp",
+        "bodyHeight": 388.85,
+        "groundY": -0.75,
+        "centerX": 67.39
+      },
+      "build": {
+        "skel": "spine/char_166_skfire/build.skel",
+        "atlas": "spine/char_166_skfire/build.atlas",
+        "image": "spine/char_166_skfire/build.webp",
+        "bodyHeight": 398.81,
+        "groundY": -2.88,
+        "centerX": -11.05
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.133,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 2.667,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 2,
+          "loop": false
+        }
+      }
+    },
+    "char_002_amiya": {
+      "id": "char_002_amiya",
+      "name": "阿米娅",
+      "portrait": 54,
+      "front": {
+        "skel": "spine/char_002_amiya/front.skel",
+        "atlas": "spine/char_002_amiya/front.atlas",
+        "image": "spine/char_002_amiya/front.webp",
+        "bodyHeight": 437.22,
+        "groundY": -2.65,
+        "centerX": -21.45
+      },
+      "build": {
+        "skel": "spine/char_002_amiya/build.skel",
+        "atlas": "spine/char_002_amiya/build.atlas",
+        "image": "spine/char_002_amiya/build.webp",
+        "bodyHeight": 448.46,
+        "groundY": -6.94,
+        "centerX": -8.26
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.133,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.767,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Begin",
+          "anims": [
+            "Skill_Begin",
+            "Skill",
+            "Skill_End"
+          ],
+          "duration": 1.333,
+          "loop": false
+        }
+      }
+    },
+    "char_109_fmout": {
+      "id": "char_109_fmout",
+      "name": "远山",
+      "portrait": 55,
+      "front": {
+        "skel": "spine/char_109_fmout/front.skel",
+        "atlas": "spine/char_109_fmout/front.atlas",
+        "image": "spine/char_109_fmout/front.webp",
+        "bodyHeight": 415.48,
+        "groundY": -2.3,
+        "centerX": -8.08
+      },
+      "build": {
+        "skel": "spine/char_109_fmout/build.skel",
+        "atlas": "spine/char_109_fmout/build.atlas",
+        "image": "spine/char_109_fmout/build.webp",
+        "bodyHeight": 413.13,
+        "groundY": -1.13,
+        "centerX": -31.53
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1.6,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.9,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1007_slime": {
+      "id": "enemy_1007_slime",
+      "name": "源石虫",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1007_slime/front.skel",
+        "atlas": "spine/enemy_1007_slime/front.atlas",
+        "image": "spine/enemy_1007_slime/front.webp",
+        "bodyHeight": 184.33,
+        "groundY": -2.01,
+        "centerX": 5.99
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_Loop",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 0.767,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.5,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1000_gopro": {
+      "id": "enemy_1000_gopro",
+      "name": "猎狗",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1000_gopro/front.skel",
+        "atlas": "spine/enemy_1000_gopro/front.atlas",
+        "image": "spine/enemy_1000_gopro/front.webp",
+        "bodyHeight": 254.68,
+        "groundY": -2.58,
+        "centerX": 16.51
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_Loop",
+          "duration": 0.8,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.667,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1027_mob": {
+      "id": "enemy_1027_mob",
+      "name": "暴徒",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1027_mob/front.skel",
+        "atlas": "spine/enemy_1027_mob/front.atlas",
+        "image": "spine/enemy_1027_mob/front.webp",
+        "bodyHeight": 362.7,
+        "groundY": -1.66,
+        "centerX": 60.01
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 0.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.967,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1002_nsabr": {
+      "id": "enemy_1002_nsabr",
+      "name": "整合运动士兵",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1002_nsabr/front.skel",
+        "atlas": "spine/enemy_1002_nsabr/front.atlas",
+        "image": "spine/enemy_1002_nsabr/front.webp",
+        "bodyHeight": 361.37,
+        "groundY": -4.15,
+        "centerX": 67.11
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_Loop",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_180_amgoat": {
+      "id": "char_180_amgoat",
+      "name": "艾雅法拉",
+      "portrait": 56,
+      "front": {
+        "skel": "spine/char_180_amgoat/front.skel",
+        "atlas": "spine/char_180_amgoat/front.atlas",
+        "image": "spine/char_180_amgoat/front.webp",
+        "bodyHeight": 398.58,
+        "groundY": -2.97,
+        "centerX": 18.85
+      },
+      "build": {
+        "skel": "spine/char_180_amgoat/build.skel",
+        "atlas": "spine/char_180_amgoat/build.atlas",
+        "image": "spine/char_180_amgoat/build.webp",
+        "bodyHeight": 388.75,
+        "groundY": -3.84,
+        "centerX": -31.53
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 3,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.2,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1.2,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_Start",
+          "anims": [
+            "Skill_Start",
+            "Skill_Loop"
+          ],
+          "duration": 2.8,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1003_ncbow": {
+      "id": "enemy_1003_ncbow",
+      "name": "整合运动弩手",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1003_ncbow/front.skel",
+        "atlas": "spine/enemy_1003_ncbow/front.atlas",
+        "image": "spine/enemy_1003_ncbow/front.webp",
+        "bodyHeight": 356.35,
+        "groundY": -1.2,
+        "centerX": 64.2
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_Loop",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1021_bslime": {
+      "id": "enemy_1021_bslime",
+      "name": "高能源石虫",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1021_bslime/front.skel",
+        "atlas": "spine/enemy_1021_bslime/front.atlas",
+        "image": "spine/enemy_1021_bslime/front.webp",
+        "bodyHeight": 206.8,
+        "groundY": -34.38,
+        "centerX": -3.44
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 2.5,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "char_134_ifrit": {
+      "id": "char_134_ifrit",
+      "name": "伊芙利特",
+      "portrait": 57,
+      "front": {
+        "skel": "spine/char_134_ifrit/front.skel",
+        "atlas": "spine/char_134_ifrit/front.atlas",
+        "image": "spine/char_134_ifrit/front.webp",
+        "bodyHeight": 366.36,
+        "groundY": -1.69,
+        "centerX": 21.65
+      },
+      "build": {
+        "skel": "spine/char_134_ifrit/build.skel",
+        "atlas": "spine/char_134_ifrit/build.atlas",
+        "image": "spine/char_134_ifrit/build.webp",
+        "bodyHeight": 366.87,
+        "groundY": -1.69,
+        "centerX": -2.45
+      },
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "build",
+          "anim": "Move",
+          "duration": 2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.3,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2_Begin",
+          "anims": [
+            "Skill_2_Begin",
+            "Skill_2_Loop",
+            "Skill_2_End"
+          ],
+          "duration": 1.6,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1006_shield": {
+      "id": "enemy_1006_shield",
+      "name": "重装防御者",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1006_shield/front.skel",
+        "atlas": "spine/enemy_1006_shield/front.atlas",
+        "image": "spine/enemy_1006_shield/front.webp",
+        "bodyHeight": 386.8,
+        "groundY": -4.91,
+        "centerX": -15.65
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_Loop",
+          "duration": 1.2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.9,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1045_hammer": {
+      "id": "enemy_1045_hammer",
+      "name": "粉碎攻坚手",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1045_hammer/front.skel",
+        "atlas": "spine/enemy_1045_hammer/front.atlas",
+        "image": "spine/enemy_1045_hammer/front.webp",
+        "bodyHeight": 482.57,
+        "groundY": -9.14,
+        "centerX": 15.98
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 1.067,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.9,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1082_soticn": {
+      "id": "enemy_1082_soticn",
+      "name": "游击队迫击炮兵",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1082_soticn/front.skel",
+        "atlas": "spine/enemy_1082_soticn/front.atlas",
+        "image": "spine/enemy_1082_soticn/front.webp",
+        "bodyHeight": 378.37,
+        "groundY": -6.3,
+        "centerX": 25.97
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle_1",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.2,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1080_sotidp": {
+      "id": "enemy_1080_sotidp",
+      "name": "游击队传令兵",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1080_sotidp/front.skel",
+        "atlas": "spine/enemy_1080_sotidp/front.atlas",
+        "image": "spine/enemy_1080_sotidp/front.webp",
+        "bodyHeight": 416,
+        "groundY": -2.33,
+        "centerX": -28.85
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1.2,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1072_dlancer": {
+      "id": "enemy_1072_dlancer",
+      "name": "萨卡兹穿刺手",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1072_dlancer/front.skel",
+        "atlas": "spine/enemy_1072_dlancer/front.atlas",
+        "image": "spine/enemy_1072_dlancer/front.webp",
+        "bodyHeight": 415.07,
+        "groundY": -0.49,
+        "centerX": 41.13
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1.2,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 0.8,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.2,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1081_sotisd": {
+      "id": "enemy_1081_sotisd",
+      "name": "游击队盾卫",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1081_sotisd/front.skel",
+        "atlas": "spine/enemy_1081_sotisd/front.atlas",
+        "image": "spine/enemy_1081_sotisd/front.webp",
+        "bodyHeight": 393.52,
+        "groundY": -5.85,
+        "centerX": -17.8
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_Loop",
+          "duration": 1.2,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.7,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 0.9,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1500_skulsr": {
+      "id": "enemy_1500_skulsr",
+      "name": "碎骨",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1500_skulsr/front.skel",
+        "atlas": "spine/enemy_1500_skulsr/front.atlas",
+        "image": "spine/enemy_1500_skulsr/front.webp",
+        "bodyHeight": 426.45,
+        "groundY": -5.46,
+        "centerX": -9.66
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_01",
+          "duration": 1.5,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1505_frstar": {
+      "id": "enemy_1505_frstar",
+      "name": "霜星",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1505_frstar/front.skel",
+        "atlas": "spine/enemy_1505_frstar/front.atlas",
+        "image": "spine/enemy_1505_frstar/front.webp",
+        "bodyHeight": 470.53,
+        "groundY": -19.02,
+        "centerX": 8.17
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 3,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 3,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1.6,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 2.4,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_1",
+          "anims": [
+            "Skill_1"
+          ],
+          "duration": 3,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1502_crowns": {
+      "id": "enemy_1502_crowns",
+      "name": "弑君者",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1502_crowns/front.skel",
+        "atlas": "spine/enemy_1502_crowns/front.atlas",
+        "image": "spine/enemy_1502_crowns/front.webp",
+        "bodyHeight": 369.51,
+        "groundY": -1.62,
+        "centerX": -38.08
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 1,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 1,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 1,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1508_faust": {
+      "id": "enemy_1508_faust",
+      "name": "浮士德",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1508_faust/front.skel",
+        "atlas": "spine/enemy_1508_faust/front.atlas",
+        "image": "spine/enemy_1508_faust/front.webp",
+        "bodyHeight": 412.8,
+        "groundY": -15.9,
+        "centerX": -62.4
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle",
+          "duration": 2.933,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move",
+          "duration": 2.933,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack",
+          "duration": 3,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 1,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_2",
+          "anims": [
+            "Skill_2"
+          ],
+          "duration": 1.667,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1506_patrt": {
+      "id": "enemy_1506_patrt",
+      "name": "爱国者",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1506_patrt/front.skel",
+        "atlas": "spine/enemy_1506_patrt/front.atlas",
+        "image": "spine/enemy_1506_patrt/front.webp",
+        "bodyHeight": 591.52,
+        "groundY": -2.49,
+        "centerX": -34.08
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle_1",
+          "duration": 1.667,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_1",
+          "duration": 1.9,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_1",
+          "duration": 1.5,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 5.333,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill",
+          "anims": [
+            "Skill"
+          ],
+          "duration": 3.433,
+          "loop": false
+        }
+      }
+    },
+    "enemy_1515_bsnake": {
+      "id": "enemy_1515_bsnake",
+      "name": "不死的黑蛇",
+      "portrait": -1,
+      "front": {
+        "skel": "spine/enemy_1515_bsnake/front.skel",
+        "atlas": "spine/enemy_1515_bsnake/front.atlas",
+        "image": "spine/enemy_1515_bsnake/front.webp",
+        "bodyHeight": 393.79,
+        "groundY": -5.9,
+        "centerX": -134.03
+      },
+      "build": null,
+      "clips": {
+        "idle": {
+          "model": "front",
+          "anim": "Idle_A",
+          "duration": 9.6,
+          "loop": true
+        },
+        "move": {
+          "model": "front",
+          "anim": "Move_A",
+          "duration": 3.6,
+          "loop": true
+        },
+        "attack": {
+          "model": "front",
+          "anim": "Attack_A",
+          "duration": 2.333,
+          "loop": false
+        },
+        "die": {
+          "model": "front",
+          "anim": "Die",
+          "duration": 2.667,
+          "loop": false
+        },
+        "skill": {
+          "model": "front",
+          "anim": "Skill_3",
+          "anims": [
+            "Skill_3"
+          ],
+          "duration": 2.333,
+          "loop": false
+        }
+      }
+    }
+  }
+}
