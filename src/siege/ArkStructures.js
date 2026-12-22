@@ -284,63 +284,64 @@ export function buildArknightsStructureMesh(s, kit, neighborMask = 0) {
     if (em.vertCount > 0) g.add(weldMesh(em, emissiveMat, false, false));
 
   // --------------------------------------------------------------------------
-  // 5. GATE -> 罗德岛液压防爆闸门高台 (1x2 Automated Blast Airlock & Catwalk Bridge)
+  // 5. GATE -> 罗德岛升降式液压防爆闸门 (1x2 Open-Sky Subterranean Hydraulic Blast Barrier)
+  // Open-to-sky 1.56m wide central roadway (zero overhead roof blocking 36° top-down camera!)
+  // + low-profile South hydraulic bollard + telescoping 1.38m subterranean armored blast wall!
   // --------------------------------------------------------------------------
   } else if (s.type === 'gate') {
-    // Recessed caution threshold sill across the 1x2 passage
-    w.chamferBox(0, 0.024, 0, 1.08, 0.048, 1.96, 0.016, RI_DARK, TILE.STEEL_DECK);
-    w.chamferBox(-0.46, 0.032, 0, 0.14, 0.036, 1.32, 0.01, RI_CAUTION, TILE.HAZARD);
-    w.chamferBox(0.46, 0.032, 0, 0.14, 0.036, 1.32, 0.01, RI_CAUTION, TILE.HAZARD);
-
-    // North & South heavy armored hydraulic bastion piers (z = ±0.78)
-    for (const side of [-1, 1]) {
-      const pz = side * 0.78;
-      w.slopedPrism(0, 0.15, pz, 1.16, 0.48, 1.08, 0.44, 0.30, 0.028, RI_DARK, TILE.HEAVY_ARMOR);
-      w.slopedPrism(0, 0.78, pz, 1.08, 0.44, 1.00, 0.42, 1.06, 0.032, RI_LIGHT, TILE.RHODES_WHITE);
-      // Recessed hydraulic guide channel facing doorway + enemy-side armored cheek
-      w.chamferBox(-0.10, 0.72, pz - side * 0.21, 0.26, 1.24, 0.06, 0.01, RI_DARK, TILE.PLAIN_METAL);
-      w.slopedPrism(-0.53, 0.62, pz, 0.16, 0.36, 0.08, 0.32, 0.92, 0.02, RI_SLATE, TILE.HEAVY_ARMOR);
-      w.chamferBox(-0.55, 0.22, pz, 0.08, 0.24, 0.34, 0.01, RI_CAUTION, TILE.HAZARD);
+    // Recessed heavy armored subterranean trench sill across the 1x2 passage
+    w.chamferBox(0, 0.018, 0, 1.12, 0.036, 1.98, 0.012, RI_DARK, TILE.STEEL_DECK);
+    w.chamferBox(-0.49, 0.028, 0, 0.11, 0.032, 1.54, 0.008, RI_CAUTION, TILE.HAZARD);
+    w.chamferBox(0.49, 0.028, 0, 0.11, 0.032, 1.54, 0.008, RI_CAUTION, TILE.HAZARD);
+    // Centerline floor guide strips marking the exact z=0 (y=s.cy) march axis
+    for (const gx of [-0.34, 0, 0.34]) {
+      addEmissivePart(em, gx, 0.040, 0, 0.18, 0.010, 0.065, RI_CYAN);
     }
 
-    // Overhead 1x2 Steel-Grating Tactical Catwalk Bridge (y = WALL_TOP_Y = 1.38)
-    w.chamferBox(0, WALL_TOP_Y - 0.11, 0, 1.08, 0.22, 2.02, 0.026, RI_DARK, TILE.HEAVY_ARMOR);
-    w.chamferBox(0, WALL_TOP_Y - 0.01, 0, 1.00, 0.045, 2.00, 0.012, '#98a2b0', TILE.STEEL_DECK);
-    // Twin [T] ranged operator sockets on the gate catwalk!
-    w.tacticalPadT(0, WALL_TOP_Y - 0.005, -0.50, 0.80, 0.80, RI_DARK, RI_LIGHT, RI_CYAN);
-    w.tacticalPadT(0, WALL_TOP_Y - 0.005, 0.50, 0.80, 0.80, RI_DARK, RI_LIGHT, RI_CYAN);
-    // Overhead armored lintel brow & corner turret bollards
-    w.slopedPrism(-0.47, WALL_TOP_Y + 0.13, 0, 0.14, 1.98, 0.09, 1.94, 0.22, 0.016, RI_SLATE, TILE.HEAVY_ARMOR);
-    for (const side of [-1, 1]) {
-      w.chamferBox(-0.44, WALL_TOP_Y + 0.26, side * 0.82, 0.24, 0.22, 0.28, 0.02, RI_LIGHT, TILE.RHODES_WHITE);
-    }
+    // North Wall-End Hydraulic Bulkhead (z = -0.89, background side: full 1.38m wall height, zero camera occlusion!)
+    w.slopedPrism(0, 0.14, -0.89, 1.10, 0.24, 1.02, 0.22, 0.28, 0.02, RI_DARK, TILE.HEAVY_ARMOR);
+    w.slopedPrism(0, 0.82, -0.89, 1.00, 0.22, 0.94, 0.20, 1.12, 0.022, RI_LIGHT, TILE.RHODES_WHITE);
+    w.chamferBox(0, 0.72, -0.78, 0.26, 1.24, 0.04, 0.008, '#161a22', TILE.PLAIN_METAL);
+    w.chamferBox(-0.50, 0.34, -0.89, 0.06, 0.32, 0.18, 0.008, RI_CAUTION, TILE.HAZARD);
+
+    // South Low-Profile Hydraulic Actuator Bollard (z = +0.89, height 0.44m => zero 36°-camera occlusion on z=0 lane!)
+    w.slopedPrism(0, 0.12, 0.89, 1.10, 0.24, 1.02, 0.22, 0.24, 0.02, RI_DARK, TILE.HEAVY_ARMOR);
+    w.slopedPrism(0, 0.33, 0.89, 0.96, 0.20, 0.88, 0.18, 0.22, 0.018, RI_LIGHT, TILE.RHODES_WHITE);
+    w.chamferBox(-0.48, 0.22, 0.89, 0.06, 0.18, 0.18, 0.008, RI_CAUTION, TILE.HAZARD);
 
     const bodyMesh = weldMesh(w, pbrMat, true, true);
     swapMeshes.push(bodyMesh);
     g.add(bodyMesh);
+    if (em.vertCount > 0) g.add(weldMesh(em, emissiveMat, false, false));
 
-    // Gate open/closed status beacon strip across the overhead lintel
+    // Twin North & South gate status beacons (cyan when open, red when locked)
     const statusGeo = new GeoWelder()
-      .chamferBox(0, 0, 0, 0.045, 0.075, 1.32, 0.008, '#ffffff', TILE.PLAIN_METAL)
+      .chamferBox(0, 0.96, -0.89, 0.36, 0.055, 0.08, 0.008, '#ffffff', TILE.PLAIN_METAL)
+      .chamferBox(0, 0.46, 0.89, 0.36, 0.055, 0.08, 0.008, '#ffffff', TILE.PLAIN_METAL)
       .build();
-    const statusLight = new THREE.Mesh(statusGeo, kit.gateOpenMat);
-    statusLight.position.set(-0.545, WALL_TOP_Y - 0.11, 0);
+    const statusLight = new THREE.Mesh(statusGeo, s.gateOpen ? kit.gateOpenMat : kit.gateClosedMat);
     statusLight.userData.ownGeo = true;
     g.add(statusLight);
 
-    // Articulated Heavy Multi-Ribbed Hydraulic Blast Door (slides smoothly in _syncStructures!)
+    // Telescoping Subterranean Armored Blast Barrier (rises to WALL_TOP_Y=1.38m when closed; retracts flush into trench when open!)
     const dw = new GeoWelder();
-    dw.chamferBox(0, 0, 0, 0.18, 1.12, 1.16, 0.022, '#515b68', TILE.HEAVY_ARMOR);
-    for (const hy of [-0.34, 0, 0.34]) {
-      dw.chamferBox(0, hy, 0, 0.21, 0.09, 1.14, 0.012, RI_DARK, TILE.PLAIN_METAL);
+    dw.chamferBox(0, 0.68, 0, 0.84, 1.32, 1.54, 0.024, '#485260', TILE.HEAVY_ARMOR);
+    dw.slopedPrism(-0.44, 0.38, 0, 0.14, 1.50, 0.06, 1.48, 0.64, 0.016, RI_SLATE, TILE.HEAVY_ARMOR);
+    for (const hz of [-0.46, 0, 0.46]) {
+      dw.chamferBox(0, 0.68, hz, 0.88, 1.28, 0.10, 0.012, RI_DARK, TILE.PLAIN_METAL);
     }
-    dw.chamferBox(-0.095, -0.44, 0, 0.04, 0.16, 1.12, 0.008, RI_CAUTION, TILE.HAZARD);
-    dw.chamferBox(-0.095, 0.16, 0, 0.04, 0.14, 0.42, 0.008, RI_LIGHT, TILE.TECH_PANEL);
-    const door = weldMesh(dw, pbrMat, true, true);
-    door.position.set(-0.10, 0.52, 0);
-    g.add(door);
+    dw.chamferBox(-0.44, 1.14, 0, 0.05, 0.16, 1.48, 0.008, RI_CAUTION, TILE.HAZARD);
+    dw.chamferBox(0.43, 1.14, 0, 0.04, 0.14, 1.48, 0.008, RI_CAUTION, TILE.HAZARD);
+    // Flush top [T] tactical plates (become drive-over steel trench plates at y=0.05m when retracted open!)
+    dw.chamferBox(0, WALL_TOP_Y - 0.03, 0, 0.90, 0.06, 1.54, 0.014, '#9da6b4', TILE.STEEL_DECK);
+    dw.tacticalPadT(0, WALL_TOP_Y - 0.005, -0.39, 0.72, 0.68, RI_SLATE, '#c3cbd6', RI_CAUTION);
+    dw.tacticalPadT(0, WALL_TOP_Y - 0.005, 0.39, 0.72, 0.68, RI_SLATE, '#c3cbd6', RI_CAUTION);
+    const blastDoor = weldMesh(dw, pbrMat, true, true);
+    blastDoor.scale.y = s.gateOpen ? 0.032 : 1.0;
+    blastDoor.position.y = s.gateOpen ? 0.004 : 0.0;
+    g.add(blastDoor);
 
-    g.userData.door = door;
+    g.userData.blastDoor = blastDoor;
     g.userData.statusLight = statusLight;
 
   // --------------------------------------------------------------------------

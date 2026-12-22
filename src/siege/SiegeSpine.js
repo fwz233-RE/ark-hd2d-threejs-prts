@@ -3,6 +3,80 @@ import { ACES_GLSL } from '../lens.js';
 
 const assetBase = import.meta.env.BASE_URL;
 const QUAD_TRIANGLES = [0, 1, 2, 2, 3, 0];
+const FOOT_BONE_RE = /(foot|shoe|toe|ankle|calf|shin|leg|paw)/i;
+const SKIP_BONE_RE = /(hair|skirt|coat|cape|cloak|weapon|sword|gun|bow|tail|rope|ribbon|cloth|wing|muzzle|ponytail)/i;
+
+// Measure a Spine rig's physical ground-contact foot-sweep speed (in normalized
+// world-height units per second at timeScale = 1.0) during its Move stance phase.
+// Multiplying by a unit's actual worldHeight gives the exact floor velocity at
+// which its planted foot has ZERO horizontal slip/drift!
+export function measureNormalizedWalkSpeed(skeletonData, bodyHeight, groundY, animName = null) {
+  const spine = globalThis.spine;
+  if (!spine || !skeletonData) return 0.55;
+  const anim = (animName && skeletonData.findAnimation(animName))
+    || skeletonData.animations.find(a => /move_loop|^move$|walk|run_loop/i.test(a.name))
+    || skeletonData.animations.find(a => /move|walk|run/i.test(a.name));
+  if (!anim || anim.duration < 0.05) return 0.55;
+
+  const skel = new spine.Skeleton(skeletonData);
+  if (skeletonData.defaultSkin) skel.setSkin(skeletonData.defaultSkin);
+  skel.setSlotsToSetupPose();
+  skel.updateWorldTransform();
+  const normScale = 1.0 / Math.max(20, bodyHeight);
+
+  let cands = skel.bones.filter(b => b !== skel.getRootBone() && FOOT_BONE_RE.test(b.data.name) && !SKIP_BONE_RE.test(b.data.name));
+  const hasExplicitFoot = cands.length > 0;
+  if (!cands.length) {
+    cands = skel.bones.filter(b => b !== skel.getRootBone() && !SKIP_BONE_RE.test(b.data.name) && (b.worldY - groundY) < bodyHeight * 0.25);
+  }
+  if (!cands.length) return 0.62;
+
+  const st = new spine.AnimationState(new spine.AnimationStateData(skeletonData));
+  st.setAnimation(0, anim.name, true);
+  st.update(anim.duration);
+  st.apply(skel);
+  skel.updateWorldTransform();
+
+  const N = 36;
+  const dt = anim.duration / N;
+  const xs = cands.map(() => new Float32Array(N + 1));
+  const ys = cands.map(() => new Float32Array(N + 1));
+  for (let i = 0; i <= N; i++) {
+    if (i > 0) st.update(dt);
+    st.apply(skel);
+    skel.updateWorldTransform();
+    for (let bi = 0; bi < cands.length; bi++) {
+      xs[bi][i] = cands[bi].worldX;
+      ys[bi][i] = cands[bi].worldY;
+    }
+  }
+
+  let bestNormSpeed = 0;
+  for (let bi = 0; bi < cands.length; bi++) {
+    const bx = xs[bi], by = ys[bi];
+    let minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i <= N; i++) {
+      if (by[i] < minY) minY = by[i];
+      if (by[i] > maxY) maxY = by[i];
+    }
+    const yThresh = minY + Math.max(4, (maxY - minY) * 0.48);
+    let stanceDist = 0, stanceTime = 0;
+    for (let i = 0; i < N; i++) {
+      const dx = bx[i + 1] - bx[i];
+      const midY = (by[i] + by[i + 1]) * 0.5;
+      if (dx < -0.05 && midY <= yThresh) {
+        stanceDist += (-dx) * normScale;
+        stanceTime += dt;
+      }
+    }
+    if (stanceTime >= anim.duration * 0.14) {
+      const v = stanceDist / stanceTime;
+      if (v > bestNormSpeed) bestNormSpeed = v;
+    }
+  }
+  if (!hasExplicitFoot && bestNormSpeed < 0.24) return 0.65; // Crawling Originium slug fallback
+  return Math.max(0.28, Math.min(1.90, bestNormSpeed || 0.55));
+}
 
 // Real-time Spine 3.8 skeletal runtime for Three.js HD-2D rendering.
 // Each unit renders as a single native Three.js Mesh on Layer 1 with:
@@ -46,7 +120,8 @@ export class SiegeSpineInstance {
         }
         if (hasClipping) break;
       }
-      return { model, skeleton, animState, scale, groundY: model.groundY, centerX: model.centerX, hasClipping };
+      const naturalWalkSpeed = Math.max(0.38, (model.normWalkSpeed || 0.55) * this.worldHeight);
+      return { model, skeleton, animState, scale, groundY: model.groundY, centerX: model.centerX, hasClipping, naturalWalkSpeed };
     };
 
     this.rigs = {
@@ -84,10 +159,20 @@ export class SiegeSpineInstance {
         attribute vec4 aColor;
         varying vec2 vUv;
         varying vec4 vColor;
+        varying float vStandDepth;
         void main() {
           vUv = uv;
           vColor = aColor;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, 0.0, 1.0);
+          vec4 mvPos = modelViewMatrix * vec4(position.xy, 0.0, 1.0);
+          gl_Position = projectionMatrix * mvPos;
+          // Project depth onto the character's upright vertical 3D stand plane (z = footZ)
+          // instead of the camera-tilted billboard so walls/gate piers BEHIND the character
+          // never slice into their head or back!
+          vec3 viewUp = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+          float tanPitch = clamp(viewUp.z / max(0.35, viewUp.y), 0.0, 0.95);
+          float standMvZ = mvPos.z + max(0.0, position.y) * tanPitch;
+          vec4 standClip = projectionMatrix * vec4(mvPos.xy, standMvZ, 1.0);
+          vStandDepth = (standClip.z / standClip.w) * 0.5 + 0.5;
         }
       `,
       fragmentShader: /* glsl */`
@@ -100,12 +185,13 @@ export class SiegeSpineInstance {
         uniform vec2 uSize;
         varying vec2 vUv;
         varying vec4 vColor;
+        varying float vStandDepth;
         void main() {
           vec4 tex = texture2D(uMap, vUv);
           float a = tex.a * abs(vColor.a) * uAlpha;
           if (a < 0.03) discard;
-          // Respect HD-2D courtyard/wall 3D depth occlusion!
-          if (gl_FragCoord.z > texture2D(uDepth, gl_FragCoord.xy / uSize).r + 0.00001) discard;
+          // Respect true upright 3D depth occlusion against foreground walls/buildings!
+          if (vStandDepth > texture2D(uDepth, gl_FragCoord.xy / uSize).r + 0.00015) discard;
           vec3 lin = tex.rgb * vColor.rgb * uTint;
           lin = mix(lin, vec3(1.8, 1.65, 1.5), uFlash);
           vec3 outCol = fastSRGB(hd2dACES(lin));
@@ -144,7 +230,7 @@ export class SiegeSpineInstance {
     this._bindBuffers();
   }
 
-  update(dt, state, attackDuration = 0.65, attackCount = 0, frozen = false, skillCount = 0, skillDuration = 1.15, visible = true) {
+  update(dt, state, attackDuration = 0.65, attackCount = 0, frozen = false, skillCount = 0, skillDuration = 1.15, visible = true, moveSpeed = 0) {
     const meta = this.species.meta;
     const clip = meta.clips[state] || (state === 'skill' ? meta.clips.attack : null) || meta.clips.idle;
     const modelKey = (clip.model === 'build' && this.rigs.build) ? 'build' : 'front';
@@ -185,15 +271,28 @@ export class SiegeSpineInstance {
           entry.timeScale = clip.duration / Math.max(0.18, attackDuration || 0.65);
         } else if (state === 'die') {
           entry.timeScale = clip.duration / 0.85;
+        } else if (state === 'move' && moveSpeed > 0.01) {
+          entry.timeScale = Math.max(0.22, Math.min(3.15, moveSpeed / (rig.naturalWalkSpeed || 0.85)));
         } else {
           entry.timeScale = 1.0;
         }
-        // Randomize initial idle phase so identical units don't breathe in lockstep.
+        // Randomize initial idle/move phase so identical units don't march in robotic lockstep.
         if (state === 'idle' && switchedModel) {
           entry.trackTime = Math.random() * clip.duration;
+        } else if (state === 'move' && switchedModel) {
+          entry.trackTime = Math.random() * Math.min(0.4, clip.duration);
         }
       }
       this.dirty = true;
+    }
+
+    // Continuously lock Move animation playback cadence 1:1 to real world travel speed
+    // (reacts instantaneously to tar slow, frost chill, Workshop haste, or crowd congestion!).
+    if (state === 'move' && moveSpeed > 0.01) {
+      const curTrack = rig.animState.getCurrent(0);
+      if (curTrack) {
+        curTrack.timeScale = Math.max(0.22, Math.min(3.15, moveSpeed / (rig.naturalWalkSpeed || 0.85)));
+      }
     }
 
     if (frozen && !this.dirty) return;
@@ -388,7 +487,7 @@ export class SiegeSpineBank {
     await Promise.all(unique.map(id => this._loadSpecies(id)));
   }
 
-  async _loadModel(entry) {
+  async _loadModel(entry, moveAnimName = null) {
     const spine = globalThis.spine;
     if (!spine) throw new Error('Spine 3.8 runtime not loaded');
     const [skelRes, atlasRes, imgRes] = await Promise.all([
@@ -430,6 +529,7 @@ export class SiegeSpineBank {
     const atlas = new spine.TextureAtlas(atlasText, () => stubTex);
     const binary = new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(atlas));
     const skeletonData = binary.readSkeletonData(new Uint8Array(skelBuf));
+    const normWalkSpeed = measureNormalizedWalkSpeed(skeletonData, entry.bodyHeight, entry.groundY, moveAnimName);
 
     return {
       skeletonData,
@@ -437,6 +537,7 @@ export class SiegeSpineBank {
       bodyHeight: entry.bodyHeight,
       groundY: entry.groundY,
       centerX: entry.centerX,
+      normWalkSpeed,
     };
   }
 
@@ -444,11 +545,12 @@ export class SiegeSpineBank {
     if (this.species.has(spriteId)) return this.species.get(spriteId);
     if (this.loading.has(spriteId)) return this.loading.get(spriteId);
     const meta = this.catalog.units[spriteId];
+    const moveClip = meta.clips?.move;
     const p = (async () => {
       try {
         const [front, build] = await Promise.all([
-          this._loadModel(meta.front),
-          meta.build ? this._loadModel(meta.build) : Promise.resolve(null),
+          this._loadModel(meta.front, moveClip?.model === 'front' ? moveClip.anim : null),
+          meta.build ? this._loadModel(meta.build, moveClip?.model === 'build' ? moveClip.anim : 'Move') : Promise.resolve(null),
         ]);
         const rec = { meta, front, build };
         this.species.set(spriteId, rec);

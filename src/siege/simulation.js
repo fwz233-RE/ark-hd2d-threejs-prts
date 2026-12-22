@@ -463,6 +463,7 @@ export class SiegeSimulation {
       burnTimer: 0,
       poisonTimer: 0,
       poisonDps: 0,
+      moveSpeed: 0,
       path: null,
       pathGridVersion: this.grid.version,
       orderX: null,
@@ -523,18 +524,25 @@ export class SiegeSimulation {
   }
 
   _freeWallTiles() {
-    const spots = [];
+    const preferred = [];
+    const fallback = [];
+    const gates = this.grid.structures.filter(s => s.alive && s.def.isGate);
     for (const s of this.grid.structures) {
       if (!s.alive || s.camp !== 1 || !s.def.walkableWall) continue;
       for (let dy = 0; dy < s.gh; dy++) {
         for (let dx = 0; dx < s.gw; dx++) {
-          const tx = s.x + dx + 0.5, ty = s.y + dy + 0.5;
+          const gx = s.x + dx, gy = s.y + dy;
+          const tx = gx + 0.5, ty = gy + 0.5;
           const crowd = this.units.filter(u => u.alive && u.camp === 1 && u.onWall && Math.hypot(u.x - tx, u.y - ty) < 0.75).length;
-          if (crowd < 2) spots.push({ x: s.x + dx, y: s.y + dy });
+          if (crowd >= 2) continue;
+          const blocksGateSightline = s.def.isGate
+            || gates.some(g => gx === g.x && gy >= g.y + g.gh && gy <= g.y + g.gh + 1);
+          if (crowd === 0 && !blocksGateSightline) preferred.push({ x: gx, y: gy });
+          else fallback.push({ x: gx, y: gy });
         }
       }
     }
-    return spots;
+    return preferred.length ? preferred : fallback;
   }
 
   spawnEnemy(typeId, x, y, levelScale = 1) {
@@ -577,6 +585,7 @@ export class SiegeSimulation {
       poisonTimer: 0,
       poisonDps: 0,
       poisonTick: 0,
+      moveSpeed: 0,
       bossSkillCd: def.bossSkill ? def.bossSkill.cd * 0.6 : 0,
       path: null,
     };
@@ -1361,6 +1370,11 @@ export class SiegeSimulation {
   }
 
   _updateUnits(step, auras) {
+    for (let k = 0; k < this.units.length; k++) {
+      const u0 = this.units[k];
+      u0._prevX = u0.x;
+      u0._prevY = u0.y;
+    }
     for (let i = this.units.length - 1; i >= 0; i--) {
       const u = this.units[i];
       u.animTime += step;
@@ -1434,10 +1448,40 @@ export class SiegeSimulation {
           const push = (0.56 - d) * step * 1.4;
           const nx = (dx / d) * push, ny = (dy / d) * push;
           if (!a.onWall) {
-            if (this._canStand(a, a.x + nx, a.y + ny)) { a.x += nx; a.y += ny; }
-            if (this._canStand(b, b.x - nx, b.y - ny)) { b.x -= nx; b.y -= ny; }
+            const ga = this.grid.cellAt(a.x, a.y);
+            const gb = this.grid.cellAt(b.x, b.y);
+            const inGate = Boolean((ga?.alive && ga.def.isGate) || (gb?.alive && gb.def.isGate));
+            const effNy = inGate ? 0 : ny;
+            if (this._canStand(a, a.x + nx, a.y + effNy)) { a.x += nx; a.y += effNy; }
+            if (this._canStand(b, b.x - nx, b.y - effNy)) { b.x -= nx; b.y -= effNy; }
           }
         }
+      }
+    }
+
+    // Measure actual ground travel speed (m/s) after pathing + crowd separation so Spine footstep cadence locks 1:1!
+    for (let i = 0; i < this.units.length; i++) {
+      const u = this.units[i];
+      if (!u.alive) {
+        u.moveSpeed = 0;
+        continue;
+      }
+      const dist = Math.hypot(u.x - (u._prevX ?? u.x), u.y - (u._prevY ?? u.y));
+      const instSpeed = step > 1e-5 ? (dist / step) : 0;
+      if (u.state === 'move') {
+        u.moveSpeed = u.moveSpeed > 0 ? (u.moveSpeed * 0.25 + instSpeed * 0.75) : instSpeed;
+        if (instSpeed < 0.04) {
+          u._stuckMoveT = (u._stuckMoveT || 0) + step;
+          if (u._stuckMoveT > 0.18) {
+            u.state = 'idle';
+            u.moveSpeed = 0;
+          }
+        } else {
+          u._stuckMoveT = 0;
+        }
+      } else {
+        u.moveSpeed = 0;
+        u._stuckMoveT = 0;
       }
     }
   }
@@ -1445,7 +1489,14 @@ export class SiegeSimulation {
   _canStand(u, x, y) {
     const gx = Math.floor(x), gy = Math.floor(y);
     if (!this.grid.inBounds(gx, gy)) return false;
-    return u.camp === 1 ? this.grid.isAlliedGroundPassable(gx, gy) : this.grid.isEnemyGroundPassable(gx, gy);
+    const ok = u.camp === 1 ? this.grid.isAlliedGroundPassable(gx, gy) : this.grid.isEnemyGroundPassable(gx, gy);
+    if (!ok) return false;
+    const cell = this.grid.cells[this.grid.idx(gx, gy)];
+    if (cell && cell.alive && cell.def.isGate) {
+      // Keep ground units strictly within the 1.36m clear central roadway between North & South gate pylons!
+      if (Math.abs(y - cell.cy) > 0.52) return false;
+    }
+    return true;
   }
 
   _followPath(u, speed, step) {
@@ -1477,29 +1528,51 @@ export class SiegeSimulation {
       }
     }
 
-    const wp = u.path[0];
-    const dx = wp.x - u.x, dy = wp.y - u.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 0.14) {
-      u.path.shift();
-      if (!u.path.length) {
-        u.forceMove = false;
-        if (u.pendingClimb && u.def.canClimbWall && this.grid.isWallTop(Math.floor(u.pendingClimb.x), Math.floor(u.pendingClimb.y))) {
-          u.onWall = true;
-          u.x = u.pendingClimb.x;
-          u.y = u.pendingClimb.y;
-          u.pendingClimb = null;
-        }
-        return false;
+    let remain = speed * step;
+    let movedAny = false;
+    while (remain > 1e-4 && u.path.length) {
+      const wp = u.path[0];
+      const dx = wp.x - u.x, dy = wp.y - u.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 0.05) {
+        u.x = wp.x;
+        u.y = wp.y;
+        u.path.shift();
+        continue;
       }
-      return true;
+      if (Math.abs(dx) > 0.02) u.facing = dx > 0 ? 1 : -1;
+      if (remain >= dist && u.path.length > 1) {
+        u.x = wp.x;
+        u.y = wp.y;
+        remain -= dist;
+        movedAny = true;
+        u.path.shift();
+        continue;
+      }
+      const move = Math.min(dist, remain);
+      u.x += (dx / dist) * move;
+      u.y += (dy / dist) * move;
+      remain -= move;
+      movedAny = true;
+      if (dist - move <= 0.05) {
+        u.path.shift();
+      }
+      break;
     }
-    const move = Math.min(dist, speed * step);
-    u.x += (dx / dist) * move;
-    u.y += (dy / dist) * move;
-    if (Math.abs(dx) > 0.02) u.facing = dx > 0 ? 1 : -1;
-    u.state = 'move';
-    return true;
+
+    if (!u.path.length) {
+      u.forceMove = false;
+      if (u.pendingClimb && u.def.canClimbWall && this.grid.isWallTop(Math.floor(u.pendingClimb.x), Math.floor(u.pendingClimb.y))) {
+        u.onWall = true;
+        u.x = u.pendingClimb.x;
+        u.y = u.pendingClimb.y;
+        u.pendingClimb = null;
+      }
+      u.state = u.skillAnimTimer > 0 ? 'skill' : u.attackAnimTimer > 0 ? 'attack' : 'idle';
+      return false;
+    }
+    if (movedAny) u.state = 'move';
+    return movedAny;
   }
 
   _stepAlly(u, step, auras) {
@@ -1798,15 +1871,20 @@ export class SiegeSimulation {
         const dx = chase.x - u.x, dy = chase.y - u.y;
         const dist = Math.hypot(dx, dy);
         if (dist > 0.2) {
-          const nx = u.x + (dx / dist) * speed * step;
-          const ny = u.y + (dy / dist) * speed * step;
-          if (this._canStand(u, nx, ny)) {
-            u.x = nx; u.y = ny;
-            u.facing = dx > 0 ? 1 : -1;
-            u.state = 'move';
-            return;
+          const curCell = this.grid.cellAt(u.x, u.y);
+          const crossingWallLine = Boolean(curCell?.alive && curCell.def.isGate)
+            || ((u.x - 21.5) * (chase.x - 21.5) < 0);
+          if (!crossingWallLine) {
+            const nx = u.x + (dx / dist) * speed * step;
+            const ny = u.y + (dy / dist) * speed * step;
+            if (this._canStand(u, nx, ny)) {
+              u.x = nx; u.y = ny;
+              u.facing = dx > 0 ? 1 : -1;
+              u.state = 'move';
+              return;
+            }
           }
-          // Try routing through gate!
+          // Route orthogonally through the gate centerline!
           const p = this.grid.findPath(u.x, u.y, chase.x, chase.y, 'ally_ground', { allowAdjacent: true });
           if (p) {
             u.path = p;

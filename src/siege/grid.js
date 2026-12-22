@@ -180,6 +180,10 @@ export class TacticalGrid {
     const goalPassable = passable(goalX, goalY);
     if (!goalPassable && !options.allowAdjacent) return null;
     if (goalPassable && startX === goalX && startY === goalY) {
+      const gSame = mode === 'ally_ground' ? this.cells[this.idx(goalX, goalY)] : null;
+      if (gSame && gSame.alive && gSame.def.isGate) {
+        return [{ x: gSame.cx, y: gSame.cy }];
+      }
       return [{ x: goalX + 0.5, y: goalY + 0.5 }];
     }
 
@@ -243,7 +247,13 @@ export class TacticalGrid {
     }
 
     if (targetIdx === -1 || parent[targetIdx] === -1) return null;
-    if (targetIdx === startIdx) return [{ x: startX + 0.5, y: startY + 0.5 }];
+    if (targetIdx === startIdx) {
+      const gSame = mode === 'ally_ground' ? this.cells[startIdx] : null;
+      if (gSame && gSame.alive && gSame.def.isGate) {
+        return [{ x: gSame.cx, y: gSame.cy }];
+      }
+      return [{ x: startX + 0.5, y: startY + 0.5 }];
+    }
 
     const path = [];
     let cur = targetIdx;
@@ -253,7 +263,92 @@ export class TacticalGrid {
       cur = parent[cur];
     }
     path.reverse();
-    return path;
+    return mode === 'ally_ground' ? this._funnelGatePaths(sx, sy, path) : path;
+  }
+
+  // Funnel allied ground paths orthogonally down the exact centerline (y = gate.cy)
+  // of every 1x2 blast gate so operators never clip North/South gate pillars or door seams.
+  _funnelGatePaths(sx, sy, path) {
+    if (!path.length) return path;
+    const safeGateY = (gate, colX) => {
+      const yN = gate.y;
+      const yS = gate.y + gate.gh - 1;
+      const nOpen = this.inBounds(colX, yN) && this.isAlliedGroundPassable(colX, yN);
+      const sOpen = this.inBounds(colX, yS) && this.isAlliedGroundPassable(colX, yS);
+      if (nOpen && sOpen) return gate.cy;
+      if (nOpen) return gate.cy - 0.28;
+      if (sOpen) return gate.cy + 0.28;
+      return gate.cy;
+    };
+
+    const out = [];
+    let i = 0;
+
+    // If starting directly inside a gate cell and immediately exiting into an adjacent column,
+    // center on gate.cy before stepping out so we never rub a pillar on departure.
+    const startGate = this.cellAt(sx, sy);
+    if (startGate && startGate.alive && startGate.def.isGate && this.cellAt(path[0].x, path[0].y) !== startGate) {
+      const exitEast = path[0].x >= startGate.cx;
+      const exitCol = exitEast ? (startGate.x + startGate.gw) : (startGate.x - 1);
+      const exitX = exitEast ? (startGate.x + startGate.gw + 0.45) : (startGate.x - 0.45);
+      if (Math.abs(sy - startGate.cy) > 0.12) {
+        out.push({ x: sx, y: startGate.cy });
+      }
+      if (path.length > 1 && Math.floor(path[0].x) === exitCol && Math.abs(path[0].y - startGate.cy) < 1.1) {
+        i = 1;
+      }
+      out.push({ x: exitX, y: safeGateY(startGate, exitCol) });
+    }
+
+    while (i < path.length) {
+      const g = this.cellAt(path[i].x, path[i].y);
+      if (!g || !g.alive || !g.def.isGate) {
+        out.push(path[i]);
+        i++;
+        continue;
+      }
+
+      let m = i;
+      while (m + 1 < path.length && this.cellAt(path[m + 1].x, path[m + 1].y) === g) {
+        m++;
+      }
+
+      // Replace off-center approach tile (y = 8.5 or 9.5) right next to the gate with an aligned approach point.
+      if (out.length > 0) {
+        const last = out[out.length - 1];
+        const lastCol = Math.floor(last.x);
+        if ((lastCol === g.x + g.gw || lastCol === g.x - 1) && Math.abs(last.y - g.cy) < 1.1) {
+          out.pop();
+        }
+      }
+
+      const prevPt = out.length > 0 ? out[out.length - 1] : { x: sx, y: sy };
+      const enterFromEast = prevPt.x >= g.cx;
+      const appCol = enterFromEast ? (g.x + g.gw) : (g.x - 1);
+      const exitCol = enterFromEast ? (g.x - 1) : (g.x + g.gw);
+      const appX = enterFromEast ? (g.x + g.gw + 0.45) : (g.x - 0.45);
+      const exitX = enterFromEast ? (g.x - 0.45) : (g.x + g.gw + 0.45);
+
+      if (enterFromEast ? prevPt.x >= g.x + g.gw : prevPt.x <= g.x) {
+        out.push({ x: appX, y: safeGateY(g, appCol) });
+      }
+      out.push({ x: g.cx, y: g.cy });
+
+      if (m < path.length - 1) {
+        const nextPt = path[m + 1];
+        const crossesThrough = enterFromEast ? (nextPt.x < g.x) : (nextPt.x > g.x + g.gw);
+        if (crossesThrough) {
+          if (m + 1 < path.length - 1 && Math.floor(nextPt.x) === exitCol && Math.abs(nextPt.y - g.cy) < 1.1) {
+            m++;
+          }
+          out.push({ x: exitX, y: safeGateY(g, exitCol) });
+        }
+      }
+
+      i = m + 1;
+    }
+
+    return out;
   }
 
   // Flood-fill ignite all connected pitch tiles (8-connected so diagonal oil pools catch fire too).

@@ -4,6 +4,70 @@ import { ACES_GLSL } from './lens.js';
 const actions = new Set(['idle', 'move', 'interact', 'attack', 'skill1', 'skill2', 'skill3']);
 const assetBase = import.meta.env.BASE_URL;
 const QUAD_TRIANGLES = [0, 1, 2, 2, 3, 0];
+const FOOT_BONE_RE = /(foot|shoe|toe|ankle|calf|shin|leg|paw)/i;
+const SKIP_BONE_RE = /(hair|skirt|coat|cape|cloak|weapon|sword|gun|bow|tail|rope|ribbon|cloth|wing|muzzle|ponytail)/i;
+
+function measureCourtyardWalkSpeed(skeletonData, bodyHeight, groundY, targetHeight) {
+  const spine = globalThis.spine;
+  const anim = skeletonData?.findAnimation?.('Move');
+  if (!spine || !anim || anim.duration < 0.05) return 0.72;
+  const skel = new spine.Skeleton(skeletonData);
+  if (skeletonData.defaultSkin) skel.setSkin(skeletonData.defaultSkin);
+  skel.setSlotsToSetupPose();
+  skel.updateWorldTransform();
+  const scale = targetHeight / Math.max(20, bodyHeight);
+
+  let cands = skel.bones.filter(b => b !== skel.getRootBone() && FOOT_BONE_RE.test(b.data.name) && !SKIP_BONE_RE.test(b.data.name));
+  if (!cands.length) {
+    cands = skel.bones.filter(b => b !== skel.getRootBone() && !SKIP_BONE_RE.test(b.data.name) && (b.worldY - groundY) < bodyHeight * 0.25);
+  }
+  if (!cands.length) return 0.72;
+
+  const st = new spine.AnimationState(new spine.AnimationStateData(skeletonData));
+  st.setAnimation(0, 'Move', true);
+  st.update(anim.duration);
+  st.apply(skel);
+  skel.updateWorldTransform();
+
+  const N = 36;
+  const dt = anim.duration / N;
+  const xs = cands.map(() => new Float32Array(N + 1));
+  const ys = cands.map(() => new Float32Array(N + 1));
+  for (let i = 0; i <= N; i++) {
+    if (i > 0) st.update(dt);
+    st.apply(skel);
+    skel.updateWorldTransform();
+    for (let bi = 0; bi < cands.length; bi++) {
+      xs[bi][i] = cands[bi].worldX;
+      ys[bi][i] = cands[bi].worldY;
+    }
+  }
+
+  let bestSpeed = 0;
+  for (let bi = 0; bi < cands.length; bi++) {
+    const bx = xs[bi], by = ys[bi];
+    let minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i <= N; i++) {
+      if (by[i] < minY) minY = by[i];
+      if (by[i] > maxY) maxY = by[i];
+    }
+    const yThresh = minY + Math.max(4, (maxY - minY) * 0.48);
+    let stanceDist = 0, stanceTime = 0;
+    for (let i = 0; i < N; i++) {
+      const dx = bx[i + 1] - bx[i];
+      const midY = (by[i] + by[i + 1]) * 0.5;
+      if (dx < -0.05 && midY <= yThresh) {
+        stanceDist += (-dx) * scale;
+        stanceTime += dt;
+      }
+    }
+    if (stanceTime >= anim.duration * 0.14) {
+      const v = stanceDist / stanceTime;
+      if (v > bestSpeed) bestSpeed = v;
+    }
+  }
+  return Math.max(0.45, Math.min(1.60, bestSpeed || 0.72));
+}
 
 // Real-time Spine 3.8 character player for the HD-2D Courtyard viewer.
 // Drives native Three.js BufferGeometry directly from spine-core at full 60-120+ FPS
@@ -77,11 +141,18 @@ export class Character {
         varying vec2 vUv;
         varying vec4 vColor;
         varying float vBlend;
+        varying float vStandDepth;
         void main() {
           vUv = uv;
           vColor = aColor;
           vBlend = aBlend;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mvPos;
+          vec3 viewUp = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+          float tanPitch = clamp(viewUp.z / max(0.35, viewUp.y), 0.0, 0.95);
+          float standMvZ = mvPos.z + max(0.0, position.y) * tanPitch;
+          vec4 standClip = projectionMatrix * vec4(mvPos.xy, standMvZ, 1.0);
+          vStandDepth = (standClip.z / standClip.w) * 0.5 + 0.5;
         }
       `,
       fragmentShader: /* glsl */`
@@ -93,11 +164,12 @@ export class Character {
         varying vec2 vUv;
         varying vec4 vColor;
         varying float vBlend;
+        varying float vStandDepth;
         void main() {
           vec4 tex = uBlurLod > 0.01 ? texture2D(uMap, vUv, uBlurLod) : texture2D(uMap, vUv);
           float a = tex.a * vColor.a;
           if (a < 0.03) discard;
-          if (gl_FragCoord.z > texture2D(uDepth, gl_FragCoord.xy / uSize).r + 0.000001) discard;
+          if (vStandDepth > texture2D(uDepth, gl_FragCoord.xy / uSize).r + 0.00012) discard;
           vec3 lin = tex.rgb * vColor.rgb;
           vec3 outCol = fastSRGB(hd2dACES(lin));
           gl_FragColor = vec4(outCol * a, vBlend > 0.5 ? 0.0 : a);
@@ -132,6 +204,7 @@ export class Character {
   get playbackState() { return this.state; }
   get preparing() { return false; }
   get canMove() { return this._wantsMove && this.state === 'move'; }
+  get naturalWalkSpeed() { return this._rigs.build?.naturalWalkSpeed || this._rigs.front?.naturalWalkSpeed || 0.72; }
 
   _bindBuffers() {
     const posAttr = new THREE.BufferAttribute(this._posArr, 3);
@@ -232,7 +305,8 @@ export class Character {
     const animNames = new Set(skeletonData.animations.map(a => a.name));
     const scale = targetHeight / Math.max(20, entry.bodyHeight);
 
-    return { skeletonData, skeleton, animState, animNames, texture, scale, groundY: entry.groundY, centerX: entry.centerX };
+    const naturalWalkSpeed = measureCourtyardWalkSpeed(skeletonData, entry.bodyHeight, entry.groundY, targetHeight);
+    return { skeletonData, skeleton, animState, animNames, texture, scale, groundY: entry.groundY, centerX: entry.centerX, naturalWalkSpeed };
   }
 
   async init() {

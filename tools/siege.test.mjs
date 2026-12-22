@@ -394,3 +394,76 @@ test('operator selection strictly controls selected unit(s) without hijacking un
   sim.selectedUnitIds.clear();
   assert(sim.commandSortie() >= 2, 'sortie with empty selection should sortie all melee operators');
 });
+
+test('gate traversal funnels orthogonally along gate centerline without pillar clipping and tracks real moveSpeed', () => {
+  const sim = new SiegeSimulation(0, { ...defaultSave(), unlockedLevel: 7 });
+  sim.gold = 9999;
+  const gate = sim.grid.structures.find(s => s.alive && s.def.isGate);
+  assert(gate, 'level 0-11 must have an active gate');
+
+  // 1. Extreme diagonal north-to-north traversal (24, 6.5) -> (15, 6.5) must cross the entire gate thickness dead-center at y ≈ 9.0!
+  const chen = sim.units.find(u => u.camp === 1 && u.type === 'chen');
+  chen.x = 24.0;
+  chen.y = 6.5;
+  sim.selectedUnitIds.clear();
+  sim.selectedUnitIds.add(chen.uid);
+  assert.equal(sim.orderMove(15.0, 6.5), 1);
+
+  const gateSamples = [];
+  let peakMoveSpeed = 0;
+  for (let i = 0; i < 180; i++) {
+    sim.update(0.05);
+    if (chen.state === 'move') peakMoveSpeed = Math.max(peakMoveSpeed, chen.moveSpeed);
+    if (chen.x >= gate.x - 0.15 && chen.x <= gate.x + gate.gw + 0.15) {
+      gateSamples.push({ x: chen.x, y: chen.y });
+    }
+  }
+  assert(chen.x < 16.5, `chen should complete diagonal traversal outside (x=${chen.x})`);
+  assert(gateSamples.length >= 8, `expected dense samples inside gate span, got ${gateSamples.length}`);
+  for (const pt of gateSamples) {
+    assert(
+      Math.abs(pt.y - gate.cy) <= 0.12,
+      `operator clipped off gate centerline at (${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}), gate.cy=${gate.cy}`,
+    );
+  }
+  assert(peakMoveSpeed > 1.2 && peakMoveSpeed < 2.1, `chen moveSpeed should reflect grounded travel velocity (got ${peakMoveSpeed})`);
+  assert.equal(chen.moveSpeed, 0, 'moveSpeed must drop to 0 once unit arrives and idles');
+
+  // 2. Multi-operator squad marching through the gate simultaneously must stay clear of North/South gate pylons!
+  const g1 = sim.recruitUnit('fang').unit;
+  const g2 = sim.recruitUnit('melan').unit;
+  const g3 = sim.recruitUnit('beagle').unit;
+  const squad = [chen, g1, g2, g3];
+  squad.forEach((u, idx) => {
+    u.x = 23.2 + (idx % 2) * 0.5;
+    u.y = 11.2 + Math.floor(idx / 2) * 0.5;
+  });
+  sim.selectedUnitIds.clear();
+  squad.forEach(u => sim.selectedUnitIds.add(u.uid));
+  assert.equal(sim.orderMove(15.5, 11.5), squad.length);
+
+  for (let i = 0; i < 200; i++) {
+    sim.update(0.05);
+    for (const u of squad) {
+      if (u.x > gate.x && u.x < gate.x + gate.gw) {
+        assert(
+          Math.abs(u.y - gate.cy) <= 0.52,
+          `crowd push shoved ${u.opName || u.type} into gate pillar at (${u.x.toFixed(2)}, ${u.y.toFixed(2)})`,
+        );
+      }
+    }
+  }
+
+  // 3. Enemy moveSpeed dynamically scales down proportionally when crossing active tar pitch (0.55x) vs clear asphalt!
+  sim.startNextWave();
+  sim.spawnQueue = [];
+  const runnerClear = sim.spawnEnemy('mob', 8.0, 4.5, 1); // Clear lane (no pitch)
+  const pitchTile = sim.grid.structures.find(s => s.alive && s.def.trapKind === 'pitch');
+  assert(pitchTile, 'level 0-11 must have starter pitch trap');
+  const runnerTar = sim.spawnEnemy('mob', pitchTile.cx - 0.15, pitchTile.cy, 1);
+
+  for (let i = 0; i < 6; i++) sim.update(0.05);
+  assert(runnerClear.moveSpeed > 1.4, `clear-lane enemy moveSpeed expected >1.4, got ${runnerClear.moveSpeed}`);
+  assert(runnerTar.moveSpeed > 0.6 && runnerTar.moveSpeed < runnerClear.moveSpeed * 0.68,
+    `tar-slowed enemy moveSpeed (${runnerTar.moveSpeed}) must scale down proportionally vs clear (${runnerClear.moveSpeed})`);
+});

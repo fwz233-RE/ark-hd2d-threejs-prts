@@ -341,9 +341,10 @@ function updateBackgroundStroll(delta) {
       continue;
     }
 
-    const strollSpeed = 1.25;
+    const nat = c.naturalWalkSpeed || 0.72;
+    const strollSpeed = THREE.MathUtils.clamp(nat * 1.08, 0.62, 1.05);
     const dirX = Math.abs(dx) > 0.08 ? Math.sign(dx) : 0;
-    c.setMoving(true, dirX, 0.78);
+    c.setMoving(true, dirX, strollSpeed / nat);
     if (c.playbackState === 'move') {
       const step = Math.min(dist, strollSpeed * delta);
       pos.x = THREE.MathUtils.clamp(pos.x + (dx / dist) * step, -6.1, 6.1);
@@ -431,7 +432,7 @@ addEventListener('resize', () => {
 renderer.setAnimationLoop(() => {
   const delta = Math.min(clock.getDelta(), 0.05);
   if (ready && !paused) {
-    const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 3.5 : 2.1;
+    const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 2.15 : 1.32;
     let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
     let z = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
     if (x || z) {
@@ -453,8 +454,9 @@ renderer.setAnimationLoop(() => {
     const wantsToMove = desiredVelocity.lengthSq() > 0;
     const facingX = Math.abs(x) > 0.08 ? Math.sign(x) : 0;
     // Key release requests idle immediately; residual velocity must not delay the
-    // stop transition. Track fresh presses separately from OS key-repeat events.
-    player.setMoving(wantsToMove, facingX, Math.max(0.5, velocity.length() / 2.1), movementInputVersion);
+    // stop transition. Lock Spine Move timeScale 1:1 to actual ground velocity!
+    const nat = player.naturalWalkSpeed || 0.72;
+    player.setMoving(wantsToMove, facingX, Math.max(0.35, Math.min(2.85, velocity.length() / nat)), movementInputVersion);
     if (player.canMove) {
       player.group.position.addScaledVector(velocity, delta);
       player.group.position.x = THREE.MathUtils.clamp(player.group.position.x, -6.3, 6.3);

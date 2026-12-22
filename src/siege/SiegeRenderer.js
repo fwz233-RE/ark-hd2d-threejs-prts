@@ -824,10 +824,13 @@ export class SiegeRenderer {
         }
       }
 
-      // Smooth sliding gate door + open/closed status indicator
-      if (g.userData.door) {
-        const targetY = s.gateOpen ? 1.12 : 0.52;
-        g.userData.door.position.y += (targetY - g.userData.door.position.y) * Math.min(1, dt * 10);
+      // Smooth subterranean vertical hydraulic blast barrier elevation/retraction + status beacons!
+      if (g.userData.blastDoor) {
+        const targetScaleY = s.gateOpen ? 0.032 : 1.0;
+        const targetPosY = s.gateOpen ? 0.004 : 0.0;
+        const alpha = Math.min(1, dt * 11);
+        g.userData.blastDoor.scale.y += (targetScaleY - g.userData.blastDoor.scale.y) * alpha;
+        g.userData.blastDoor.position.y += (targetPosY - g.userData.blastDoor.position.y) * alpha;
         if (g.userData.statusLight) {
           g.userData.statusLight.material = s.gateOpen ? this.arkKit.gateOpenMat : this.arkKit.gateClosedMat;
         }
@@ -1038,8 +1041,6 @@ export class SiegeRenderer {
           offZ += dirY * recoil * 0.5;
           if (p < 0.22) { scaleMulX = 1.05; scaleMulY = 0.97; }
         }
-      } else if (u.alive && u.state === 'move') {
-        offY += Math.abs(Math.sin(u.animTime * 11)) * 0.045;
       }
 
       if (u.hitRecoil > 0) {
@@ -1061,7 +1062,7 @@ export class SiegeRenderer {
       );
       vis.plane.position.y = offY;
 
-      // Real-time 60+ FPS Spine 3.8 skeletal interpolation (frustum-culled when far off-screen)!
+      // Real-time 60+ FPS Spine 3.8 skeletal interpolation with 1:1 foot-stride velocity sync!
       vis.spine.update(
         simDt,
         u.state,
@@ -1071,6 +1072,7 @@ export class SiegeRenderer {
         u.skillCount || 0,
         u.skillAnimDuration || 1.15,
         inView,
+        u.moveSpeed || 0,
       );
       if (!inView) continue;
 
